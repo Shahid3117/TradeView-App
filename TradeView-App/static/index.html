@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTC/USDT · TradeView</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232962ff'/><rect x='7' y='10' width='4' height='12' fill='%23fff'/><rect x='14' y='6' width='4' height='14' fill='%23fff'/><rect x='21' y='13' width='4' height='9' fill='%23fff'/></svg>">
+<script src="/static/lightweight-charts.js"></script>
+<style>
+:root{
+  --bg:#131722; --panel:#1e222d; --panel2:#171b26; --border:#2a2e39; --border2:#363a45;
+  --text:#d1d4dc; --muted:#787b86; --accent:#2962ff; --accent2:#1e53e5;
+  --green:#26a69a; --green-t:#089981; --red:#ef5350; --red-t:#f23645;
+  --input:#242935; --hover:#2a2e39; --chip:#2a2e39;
+}
+body.light{
+  --bg:#ffffff; --panel:#f7f8fb; --panel2:#ffffff; --border:#e3e6ee; --border2:#cfd4e0;
+  --text:#151a2d; --muted:#6a7285; --input:#eef0f4; --hover:#eceff5; --chip:#eef0f4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Trebuchet MS",sans-serif;font-size:13px;overflow:hidden;display:flex;flex-direction:column}
+button{font-family:inherit;color:var(--text);background:transparent;border:none;cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#3a3f4d;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top bar ---------- */
+#topbar{height:50px;flex:0 0 50px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:relative;z-index:60}
+#topbar::-webkit-scrollbar{display:none}
+.logo{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap;padding-right:4px}
+.logo .mark{width:28px;height:28px;border-radius:7px;background:var(--accent);display:flex;align-items:flex-end;justify-content:center;gap:2.5px;padding-bottom:7px}
+.logo .mark i{display:block;width:4px;background:#fff;border-radius:1px}
+.logo span{color:var(--accent)}
+.searchwrap{position:relative;flex:0 1 340px;min-width:190px}
+.searchwrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2}
+#searchInput{width:100%;height:34px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0 10px 0 32px;font-size:13px;outline:none}
+#searchInput:focus{border-color:var(--accent)}
+#searchDrop{position:absolute;top:40px;left:0;right:0;background:var(--panel);border:1px solid var(--border2);border-radius:8px;box-shadow:0 14px 36px rgba(0,0,0,.5);overflow:hidden;display:none;max-height:360px;overflow-y:auto;z-index:200}
+#searchDrop.open{display:block}
+.sr-row{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.sr-row:hover,.sr-row.sel{background:var(--hover)}
+.sr-row .s{font-weight:700;min-width:110px}
+.sr-row .n{color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-row .e{font-size:10px;color:var(--muted);border:1px solid var(--border2);border-radius:4px;padding:1px 5px}
+#symInfo{display:flex;flex-direction:column;line-height:1.15;min-width:0;white-space:nowrap}
+#symName{font-size:14px;font-weight:700}
+#symExch{font-size:10px;color:var(--muted)}
+#priceInfo{display:flex;align-items:baseline;gap:8px;white-space:nowrap;padding-right:2px}
+#hdrPrice{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+#hdrPrice.tick-up{color:var(--green-t)} #hdrPrice.tick-down{color:var(--red-t)}
+#hdrChange{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--green-t)!important} .down{color:var(--red-t)!important}
+.vdiv{width:1px;height:28px;background:var(--border);flex:0 0 1px;margin:0 2px}
+.tfbtns{display:flex;gap:1px;white-space:nowrap}
+.tf-btn{padding:6px 8px;border-radius:5px;color:var(--muted);font-size:12px;font-weight:600}
+.tf-btn:hover{background:var(--hover);color:var(--text)}
+.tf-btn.active{background:var(--accent);color:#fff}
+select.ctl{height:32px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0 6px;font-size:12px;outline:none;cursor:pointer}
+.tbtn{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 8px;border-radius:6px;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.tbtn:hover{background:var(--hover);color:var(--text)}
+.tbtn svg{width:17px;height:17px;fill:currentColor}
+.tbtn.primary{background:var(--accent);color:#fff}
+.tbtn.primary:hover{background:var(--accent2)}
+.rel{position:relative}
+#indPanel{position:absolute;top:40px;right:0;width:210px;background:var(--panel);border:1px solid var(--border2);border-radius:8px;box-shadow:0 14px 36px rgba(0,0,0,.5);padding:6px;display:none;z-index:210}
+#indPanel.open{display:block}
+#indPanel h4{font-size:11px;text-transform:uppercase;color:var(--muted);padding:6px 8px 8px;letter-spacing:.06em}
+.ind-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.ind-row:hover{background:var(--hover)}
+.ind-row input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.ind-row .dot{width:9px;height:9px;border-radius:3px;margin-left:auto}
+
+/* ---------- workspace ---------- */
+#workspace{flex:1;display:flex;min-height:0;position:relative}
+#drawbar{width:52px;flex:0 0 52px;background:var(--panel2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:3px;z-index:40}
+.dbtn{width:38px;height:38px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.dbtn:hover{background:var(--hover);color:var(--text)}
+.dbtn.active{background:rgba(41,98,255,.22);color:var(--accent)}
+.dbtn svg{width:20px;height:20px}
+.dsep{width:24px;height:1px;background:var(--border);margin:6px 0}
+#chartWrap{flex:1;position:relative;min-width:0;background:var(--bg)}
+#chart{position:absolute;inset:0}
+#drawLayer{position:absolute;inset:0;pointer-events:none;z-index:5}
+#legend{position:absolute;top:10px;left:12px;z-index:6;pointer-events:none;font-size:13px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.35);max-width:92%}
+body.light #legend{text-shadow:none}
+#legend .sym{font-weight:700;font-size:14px}
+#legend .ex{color:var(--muted);font-size:12px}
+#legend b{font-variant-numeric:tabular-nums;font-weight:600}
+#legend .lab{color:var(--muted)}
+#legend .badge{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(8,153,129,.18);color:var(--green-t);vertical-align:2px}
+#loader{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--bg);z-index:20;font-size:14px;color:var(--muted)}
+#loader.show{display:flex}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--border2);border-top-color:var(--accent);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#retryBtn{display:none;background:var(--accent);color:#fff;padding:8px 18px;border-radius:6px;font-weight:600}
+#retryBtn:hover{background:var(--accent2)}
+
+/* ---------- watchlist ---------- */
+#watchlist{width:298px;flex:0 0 298px;background:var(--panel2);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+body.wl-hidden #watchlist{display:none}
+.wl-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
+.wl-head h3{font-size:13px}
+.wl-head span{color:var(--muted);font-size:11px}
+.wl-add{display:flex;gap:6px;padding:0 12px 10px}
+.wl-add input{flex:1;height:30px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0 9px;font-size:12px;outline:none;min-width:0}
+.wl-add input:focus{border-color:var(--accent)}
+.wl-add button{background:var(--accent);color:#fff;border-radius:6px;padding:0 12px;font-weight:700}
+.wl-cols,.wl-row{display:grid;grid-template-columns:1fr 92px 22px;gap:6px;align-items:center;padding:7px 14px}
+.wl-cols{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);padding-top:4px;padding-bottom:7px}
+.wl-cols .r,.wl-row .r{text-align:right}
+#wlRows{flex:1;overflow-y:auto}
+.wl-row{cursor:pointer;border-bottom:1px solid rgba(128,128,128,.07)}
+.wl-row:hover{background:var(--hover)}
+.wl-row.active{background:rgba(41,98,255,.14)}
+.wl-row .s{font-weight:700;font-size:13px}
+.wl-row .n{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.wl-row .p{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.wl-row .c{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.wl-row .x{color:var(--muted);font-size:15px;line-height:1;opacity:0;width:20px;height:20px;border-radius:4px}
+.wl-row:hover .x{opacity:1}
+.wl-row .x:hover{color:var(--red-t);background:var(--hover)}
+.wl-foot{padding:9px 14px;color:var(--muted);font-size:10.5px;border-top:1px solid var(--border);line-height:1.5}
+
+/* ---------- status bar ---------- */
+#statusbar{flex:0 0 34px;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--panel2);border-top:1px solid var(--border);color:var(--muted);font-size:12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+#statusbar::-webkit-scrollbar{display:none}
+#srcLabel{color:var(--text);font-weight:600}
+#srcLabel .dotlive{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green-t);margin-right:6px;animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}
+#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* ---------- modals & toast ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:300}
+.modal-back.open{display:flex}
+.modal{width:min(380px,92vw);background:var(--panel);border:1px solid var(--border2);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5);padding:18px}
+.modal h3{font-size:15px;margin-bottom:4px}
+.modal .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+.frow label{font-size:13px}
+.frow input[type=text],.frow input[type=number],.frow select{width:150px;height:32px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0 8px;outline:none}
+.frow input:focus{border-color:var(--accent)}
+.seg{display:flex;background:var(--input);border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.seg button{padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.active{background:var(--accent);color:#fff}
+.frow input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;cursor:pointer}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.mbtn{padding:8px 16px;border-radius:7px;font-weight:600;background:var(--chip);color:var(--text)}
+.mbtn:hover{background:var(--hover)}
+.mbtn.primary{background:var(--accent);color:#fff}
+.mbtn.primary:hover{background:var(--accent2)}
+#toasts{position:fixed;right:16px;bottom:48px;z-index:400;display:flex;flex-direction:column;gap:8px;max-width:min(340px,90vw)}
+.toast{background:var(--panel);border:1px solid var(--border2);border-left:4px solid var(--accent);border-radius:8px;padding:11px 14px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:tin .25s ease}
+.toast.ok{border-left-color:var(--green-t)} .toast.err{border-left-color:var(--red-t)}
+@keyframes tin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- replay & backtest panel ---------- */
+#mainCol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#mainCol #chartWrap{flex:1 1 auto;min-height:0}
+.tbtn.active{background:rgba(41,98,255,.22);color:var(--accent)}
+#replayBar{flex:0 0 52px;height:52px;display:none;align-items:center;gap:10px;background:#0b0c10;border-top:1px solid var(--border);padding:0 14px;position:relative;z-index:25;color:#d1d4dc;overflow:visible}
+#replayBar.open{display:flex}
+.rp-center{display:flex;align-items:center;gap:8px;margin:0 auto}
+.rp-spacer{flex:1;display:flex;align-items:center;min-width:0}
+.rp-spacer.right{justify-content:flex-end}
+.rbtn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:7px;color:#d1d4dc;font-weight:600;font-size:13px;background:transparent;border:1px solid transparent;white-space:nowrap}
+.rbtn:hover{background:#2a2e39}
+.rbtn.icon{padding:7px 10px;font-size:14px}
+.rbtn svg{width:16px;height:16px;fill:currentColor;flex:0 0 auto}
+#replayPlay{background:#2a2e39;min-width:40px;justify-content:center}
+#replayPlay:hover{background:#363a45}
+#replayTf{font-weight:700;font-size:13px;min-width:36px;text-align:center;color:#d1d4dc}
+#replayDate{color:#787b86;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;border-left:1px solid #363a45;padding-left:12px}
+#replayBar select{height:32px;background:#242935;border-color:#363a45;color:#d1d4dc}
+.rp-sep{width:1px;height:24px;background:#363a45;margin:0 2px}
+#replayJumpPop{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.55);padding:12px;display:none;gap:8px;align-items:center;z-index:60;color:var(--text)}
+#replayJumpPop.open{display:flex}
+#replayJumpPop input{height:34px;background:var(--input);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:0 8px;outline:none;color-scheme:dark}
+#replayJumpPop label{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(max-width:640px){#replayDate{display:none}#replayBar{overflow-x:auto}}
+#btPanel{flex:0 0 auto;height:335px;max-height:54%;display:none;flex-direction:column;background:var(--panel2);border-top:1px solid var(--border);z-index:30}
+#btPanel.open{display:flex}
+.bt-head{display:flex;align-items:center;gap:14px;padding:0 8px 0 12px;height:40px;border-bottom:1px solid var(--border);flex:0 0 40px}
+.bt-tabs{display:flex;gap:2px;height:40px}
+.bt-tab{padding:0 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;height:40px;font-size:13px}
+.bt-tab:hover{color:var(--text)}
+.bt-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+#btRangeNote{color:var(--muted);font-size:11.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btTesterView{flex:1;overflow:auto;min-height:0}
+.bt-grid{display:grid;grid-template-columns:252px minmax(240px,1fr) 340px;min-height:100%}
+.bt-config{padding:12px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.bt-field{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bt-field label{font-size:12px;color:var(--muted)}
+.bt-field input{width:104px;height:28px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0 7px;outline:none;font-size:12px}
+.bt-field input:focus{border-color:var(--accent)}
+.bt-field select{width:104px;height:28px}
+.runbtn{background:var(--accent);color:#fff;font-weight:700;border-radius:7px;padding:9px;margin-top:2px;font-size:13px}
+.runbtn:hover{background:var(--accent2)}
+.bt-note{color:var(--muted);font-size:11px;line-height:1.55}
+.bt-stats-wrap{padding:12px 16px;overflow:auto;min-width:0}
+#btStats{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+.kpi{background:var(--input);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+.kpi .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:15.5px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.bt-empty{color:var(--muted);padding:8px 2px;font-size:13px;line-height:1.6}
+.bt-equity{padding:12px 14px;border-left:1px solid var(--border);display:flex;flex-direction:column;min-width:0}
+.bt-eq-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.bt-eq-title span{color:var(--text)}
+#btEquity{flex:1;width:100%;min-height:150px}
+#btTradesView{flex:1;overflow:hidden;min-height:0}
+.bt-tablewrap{height:100%;overflow:auto}
+.bt-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.bt-table th{position:sticky;top:0;background:var(--panel);color:var(--muted);text-align:right;padding:8px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);z-index:1}
+.bt-table td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(128,128,128,.08)}
+.bt-table th:first-child,.bt-table td:first-child,.bt-table td.l,.bt-table th.l{text-align:left}
+/* ---------- v2 additions ---------- */
+#watermark{position:absolute;top:42%;left:0;width:100%;text-align:center;font-size:46px;font-weight:800;letter-spacing:.04em;color:rgba(130,133,145,.13);pointer-events:none;z-index:4;text-transform:uppercase}
+.side-tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--border)}
+.side-tab{flex:1;padding:8px 4px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent}
+.side-tab:hover{color:var(--text)}
+.side-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.sr-tabs{display:flex;gap:2px;padding:8px 8px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.sr-tab{padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.sr-tab:hover{color:var(--text);background:var(--hover)}
+.sr-tab.active{background:var(--accent);color:#fff}
+.al-row,.obj-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(128,128,128,.08);cursor:pointer}
+.al-row:hover,.obj-row:hover{background:var(--hover)}
+.obj-row.sel{background:rgba(41,98,255,.14)}
+.al-row .mut,.obj-row .mut{color:var(--muted);font-size:11px}
+.obj-row .nm{flex:1;font-weight:600}
+.obj-row .eye,.al-row .del,.obj-row .del{color:var(--muted);font-size:15px;width:24px;height:24px;border-radius:5px}
+.obj-row .eye:hover,.al-row .del:hover,.obj-row .del:hover{color:var(--text);background:var(--chip)}
+.side-empty{padding:18px 14px;color:var(--muted);font-size:12.5px;line-height:1.6}
+#textPop{position:absolute;top:66px;left:12px;z-index:30;display:none;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--border2);border-radius:9px;padding:9px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#textPop.open{display:flex}
+#textPop input{height:32px;width:190px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0 9px;outline:none}
+#drawProps{position:absolute;top:66px;right:14px;z-index:30;width:212px;display:none;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.5);padding:11px 12px}
+#drawProps.open{display:block}
+.dp-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12.5px;margin-bottom:9px}
+.dp-row{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:12px;color:var(--muted)}
+.dp-row select{height:28px;background:var(--input)}
+.dp-sw{width:22px;height:22px;border-radius:6px;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+.dp-sw:hover{transform:scale(1.12)}
+.dp-btn{flex:1;padding:7px 6px;border-radius:6px;background:var(--chip);color:var(--text);font-weight:600;font-size:12px}
+.dp-btn:hover{background:var(--hover)}
+.dp-btn.danger{color:var(--red-t)}
+#btPaperView{flex:1;overflow:auto;min-height:0}
+.paper-grid{display:grid;grid-template-columns:230px 1fr 1.3fr;gap:0;min-height:100%}
+.paper-controls{padding:12px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.paper-sym{font-size:12px;color:var(--muted)}
+.paper-sym b{color:var(--text);font-size:15px}
+.paper-btns{display:flex;gap:8px}
+.buybtn{flex:1;background:var(--green-t);color:#fff;font-weight:700;border-radius:7px;padding:10px 6px}
+.sellbtn{flex:1;background:var(--red-t);color:#fff;font-weight:700;border-radius:7px;padding:10px 6px}
+.buybtn:hover,.sellbtn:hover{filter:brightness(1.15)}
+.paper-stats{padding:12px 16px;min-width:0}
+.paper-tablewrap{border-left:1px solid var(--border);overflow:auto;min-width:0}
+#paperEquity{width:100%;height:82px;margin-top:12px}
+@media(max-width:880px){.paper-grid{grid-template-columns:1fr}.paper-tablewrap{border-left:none;border-top:1px solid var(--border)}}
+@media(max-width:1150px){#tfTop{display:none}}
+@media(max-width:880px){.bt-grid{grid-template-columns:1fr}.bt-equity{border-left:none;border-top:1px solid var(--border)}#btPanel{height:46%}}
+@media(max-width:880px){
+  #watchlist{position:fixed;top:50px;right:0;bottom:34px;z-index:150;box-shadow:-12px 0 32px rgba(0,0,0,.4)}
+  .logo .word{display:none}
+  #symExch{display:none}
+  #drawbar{width:44px;flex-basis:44px}
+}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="logo">
+    <div class="mark"><i style="height:9px"></i><i style="height:15px"></i><i style="height:11px"></i></div>
+    <div class="word">Trade<span>View</span></div>
+  </div>
+
+  <div class="searchwrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    <input id="searchInput" type="text" placeholder="Search symbol… (BTC, RELIANCE.NS)" autocomplete="off" spellcheck="false">
+    <div id="searchDrop">
+      <div class="sr-tabs">
+        <button class="sr-tab active" data-cat="all">All</button>
+        <button class="sr-tab" data-cat="crypto">Crypto</button>
+        <button class="sr-tab" data-cat="gold">Gold</button>
+        <button class="sr-tab" data-cat="forex">Forex</button>
+        <button class="sr-tab" data-cat="indices">Indices</button>
+        <button class="sr-tab" data-cat="stocks">Stocks</button>
+      </div>
+      <div id="srList"></div>
+    </div>
+  </div>
+
+  <div id="symInfo">
+    <span id="symName">BTC/USDT</span>
+    <span id="symExch">BINANCE</span>
+  </div>
+  <div id="priceInfo">
+    <span id="hdrPrice">—</span>
+    <span id="hdrChange"></span>
+  </div>
+
+  <div class="vdiv"></div>
+  <div class="tfbtns" id="tfTop">
+    <button class="tf-btn" data-tf="1m">1m</button><button class="tf-btn" data-tf="3m">3m</button><button class="tf-btn" data-tf="5m">5m</button><button class="tf-btn" data-tf="15m">15m</button><button class="tf-btn" data-tf="30m">30m</button><button class="tf-btn" data-tf="1h">1H</button><button class="tf-btn" data-tf="2h">2H</button><button class="tf-btn" data-tf="4h">4H</button><button class="tf-btn" data-tf="1d">1D</button><button class="tf-btn" data-tf="1w">1W</button><button class="tf-btn" data-tf="1M">1M</button>
+  </div>
+  <div class="vdiv"></div>
+
+  <select class="ctl" id="chartTypeSel" title="Chart type">
+    <option value="candles">Candles</option>
+    <option value="ha">Heikin Ashi</option>
+    <option value="hollow">Hollow Candles</option>
+    <option value="bars">Bars</option>
+    <option value="line">Line</option>
+    <option value="area">Area</option>
+  </select>
+
+  <div class="rel">
+    <button class="tbtn" id="indBtn" title="Indicators">
+      <svg viewBox="0 0 24 24"><path d="M3 20h18v-2H3v2zm2-4h4V6H5v10zm6 4h4V4h-4v16zm6 0h2V9h-2v11z" transform="scale(0.92) translate(1,1)"/></svg>
+      Indicators
+    </button>
+    <div id="indPanel">
+      <h4>Indicators</h4>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="volume" checked> Volume <span class="dot" style="background:#787b86"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="sma20"> SMA 20 <span class="dot" style="background:#2962ff"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="sma50"> SMA 50 <span class="dot" style="background:#ff9800"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema20"> EMA 20 <span class="dot" style="background:#ab47bc"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema50"> EMA 50 <span class="dot" style="background:#ef5350"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema9"> EMA 9 <span class="dot" style="background:#00acc1"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema200"> EMA 200 <span class="dot" style="background:#78909c"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="vwap"> VWAP <span class="dot" style="background:#ff4081"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="supertrend"> Supertrend <span class="dot" style="background:#26a69a"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="psar"> Parabolic SAR <span class="dot" style="background:#2962ff"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="bb"> Bollinger Bands <span class="dot" style="background:#26a69a"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="rsi"> RSI (14) <span class="dot" style="background:#7e57c2"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="macd"> MACD <span class="dot" style="background:#5c6bc0"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="stoch"> Stochastic (14,3,3) <span class="dot" style="background:#26a69a"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="atr"> ATR (14) <span class="dot" style="background:#ff9800"></span></label>
+    </div>
+  </div>
+
+  <button class="tbtn" id="replayBtn" title="Bar Replay — purana chart candle-by-candle chalao">
+    <svg viewBox="0 0 24 24"><path d="M12 5V1.6L6.7 6 12 10.4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+    Replay
+  </button>
+  <button class="tbtn" id="btToggleBtn" title="Strategy Tester — backtesting panel kholo/band karo">
+    <svg viewBox="0 0 24 24"><path d="M10 2h4v2h-1v6.2l4.7 8.6A2 2 0 0 1 15.9 22H8.1a2 2 0 0 1-1.8-3.2L11 10.2V4h-1V2zm-2.5 14h9l1.1 2H6.4l1.1-2z"/></svg>
+    Backtest
+  </button>
+  <button class="tbtn" id="ictBtn" title="ICT / Smart Money Concepts overlay — FVG, Order Blocks, BOS/CHoCH, Killzones">ICT/SMC</button>
+  <button class="tbtn primary" id="alertBtn" title="Price alert">
+    <svg viewBox="0 0 24 24"><path d="M12 22c1.3 0 2.4-1 2.4-2.4H9.6C9.6 21 10.7 22 12 22zm6-5v-1.5c0-3.1-1.6-6-4-7.3V6.9C14 4.1 13.2 2.5 12 2.5S10 4.1 10 6.9v1.3C7.6 9.5 6 12.4 6 15.5V17l-1.8 3h15.6L18 17z" transform="scale(0.92) translate(1,1)"/></svg>
+    <span id="alertBtnTxt">Alert</span>
+  </button>
+  <button class="tbtn" id="shotBtn" title="Screenshot (PNG)">
+    <svg viewBox="0 0 24 24"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 12.5A4.5 4.5 0 1 0 12 10.5a4.5 4.5 0 0 0 0 9z"/></svg>
+  </button>
+  <button class="tbtn" id="settingsBtn" title="Settings" style="font-size:18px">⚙</button>
+  <button class="tbtn" id="wlToggle" title="Watchlist panel">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v2.2H4V5zm0 6.4h16v2.2H4v-2.2zm0 6.4h10v2.2H4v-2.2z"/></svg>
+  </button>
+  <button class="tbtn" id="fsBtn" title="Fullscreen" style="font-size:16px">⛶</button>
+</header>
+
+<div id="workspace">
+  <nav id="drawbar">
+    <button class="dbtn active" data-mode="cursor" title="Cursor (pan/zoom chart)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.3 2.8 20 11l-6.6 1.5L10 19.4 6.3 2.8z"/></svg>
+    </button>
+    <button class="dbtn" data-mode="trend" title="Trend line — 2 click lagao">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="19" x2="20" y2="5"/><circle cx="4" cy="19" r="2.4" fill="var(--bg)"/><circle cx="20" cy="5" r="2.4" fill="var(--bg)"/></svg>
+    </button>
+    <button class="dbtn" data-mode="hline" title="Horizontal line — 1 click">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="5 3.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="dbtn" data-mode="rect" title="Rectangle — 2 click lagao">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+    </button>
+    <button class="dbtn" data-mode="ray" title="Ray — 2 click (line aage extend hogi)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="18" x2="19" y2="6"/><path d="M15 5l4 1-1 4" fill="none"/></svg>
+    </button>
+    <button class="dbtn" data-mode="vline" title="Vertical line — 1 click">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="5 3.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="dbtn" data-mode="channel" title="Parallel channel — 3 click lagao">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 19 13 5M11 19 18 5M6 19h12M11 19h7" opacity=".9"/><path d="M4 16 15 4M9 20 20 8" opacity=".55"/></svg>
+    </button>
+    <button class="dbtn" data-mode="fib" title="Fibonacci retracement — 2 click">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="5" x2="20" y2="5"/><line x1="6" y1="9" x2="20" y2="9"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="7" y1="17" x2="20" y2="17"/><line x1="4" y1="21" x2="20" y2="21"/><line x1="4" y1="5" x2="4" y2="21" stroke-dasharray="3 3"/></svg>
+    </button>
+    <button class="dbtn" data-mode="text" title="Text annotation — chart par click karke likho">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14M9 19h6"/></svg>
+    </button>
+    <button class="dbtn" data-mode="measure" title="Measure tool — click-drag karke bars/price/%/time naapo (Alt+Drag bhi)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="7" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>
+    </button>
+    <div class="dsep"></div>
+    <button class="dbtn" id="magnetBtn" title="Magnet mode — drawings OHLC par snap hongi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4M14 3h4" stroke-width="3.2"/></svg>
+    </button>
+    <button class="dbtn" id="lockBtn" title="Drawings lock/unlock karo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path id="lockShackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </button>
+    <button class="dbtn" id="hideBtn" title="Saari drawings chhupao/dikhao">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <div class="dsep"></div>
+    <button class="dbtn" id="clearDrawBtn" title="Saari drawings delete karo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
+    </button>
+  </nav>
+
+  <div id="mainCol">
+  <main id="chartWrap">
+    <div id="chart"></div>
+    <canvas id="drawLayer"></canvas>
+    <div id="legend"></div>
+    <div id="watermark">BTC/USDT</div>
+    <div id="textPop"><input id="textInput" type="text" placeholder="Text likho…" maxlength="60"><button class="rbtn" id="textAdd" style="background:var(--accent);color:#fff">Add</button><button class="rbtn" id="textCancel">✕</button></div>
+    <div id="drawProps">
+      <div class="dp-title">Drawing <button id="dpClose" title="Band karo">✕</button></div>
+      <div class="dp-row">Color:
+        <button class="dp-sw" data-dcolor="#2962ff" style="background:#2962ff"></button>
+        <button class="dp-sw" data-dcolor="#26a69a" style="background:#26a69a"></button>
+        <button class="dp-sw" data-dcolor="#ef5350" style="background:#ef5350"></button>
+        <button class="dp-sw" data-dcolor="#ff9800" style="background:#ff9800"></button>
+        <button class="dp-sw" data-dcolor="#d1d4dc" style="background:#d1d4dc"></button>
+        <input type="color" id="dpColorInput" value="#2962ff" style="width:26px;height:22px;border:none;background:none;cursor:pointer" title="Custom color">
+      </div>
+      <div class="dp-row"><label>Style</label>
+        <select id="drawStyleSel" class="ctl"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select>
+      </div>
+      <div class="dp-row"><label>Width</label>
+        <select id="drawWidthSel" class="ctl"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select>
+      </div>
+      <div class="dp-row"><button class="dp-btn" id="dpDup">Duplicate</button><button class="dp-btn danger" id="dpDel">Delete</button></div>
+    </div>
+    <div id="loader"><div class="spin"></div><div id="loadText">Live data load ho raha hai…</div><button id="retryBtn">Retry</button></div>
+  </main>
+
+  <div id="replayBar">
+    <div class="rp-spacer"></div>
+    <div class="rp-center">
+      <button class="rbtn" id="replaySelectBar" title="Kisi specific bar/date par jump karo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/></svg>
+        Select bar <span style="font-size:10px">⌄</span>
+      </button>
+      <button class="rbtn icon" id="replayPlay" title="Play / Pause replay">▶</button>
+      <select id="replaySpeed" class="ctl" title="Replay speed">
+        <option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10" selected>10x</option><option value="20">20x</option><option value="50">50x</option>
+      </select>
+      <span id="replayTf">15m</span>
+      <span id="replayDate"></span>
+      <div class="rp-sep"></div>
+      <button class="rbtn icon" id="replayBack" title="Peeche step karo">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM19 5v14L9.5 12z"/></svg>
+      </button>
+      <select id="replayStepSize" class="ctl" title="Step size">
+        <option value="1" selected>1 step</option><option value="5">5 steps</option><option value="10">10 steps</option><option value="25">25 steps</option><option value="50">50 steps</option><option value="100">100 steps</option>
+      </select>
+      <button class="rbtn icon" id="replayStep" title="Aage step karo">
+        <svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM5 5v14l9.5-7z"/></svg>
+      </button>
+    </div>
+    <div class="rp-spacer right">
+      <button class="rbtn icon" id="replayExit" title="Replay band karke Live chart par wapas jao">
+        <svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7V5zm11 0h2.2v14H14zM21 5H19v14h2z" transform="translate(-1,0)"/></svg>
+        <span style="font-size:12px;font-weight:700">Live</span>
+      </button>
+    </div>
+    <div id="replayJumpPop">
+      <label>Bar select karo (date/time)</label>
+      <input type="datetime-local" id="replayJumpInput">
+      <button class="rbtn" id="replayJumpGo" style="background:var(--accent);color:#fff">Go</button>
+    </div>
+  </div>
+
+  <section id="btPanel">
+    <div class="bt-head">
+      <div class="bt-tabs">
+        <button class="bt-tab active" data-bttab="tester">Strategy Tester</button>
+        <button class="bt-tab" data-bttab="trades">Trades <span id="btTradeCount"></span></button>
+        <button class="bt-tab" data-bttab="paper">Paper Trading</button>
+      </div>
+      <span id="btRangeNote">Backtest chalane ke liye pehle symbol load karo</span>
+      <button id="btClose" class="tbtn" title="Panel band karo" style="font-size:15px">✕</button>
+    </div>
+    <div id="btTesterView">
+      <div class="bt-grid">
+        <div class="bt-config">
+          <div class="bt-field"><label>Strategy</label>
+            <select id="btStrategy" class="ctl">
+              <option value="sma">SMA Crossover</option>
+              <option value="ema" selected>EMA Crossover</option>
+              <option value="rsi">RSI Oversold Buy</option>
+              <option value="bb">Bollinger Breakout</option>
+            </select>
+          </div>
+          <div class="bt-field" data-for="crossover"><label>Fast Period</label><input id="btFast" type="number" value="9" min="2"></div>
+          <div class="bt-field" data-for="crossover"><label>Slow Period</label><input id="btSlow" type="number" value="21" min="3"></div>
+          <div class="bt-field" data-for="rsi" style="display:none"><label>RSI Period</label><input id="btRsiPeriod" type="number" value="14" min="2"></div>
+          <div class="bt-field" data-for="rsi" style="display:none"><label>Buy when RSI ≤</label><input id="btRsiBuy" type="number" value="30" min="1" max="99"></div>
+          <div class="bt-field" data-for="rsi" style="display:none"><label>Exit when RSI ≥</label><input id="btRsiSell" type="number" value="70" min="1" max="99"></div>
+          <div class="bt-field" data-for="bb" style="display:none"><label>BB Period</label><input id="btBbPeriod" type="number" value="20" min="2"></div>
+          <div class="bt-field" data-for="bb" style="display:none"><label>BB Multiplier</label><input id="btBbMult" type="number" step="0.1" value="2" min="0.5"></div>
+          <div class="bt-field"><label>Direction</label>
+            <select id="btDirection" class="ctl"><option value="long">Long Only</option><option value="longshort">Long + Short</option></select>
+          </div>
+          <div class="bt-field"><label>Initial Capital</label><input id="btCapital" type="number" value="100000" min="1"></div>
+          <div class="bt-field"><label>Position Size %</label><input id="btSize" type="number" value="100" min="1" max="100"></div>
+          <div class="bt-field"><label>Stop Loss % (0=off)</label><input id="btSL" type="number" step="0.1" value="0" min="0"></div>
+          <div class="bt-field"><label>Take Profit % (0=off)</label><input id="btTP" type="number" step="0.1" value="0" min="0"></div>
+          <div class="bt-field"><label>Commission %/side</label><input id="btCommission" type="number" step="0.01" value="0.05" min="0"></div>
+          <button id="btRun" class="runbtn">▶ Run Backtest</button>
+          <p class="bt-note">Signal candle close par banta hai, entry next candle open par milti hai (future dekhna band). SL/TP bhi same candle ke high/low se check hote hain.</p>
+        </div>
+        <div class="bt-stats-wrap">
+          <div id="btStats"><div class="bt-empty">Strategy select karke <b>Run Backtest</b> dabao — yahan Net Profit, Profit Factor, Max Drawdown, Win Rate jaisi TradingView wali report ayegi.</div></div>
+        </div>
+        <div class="bt-equity">
+          <div class="bt-eq-title">Equity Curve <span id="btEqFinal"></span></div>
+          <canvas id="btEquity"></canvas>
+        </div>
+      </div>
+    </div>
+    <div id="btTradesView" style="display:none">
+      <div class="bt-tablewrap">
+        <table class="bt-table"><thead><tr><th>#</th><th>Entry Time</th><th class="l">Side</th><th>Entry</th><th>Exit Time</th><th>Exit</th><th>Qty</th><th>PnL</th><th>Return</th><th class="l">Reason</th></tr></thead>
+        <tbody id="btTradesBody"><tr><td colspan="10" class="bt-empty">Abhi koi trade nahi — pehle backtest chalao.</td></tr></tbody></table>
+      </div>
+    </div>
+    <div id="btPaperView" style="display:none">
+      <div class="paper-grid">
+        <div class="paper-controls">
+          <div class="paper-sym">Symbol<br><b id="paperSym">—</b> <span id="paperPrice" style="color:var(--text)"></span></div>
+          <div class="bt-field"><label>Quantity</label><input id="paperQty" type="number" value="1" step="any" min="0"></div>
+          <div class="paper-btns"><button id="paperBuy" class="buybtn">Buy / Long</button><button id="paperSell" class="sellbtn">Sell / Short</button></div>
+          <button id="paperClose" class="dp-btn">Close Position</button>
+          <button id="paperReset" class="dp-btn">Reset Paper Account</button>
+          <p class="bt-note">Ye nakli (paper) trading hai — asli paisa nahi lagta. Live price par trade hoga, P/L live update hoga, sab isi browser me save rahega.</p>
+        </div>
+        <div class="paper-stats">
+          <div id="paperStats"></div>
+          <canvas id="paperEquity"></canvas>
+        </div>
+        <div class="paper-tablewrap">
+          <table class="bt-table"><thead><tr><th class="l">Symbol</th><th class="l">Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>PnL</th><th class="l">Status</th></tr></thead>
+          <tbody id="paperTradesBody"><tr><td colspan="7" class="bt-empty">Abhi koi paper trade nahi — Buy/Sell dabao.</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <aside id="watchlist">
+    <div class="side-tabs">
+      <button class="side-tab active" data-sidetab="watchlist">Watchlist</button>
+      <button class="side-tab" data-sidetab="alerts">Alerts <span id="alertsCount"></span></button>
+      <button class="side-tab" data-sidetab="objects">Objects</button>
+    </div>
+    <div id="sideWatchlist" style="display:flex;flex-direction:column;min-height:0;flex:1">
+    <div class="wl-head"><h3>Watchlist</h3><span id="wlCount"></span></div>
+    <div class="wl-add">
+      <input id="wlInput" type="text" placeholder="Symbol add karo (e.g. SOLUSDT)" spellcheck="false">
+      <button id="wlAdd">+</button>
+    </div>
+    <div class="wl-cols"><span>Symbol</span><span class="r">Price / Chg%</span><span></span></div>
+    <div id="wlRows"></div>
+    <div class="wl-foot">Data: Binance (crypto) &amp; Yahoo Finance (stocks) — bilkul free. Stocks me 15-min delay ho sakta hai. Yeh sirf chart dekhne ke liye hai, financial advice nahi.</div>
+    </div>
+    <div id="sideAlerts" style="display:none;flex-direction:column;min-height:0;flex:1">
+      <div id="alertsList" style="overflow-y:auto"></div>
+      <div class="wl-foot">Alert lagane ke liye upar 🔔 Alert button dabao. Price touch hote hi notification + beep aayegi. Alerts isi browser me save hote hain.</div>
+    </div>
+    <div id="sideObjects" style="display:none;flex-direction:column;min-height:0;flex:1">
+      <div id="objectsList" style="overflow-y:auto"></div>
+      <div class="wl-foot">Chart par banayi gayi drawings yahan list hongi — click karke select karo, eye se chhupao, × se delete karo. Ctrl+Z = Undo, Ctrl+Y = Redo.</div>
+    </div>
+  </aside>
+</div>
+
+<footer id="statusbar">
+  <div class="tfbtns">
+    <button class="tf-btn" data-tf="1m">1m</button><button class="tf-btn" data-tf="5m">5m</button><button class="tf-btn" data-tf="15m">15m</button><button class="tf-btn" data-tf="30m">30m</button><button class="tf-btn" data-tf="1h">1H</button><button class="tf-btn" data-tf="4h">4H</button><button class="tf-btn" data-tf="1d">1D</button><button class="tf-btn" data-tf="1w">1W</button><button class="tf-btn" data-tf="1M">1M</button>
+  </div>
+  <span id="srcLabel"><span class="dotlive"></span>Connecting…</span>
+  <span id="clock">--:--:-- IST</span>
+</footer>
+
+<!-- Settings modal -->
+<div class="modal-back" id="settingsModal">
+  <div class="modal">
+    <h3>Settings</h3>
+    <div class="sub">Chart ka look apne hisab se set karo</div>
+    <div class="frow"><label>Theme</label>
+      <div class="seg"><button id="thDark" class="active">Dark</button><button id="thLight">Light</button></div>
+    </div>
+    <div class="frow"><label>Candle colors</label>
+      <select id="presetSel" class="ctl">
+        <option value="tv">TradingView (green/red)</option>
+        <option value="blue">Blue / Orange</option>
+        <option value="purple">Purple / Pink</option>
+        <option value="teal">Teal / Maroon</option>
+      </select>
+    </div>
+    <div class="frow"><label>Grid lines</label><input type="checkbox" id="gridChk" checked></div>
+    <div class="frow"><label>Last price line &amp; label</label><input type="checkbox" id="lastPriceChk" checked></div>
+    <div class="frow"><label>Price scale mode</label>
+      <select id="scaleSel" class="ctl"><option value="normal">Normal</option><option value="log">Logarithmic</option><option value="percent">Percentage</option></select>
+    </div>
+    <div class="frow"><label>Auto scale</label><input type="checkbox" id="autoScaleChk" checked></div>
+    <div class="frow"><label>Layout name</label><input type="text" id="layoutName" placeholder="My layout" style="width:150px;height:32px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0 8px;outline:none"></div>
+    <div class="frow"><label>Saved layouts</label><select id="layoutSel" class="ctl"></select></div>
+    <div class="mbtns" style="margin-top:8px;justify-content:space-between">
+      <button class="mbtn" id="layoutDelete">Delete Layout</button>
+      <span><button class="mbtn" id="layoutSave">Save Layout</button> <button class="mbtn" id="layoutLoad">Load Layout</button></span>
+    </div>
+    <div class="mbtns"><button class="mbtn primary" data-close="settingsModal">Done</button></div>
+  </div>
+</div>
+
+<!-- Alert modal -->
+<div class="modal-back" id="alertModal">
+  <div class="modal">
+    <h3>Price Alert</h3>
+    <div class="sub" id="alertSub">Alert lagao — price touch hote hi notification milega</div>
+    <div class="frow"><label>Condition</label>
+      <select id="alertCondSel" class="ctl"><option value="above">Price upar jaye (Above)</option><option value="below">Price neeche jaye (Below)</option></select>
+    </div>
+    <div class="frow"><label>Price</label><input type="number" id="alertPriceInput" step="any"></div>
+    <div class="mbtns"><button class="mbtn" data-close="alertModal">Cancel</button><button class="mbtn primary" id="alertAddBtn">Alert Lagao</button></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ================= Universe / defaults ================= */
+const U_RAW = [
+  ["BTCUSDT","Bitcoin","BINANCE"],["ETHUSDT","Ethereum","BINANCE"],["SOLUSDT","Solana","BINANCE"],
+  ["BNBUSDT","BNB","BINANCE"],["XRPUSDT","XRP","BINANCE"],["DOGEUSDT","Dogecoin","BINANCE"],
+  ["ADAUSDT","Cardano","BINANCE"],["LTCUSDT","Litecoin","BINANCE"],["LINKUSDT","Chainlink","BINANCE"],["POLUSDT","Polygon","BINANCE"],
+  ["RELIANCE.NS","Reliance Industries","NSE"],["TCS.NS","Tata Consultancy","NSE"],["HDFCBANK.NS","HDFC Bank","NSE"],
+  ["INFY.NS","Infosys","NSE"],["SBIN.NS","State Bank of India","NSE"],["ICICIBANK.NS","ICICI Bank","NSE"],
+  ["ITC.NS","ITC","NSE"],["ADANIENT.NS","Adani Enterprises","NSE"],["AXISBANK.NS","Axis Bank","NSE"],["KOTAKBANK.NS","Kotak Bank","NSE"],["TATAMOTORS.NS","Tata Motors","NSE"],
+  ["^NSEI","NIFTY 50","INDEX"],["^NSEBANK","NIFTY Bank","INDEX"],["^BSESN","SENSEX","INDEX"],["^INDIAVIX","India VIX","INDEX"],
+  ["USDINR=X","USD / INR","FX"],["EURUSD=X","EUR / USD","FX"],["GBPUSD=X","GBP / USD","FX"],
+  ["XAUUSD","Gold Spot (XAU/USD)","SPOT"],["XAUTUSDT","Tether Gold (Spot Gold)","BINANCE"],["GC=F","Gold Futures","COMEX"],["GOLD","Barrick Gold (Stock)","NYSE"],["GLD","SPDR Gold Shares (ETF)","NYSE"],["SI=F","Silver Futures","COMEX"],["CL=F","Crude Oil WTI","NYMEX"],["BZ=F","Brent Oil","ICE"],
+  ["AAPL","Apple","NASDAQ"],["MSFT","Microsoft","NASDAQ"],["NVDA","NVIDIA","NASDAQ"],["AMZN","Amazon","NASDAQ"],
+  ["GOOGL","Alphabet","NASDAQ"],["META","Meta","NASDAQ"],["TSLA","Tesla","NASDAQ"],["^GSPC","S&P 500","INDEX"],["^IXIC","Nasdaq","INDEX"],["SPY","SPDR S&P 500","NYSE"],
+];
+const UNIVERSE = U_RAW.map(([s,n,e]) => ({s,n,e}));
+const NAME_MAP = Object.fromEntries(UNIVERSE.map(u => [u.s, u.n]));
+const PRESETS = {
+  tv:     {up:"#26a69a", down:"#ef5350"},
+  blue:   {up:"#2962ff", down:"#ff9800"},
+  purple: {up:"#7e57c2", down:"#ec407a"},
+  teal:   {up:"#00bfa5", down:"#b71c1c"},
+};
+const settings = Object.assign({theme:"dark", preset:"tv", grid:true, lastPrice:true, ict:false, scaleMode:"normal", autoScale:true},
+  JSON.parse(localStorage.getItem("tv_settings") || "{}"));
+const saveSettings = () => localStorage.setItem("tv_settings", JSON.stringify(settings));
+
+const qp = new URLSearchParams(location.search);
+const state = {
+  symbol: (qp.get("symbol") || localStorage.getItem("tv_symbol") || "BTCUSDT").toUpperCase(),
+  tf: qp.get("tf") || localStorage.getItem("tv_tf") || "15m",
+  chartType: "candles",
+  candles: [], candleMap: new Map(),
+  exchange: "", source: "", currency: "",
+  indicators: Object.assign({volume:true}, JSON.parse(localStorage.getItem("tv_ind") || "{}")),
+  drawMode: "cursor",
+};
+let watchlist = JSON.parse(localStorage.getItem("tv_watchlist") ||
+  JSON.stringify(["XAUUSD","GC=F","BTCUSDT","ETHUSDT","SOLUSDT","RELIANCE.NS","TCS.NS","^NSEI","^NSEBANK","AAPL","NVDA"]));
+// Gold hamesha watchlist ke top par (purane users ke liye bhi)
+["XAUUSD","GC=F"].forEach(s => { if (!watchlist.includes(s)) watchlist.unshift(s); });
+watchlist = [...new Set(watchlist)];
+localStorage.setItem("tv_watchlist", JSON.stringify(watchlist));
+let tickData = {};
+let alerts = JSON.parse(localStorage.getItem("tv_alerts") || "[]");
+
+const $ = id => document.getElementById(id);
+const isCrypto = s => /^(USDT|USDC)$/.test(s.slice(-4)) || /USDT$|USDC$/.test(s);
+const displaySymbol = s => { const m = s.match(/^(.+?)(USDT|USDC)$/); return m && isCrypto(s) ? m[1] + "/" + m[2] : s; };
+const fmt = v => { if (v == null || isNaN(v)) return "—"; const a = Math.abs(v);
+  const p = a >= 1 ? 2 : a >= 0.1 ? 4 : a >= 0.0001 ? 6 : 8;
+  return Number(v).toLocaleString("en-IN", {minimumFractionDigits:p, maximumFractionDigits:p}); };
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+const pal = () => PRESETS[settings.preset] || PRESETS.tv;
+
+function toast(msg, type="") {
+  const d = document.createElement("div"); d.className = "toast " + type; d.innerHTML = msg;
+  $("toasts").appendChild(d); setTimeout(() => { d.style.opacity = "0"; d.style.transition = "opacity .3s"; setTimeout(() => d.remove(), 320); }, 4200);
+}
+
+/* ================= Chart setup ================= */
+const container = $("chart");
+const chart = LightweightCharts.createChart(container, {
+  layout: { background: { color: "#131722" }, textColor: "#d1d4dc", fontSize: 12 },
+  grid: { vertLines: { color: "#1e222d" }, horzLines: { color: "#1e222d" } },
+  rightPriceScale: { borderColor: "#2a2e39" },
+  timeScale: { borderColor: "#2a2e39", timeVisible: true, secondsVisible: false },
+  crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+  handleScroll: true, handleScale: true,
+});
+let mainSeries = null, volumeSeries = null, indicatorSeries = [];
+let crosshairActive = false;
+chart.subscribeCrosshairMove(param => {
+  if (!param.time || !state.candles.length) { crosshairActive = false; setLegend(state.candles[state.candles.length-1]); return; }
+  crosshairActive = true;
+  const idx = state.candleMap.get(typeof param.time === "object" ? Math.floor(Date.parse(param.time)/1000) : param.time);
+  if (idx !== undefined) setLegend(state.candles[idx]);
+});
+
+function scaleModeVal() {
+  const M = (window.LightweightCharts || {}).PriceScaleMode || {};
+  if (settings.scaleMode === "log") return M.Logarithmic !== undefined ? M.Logarithmic : 1;
+  if (settings.scaleMode === "percent") return M.Percentage !== undefined ? M.Percentage : 2;
+  return M.Normal !== undefined ? M.Normal : 0;
+}
+function applyTheme() {
+  const light = settings.theme === "light";
+  document.body.classList.toggle("light", light);
+  chart.applyOptions({
+    layout: { background: { color: light ? "#ffffff" : "#131722" }, textColor: light ? "#151a2d" : "#d1d4dc" },
+    grid: { vertLines: { color: light ? "#e8eaf0" : "#1e222d", visible: settings.grid },
+            horzLines: { color: light ? "#e8eaf0" : "#1e222d", visible: settings.grid } },
+    rightPriceScale: { borderColor: light ? "#d6dae3" : "#2a2e39", mode: scaleModeVal(), autoScale: settings.autoScale !== false },
+    timeScale: { borderColor: light ? "#d6dae3" : "#2a2e39" },
+  });
+  $("thDark").classList.toggle("active", !light);
+  $("thLight").classList.toggle("active", light);
+}
+
+/* ================= Series building ================= */
+const mainPoint = c => (state.chartType === "candles" || state.chartType === "bars")
+  ? {time:c.time, open:c.open, high:c.high, low:c.low, close:c.close}
+  : {time:c.time, value:c.close};
+const volPoint = c => ({time:c.time, value:c.volume, color: c.close >= c.open ? hexA(pal().up, .55) : hexA(pal().down, .55)});
+
+function buildAll(preserve = true) {
+  const vr = preserve && state.candles.length ? chart.timeScale().getVisibleLogicalRange() : null;
+  if (mainSeries) { chart.removeSeries(mainSeries); mainSeries = null; }
+  if (volumeSeries) { chart.removeSeries(volumeSeries); volumeSeries = null; }
+  indicatorSeries.forEach(s => chart.removeSeries(s)); indicatorSeries = [];
+  if (!state.candles.length) return;
+  const c = pal();
+  const pf = { type: "price", precision: Math.min(8, Math.max(2, (fmt(state.candles[state.candles.length-1].close).split(".")[1] || "").length)), minMove: 0.01 };
+  if (state.chartType === "candles")
+    mainSeries = chart.addCandlestickSeries({upColor:c.up, downColor:c.down, borderVisible:false, wickUpColor:c.up, wickDownColor:c.down, priceFormat:pf});
+  else if (state.chartType === "bars")
+    mainSeries = chart.addBarSeries({upColor:c.up, downColor:c.down, openVisible:true, thinBars:true, priceFormat:pf});
+  else if (state.chartType === "hollow")
+    mainSeries = chart.addCandlestickSeries({upColor:"rgba(38,166,154,0.05)", downColor:c.down, borderVisible:true, borderUpColor:c.up, borderDownColor:c.down, wickUpColor:c.up, wickDownColor:c.down, priceFormat:pf});
+  else if (state.chartType === "ha")
+    mainSeries = chart.addCandlestickSeries({upColor:c.up, downColor:c.down, borderVisible:false, wickUpColor:c.up, wickDownColor:c.down, priceFormat:pf});
+  else if (state.chartType === "line")
+    mainSeries = chart.addLineSeries({color:"#2962ff", lineWidth:2, priceFormat:pf});
+  else
+    mainSeries = chart.addAreaSeries({lineColor:"#2962ff", topColor:"rgba(41,98,255,0.35)", bottomColor:"rgba(41,98,255,0.02)", lineWidth:2, priceFormat:pf});
+  const mCandles = state.chartType === "ha" ? heikinAshi(state.candles) : state.candles;
+  mainSeries.setData(mCandles.map(mainPoint));
+  mainSeries.applyOptions({lastValueVisible: settings.lastPrice, priceLineVisible: settings.lastPrice});
+
+  if (state.indicators.volume)
+    volumeSeries = chart.addHistogramSeries({priceScaleId:"vol", priceFormat:{type:"volume"}});
+  if (volumeSeries) volumeSeries.setData(state.candles.map(volPoint));
+  addIndicators();
+  updatePaneMargins();
+  if (vr) { try { chart.timeScale().setVisibleLogicalRange(vr); } catch(e){} }
+  else { const n = state.candles.length; chart.timeScale().setVisibleLogicalRange({from:n-230, to:n+6}); }
+  requestAnimationFrame(drawDrawings);
+}
+
+function updatePaneMargins() {
+  const panes = [];
+  if (state.indicators.volume) panes.push(["vol", 0.13]);
+  if (state.indicators.rsi) panes.push(["rsi", 0.19]);
+  if (state.indicators.macd) panes.push(["macd", 0.19]);
+  if (state.indicators.stoch) panes.push(["stoch", 0.16]);
+  if (state.indicators.atr) panes.push(["atr", 0.16]);
+  let offset = 0.015;
+  const assign = {};
+  [...panes].reverse().forEach(([id, h]) => { assign[id] = {top: 1-(offset+h), bottom: offset}; offset += h; });
+  try { chart.priceScale("right").applyOptions({scaleMargins:{top:0.07, bottom:offset+0.02}}); } catch(e){}
+  for (const id in assign) { try { chart.priceScale(id).applyOptions({scaleMargins:assign[id]}); } catch(e){} }
+}
+
+/* ---------- indicator math ---------- */
+const closes = () => state.candles.map(c => c.close);
+function lineData(vals) { const out=[]; vals.forEach((v,i)=>{ if(v!=null && !isNaN(v)) out.push({time:state.candles[i].time, value:v}); }); return out; }
+function smaCalc(vals, p) { const out = new Array(vals.length).fill(null); let s=0;
+  for (let i=0;i<vals.length;i++){ s+=vals[i]; if(i>=p) s-=vals[i-p]; if(i>=p-1) out[i]=s/p; } return out; }
+function emaCalc(vals, p) { const out = new Array(vals.length).fill(null); const k=2/(p+1); let e=null;
+  for (let i=0;i<vals.length;i++){ e = e==null ? vals[i] : vals[i]*k + e*(1-k); if(i>=p-1) out[i]=e; } return out; }
+function bbCalc(vals, p=20, mult=2) { const mid=smaCalc(vals,p), up=new Array(vals.length).fill(null), lo=new Array(vals.length).fill(null);
+  for (let i=p-1;i<vals.length;i++){ let s=0; for(let j=i-p+1;j<=i;j++) s+=(vals[j]-mid[i])**2; const sd=Math.sqrt(s/p); up[i]=mid[i]+mult*sd; lo[i]=mid[i]-mult*sd; } return {mid,up,lo}; }
+function rsiCalc(vals, p=14) { const out=new Array(vals.length).fill(null); let g=0,l=0;
+  for (let i=1;i<vals.length;i++){ const ch=vals[i]-vals[i-1], up=Math.max(ch,0), dn=Math.max(-ch,0);
+    if (i<=p){ g+=up/p; l+=dn/p; } else { g=(g*(p-1)+up)/p; l=(l*(p-1)+dn)/p; }
+    if (i>=p) out[i]= l===0?100:100-100/(1+g/l); } return out; }
+function heikinAshi(cs) {
+  const out = []; let po = null, pc = null;
+  for (const c of cs) {
+    const hc = (c.open + c.high + c.low + c.close) / 4;
+    const ho = po == null ? (c.open + c.close) / 2 : (po + pc) / 2;
+    out.push({time:c.time, open:ho, high:Math.max(c.high, ho, hc), low:Math.min(c.low, ho, hc), close:hc, volume:c.volume});
+    po = ho; pc = hc;
+  }
+  return out;
+}
+function vwapCalc(cs) {
+  const out = new Array(cs.length).fill(null); let pv = 0, v = 0, day = null;
+  cs.forEach((c,i) => {
+    const d = new Date(c.time*1000);
+    const key = d.getUTCFullYear() + "-" + d.getUTCMonth() + "-" + d.getUTCDate();
+    if (key !== day) { day = key; pv = 0; v = 0; }
+    const tp = (c.high + c.low + c.close) / 3, vol = c.volume || 0;
+    pv += tp * vol; v += vol;
+    out[i] = v > 0 ? pv / v : c.close;
+  });
+  return out;
+}
+function atrCalc(cs, p=14) {
+  const out = new Array(cs.length).fill(null); let atr = null;
+  for (let i=1;i<cs.length;i++) {
+    const c = cs[i], pc = cs[i-1].close;
+    const tr = Math.max(c.high-c.low, Math.abs(c.high-pc), Math.abs(c.low-pc));
+    atr = atr == null ? tr : (atr*(p-1) + tr) / p;
+    if (i >= p) out[i] = atr;
+  }
+  return out;
+}
+function supertrendCalc(cs, p=10, mult=3) {
+  const atr = atrCalc(cs, p), n = cs.length;
+  const up = new Array(n).fill(null), lo = new Array(n).fill(null), trend = new Array(n).fill(0);
+  let fUp = Infinity, fLo = -Infinity;
+  for (let i=0;i<n;i++) {
+    if (atr[i] == null) continue;
+    const hl2 = (cs[i].high + cs[i].low) / 2;
+    const bu = hl2 + mult * atr[i], bl = hl2 - mult * atr[i];
+    if (i === 0 || !isFinite(fUp)) { fUp = bu; fLo = bl; }
+    else {
+      fUp = (bu < fUp || cs[i-1].close > fUp) ? bu : fUp;
+      fLo = (bl > fLo || cs[i-1].close < fLo) ? bl : fLo;
+    }
+    if (trend[i-1] === 0) trend[i] = cs[i].close > fUp ? 1 : -1;
+    else if (trend[i-1] === 1 && cs[i].close < fLo) trend[i] = -1;
+    else if (trend[i-1] === -1 && cs[i].close > fUp) trend[i] = 1;
+    else trend[i] = trend[i-1];
+    if (trend[i] === 1) lo[i] = fLo; else up[i] = fUp;
+  }
+  return {up, lo};
+}
+function psarCalc(cs, a=0.02, maxA=0.4) {
+  const n = cs.length, out = new Array(n).fill(null);
+  if (n < 2) return out;
+  let up = cs[1].close >= cs[0].close;
+  let sar = up ? cs[0].low : cs[0].high;
+  let ep = up ? cs[0].high : cs[0].low;
+  let af = a;
+  out[0] = sar;
+  for (let i=1;i<n;i++) {
+    out[i] = sar;
+    if (up) {
+      if (cs[i].low < sar) { up = false; sar = ep; ep = cs[i].low; af = a; }
+      else { if (cs[i].high > ep) { ep = cs[i].high; af = Math.min(maxA, af + a); } sar = sar + af * (ep - sar); }
+    } else {
+      if (cs[i].high > sar) { up = true; sar = ep; ep = cs[i].high; af = a; }
+      else { if (cs[i].low < ep) { ep = cs[i].low; af = Math.min(maxA, af + a); } sar = sar + af * (ep - sar); }
+    }
+  }
+  return out;
+}
+function stochCalc(cs, p=14) {
+  const n = cs.length, raw = new Array(n).fill(null);
+  for (let i=p-1;i<n;i++) {
+    let hh = -Infinity, ll = Infinity;
+    for (let j=i-p+1;j<=i;j++) { hh = Math.max(hh, cs[j].high); ll = Math.min(ll, cs[j].low); }
+    raw[i] = hh === ll ? 50 : (cs[i].close - ll) / (hh - ll) * 100;
+  }
+  const avg3 = arr => arr.map((_,i) => (i>=2 && arr[i]!=null && arr[i-1]!=null && arr[i-2]!=null) ? (arr[i]+arr[i-1]+arr[i-2])/3 : null);
+  const k = avg3(raw), d = avg3(k);
+  return {k, d};
+}
+
+function addIndicators() {
+  const vals = closes(); if (!vals.length) return;
+  const ind = state.indicators, c = pal();
+  const addLine = (data, opts) => { const s = chart.addLineSeries(opts); s.setData(data); indicatorSeries.push(s); return s; };
+  if (ind.sma20) addLine(lineData(smaCalc(vals,20)), {color:"#2962ff", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.sma50) addLine(lineData(smaCalc(vals,50)), {color:"#ff9800", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.ema20) addLine(lineData(emaCalc(vals,20)), {color:"#ab47bc", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.ema50) addLine(lineData(emaCalc(vals,50)), {color:"#ef5350", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.ema9) addLine(lineData(emaCalc(vals,9)), {color:"#00acc1", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.ema200) addLine(lineData(emaCalc(vals,200)), {color:"#78909c", lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.vwap) addLine(lineData(vwapCalc(state.candles)), {color:"#ff4081", lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.supertrend) {
+    const st = supertrendCalc(state.candles, 10, 3);
+    addLine(lineData(st.up), {color:"#ef5350", lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    addLine(lineData(st.lo), {color:"#26a69a", lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  }
+  if (ind.psar) {
+    const lp = vals[vals.length-1] || 0;
+    const pfp = {type:"price", precision: Math.min(8, Math.max(2, (fmt(lp).split(".")[1] || "").length)), minMove: 0.01};
+    addLine(lineData(psarCalc(state.candles)), {color:"#2962ff", lineWidth:1, priceFormat:pfp, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  }
+  if (ind.bb) { const b = bbCalc(vals);
+    addLine(lineData(b.up), {color:hexA(c.up,.7), lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    addLine(lineData(b.lo), {color:hexA(c.up,.7), lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    addLine(lineData(b.mid), {color:"rgba(160,160,170,0.55)", lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  }
+  if (ind.rsi) { const s = addLine(lineData(rsiCalc(vals)), {color:"#7e57c2", lineWidth:2, priceScaleId:"rsi", priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:1, minMove:0.1}});
+    [70,30].forEach(p => s.createPriceLine({price:p, color:"rgba(150,150,160,0.55)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""}));
+  }
+  if (ind.macd) {
+    const e12=emaCalc(vals,12), e26=emaCalc(vals,26);
+    const macd = vals.map((_,i)=> (e12[i]!=null && e26[i]!=null) ? e12[i]-e26[i] : null);
+    const macdClean = macd.map(v=>v==null?0:v);
+    const sig = emaCalc(macdClean,9).map((v,i)=> macd[i]==null?null:v);
+    const hist = macd.map((v,i)=> v==null?null:v-sig[i]);
+    const h = chart.addHistogramSeries({priceScaleId:"macd", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    h.setData(lineData(hist.map((v,i)=> v==null?null:v)).map(p=>({time:p.time, value:p.value, color:p.value>=0?hexA(pal().up,.7):hexA(pal().down,.7)})));
+    indicatorSeries.push(h);
+    addLine(lineData(macd), {color:"#5c6bc0", lineWidth:1, priceScaleId:"macd", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    addLine(lineData(sig), {color:"#ff9800", lineWidth:1, priceScaleId:"macd", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  }
+  if (ind.stoch) {
+    const stc = stochCalc(state.candles, 14);
+    const ks = addLine(lineData(stc.k), {color:"#26a69a", lineWidth:2, priceScaleId:"stoch", priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:0, minMove:1}});
+    addLine(lineData(stc.d), {color:"#ff9800", lineWidth:1, priceScaleId:"stoch", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:0, minMove:1}});
+    [80,20].forEach(p => ks.createPriceLine({price:p, color:"rgba(150,150,160,0.55)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""}));
+  }
+  if (ind.atr) {
+    const lp = vals[vals.length-1] || 0;
+    const pfa = {type:"price", precision: Math.min(8, Math.max(2, (fmt(lp).split(".")[1] || "").length)), minMove: 0.01};
+    addLine(lineData(atrCalc(state.candles, 14)), {color:"#ff9800", lineWidth:2, priceScaleId:"atr", priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, priceFormat:pfa});
+  }
+}
+function anyIndicatorOn() {
+  const i = state.indicators;
+  return !!(i.sma20||i.sma50||i.ema9||i.ema20||i.ema50||i.ema200||i.vwap||i.supertrend||i.psar||i.bb||i.rsi||i.macd||i.stoch||i.atr);
+}
+function refreshIndicators() {
+  indicatorSeries.forEach(s => { try{ chart.removeSeries(s); }catch(e){} }); indicatorSeries = [];
+  addIndicators(); updatePaneMargins();
+}
+
+/* ================= Legend / header ================= */
+function fmtCompact(v) {
+  if (v == null || isNaN(v)) return "—";
+  try { return new Intl.NumberFormat("en-IN", {notation:"compact", maximumFractionDigits:1}).format(v); } catch(e){ return String(Math.round(v)); }
+}
+const TF_SECONDS = {"1m":60,"3m":180,"5m":300,"15m":900,"30m":1800,"1h":3600,"2h":7200,"4h":14400,"1d":86400,"1w":604800,"1M":2592000};
+function updateCountdown() {
+  const el = $("cdTimer"); if (!el) return;
+  const c = state.candles[state.candles.length-1];
+  const sec = TF_SECONDS[state.tf];
+  if (!c || !sec) { el.textContent = ""; return; }
+  const left = (c.time + sec) - Math.floor(Date.now()/1000);
+  if (left < 0 || left > sec) { el.textContent = ""; return; }
+  const h = Math.floor(left/3600), m = Math.floor((left%3600)/60), s = left%60;
+  el.textContent = "⏳ " + (h > 0 ? h + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0") : String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0"));
+}
+function setLegend(c) {
+  if (!c) { $("legend").innerHTML = ""; return; }
+  const chg = c.open ? (c.close-c.open)/c.open*100 : 0;
+  const cls = chg >= 0 ? "up" : "down";
+  $("legend").innerHTML =
+    `<span class="sym">${displaySymbol(state.symbol)}</span> <span class="ex">· ${state.tf} · ${state.exchange || ""}</span>` +
+    `<span class="badge">${state.source === "Binance" ? "LIVE" : "MARKET"}</span><br>` +
+    `<span class="lab">O</span> <b>${fmt(c.open)}</b> &nbsp;<span class="lab">H</span> <b>${fmt(c.high)}</b> &nbsp;<span class="lab">L</span> <b>${fmt(c.low)}</b> &nbsp;<span class="lab">C</span> <b>${fmt(c.close)}</b> &nbsp;<span class="${cls}"><b>${chg>=0?"+":""}${chg.toFixed(2)}%</b></span>` +
+    ` &nbsp;<span class="lab">Vol</span> <b>${fmtCompact(c.volume)}</b> <span id="cdTimer" class="lab"></span>`;
+  updateCountdown();
+}
+let lastHdrPrice = null;
+function updateHeader(price, changePct) {
+  const el = $("hdrPrice");
+  if (lastHdrPrice != null && price !== lastHdrPrice) {
+    el.classList.remove("tick-up","tick-down"); void el.offsetWidth;
+    el.classList.add(price > lastHdrPrice ? "tick-up" : "tick-down");
+  }
+  lastHdrPrice = price;
+  el.textContent = fmt(price);
+  const hc = $("hdrChange");
+  if (changePct != null && !isNaN(changePct)) {
+    hc.textContent = (changePct>=0?"+":"") + changePct.toFixed(2) + "%";
+    hc.className = changePct >= 0 ? "up" : "down";
+  }
+  checkAlerts(price);
+  if (Date.now() - lastPaperRender > 1200 && $("btPanel").classList.contains("open")) { lastPaperRender = Date.now(); renderPaper(); }
+}
+
+/* ================= Data loading ================= */
+const memCache = new Map();
+async function fetchKlines(symbol, tf) {
+  const key = symbol + "_" + tf;
+  const hit = memCache.get(key);
+  if (hit && Date.now() - hit.at < 5000) return hit.data;
+  const r = await fetch(`/api/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(tf)}`, {cache:"no-store"});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "Data load failed");
+  if (memCache.size > 30) memCache.clear();
+  memCache.set(key, {at: Date.now(), data: j});
+  return j;
+}
+function setLoader(show, text, retry) {
+  $("loader").classList.toggle("show", show);
+  if (text) $("loadText").textContent = text;
+  $("retryBtn").style.display = retry ? "block" : "none";
+}
+$("retryBtn").addEventListener("click", () => loadSymbol(state.symbol, state.tf));
+
+async function loadSymbol(symbol, tf) {
+  symbol = (symbol || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!symbol) return;
+  state.symbol = symbol; state.tf = tf || state.tf;
+  $("symName").textContent = displaySymbol(symbol);
+  $("watermark").textContent = displaySymbol(symbol);
+  $("symExch").textContent = NAME_MAP[symbol] || "—";
+  $("searchInput").value = displaySymbol(symbol);
+  document.querySelectorAll("[data-tf]").forEach(b => b.classList.toggle("active", b.dataset.tf === state.tf));
+  highlightWatchlist();
+  stopLive();
+  setLoader(true, `${displaySymbol(symbol)} ka live data load ho raha hai…`, false);
+  let data;
+  try { data = await fetchKlines(symbol, state.tf); }
+  catch (e) {
+    let usedCache = false;
+    try {
+      const cached = JSON.parse(localStorage.getItem("tv_cache_last") || "null");
+      if (cached && cached.symbol === symbol && cached.tf === state.tf && cached.data && cached.data.candles && cached.data.candles.length) {
+        data = cached.data; usedCache = true;
+        toast("Live data nahi mila — pehle save kiya hua (cached) data dikha rahe hain");
+      }
+    } catch(e2) {}
+    if (!usedCache) {
+      setLoader(true, "Data nahi mila. Symbol sahi hai ya internet connection dekho.", true);
+      toast(`<b>${displaySymbol(symbol)}</b> ka data load nahi hua.<br><span style="color:var(--muted)">${e.message}</span>`, "err");
+      return;
+    }
+  }
+  if (state.symbol !== symbol) return; // user switched meanwhile
+  state.candles = data.candles;
+  state.allCandles = data.candles;
+  hideReplayBarIfAny();
+  state.candleMap = new Map(state.candles.map((c,i) => [c.time, i]));
+  state.exchange = data.exchange || ""; state.source = data.source || ""; state.currency = data.currency || "";
+  try { localStorage.setItem("tv_cache_last", JSON.stringify({symbol, tf: state.tf, at: Date.now(), data})); } catch(e) {}
+  $("symExch").textContent = state.exchange + (NAME_MAP[symbol] ? " · " + NAME_MAP[symbol] : "");
+  $("srcLabel").innerHTML = `<span class="dotlive"></span>${data.source} · ${data.exchange} · ${state.tf}`;
+  setLoader(false);
+  loadDrawings();
+  buildAll(false);
+  const last = state.candles[state.candles.length-1];
+  if (last) updateHeader(last.close, tickChangePct());
+  setLegend(last);
+  document.title = `${displaySymbol(symbol)} · TradeView`;
+  if (state.candles.length) $("btRangeNote").textContent = `${displaySymbol(symbol)} · ${state.tf} · ${state.candles.length} candles · ${fmtDateTime(state.candles[0].time)} → ${fmtDateTime(state.candles[state.candles.length-1].time)} · ${state.source} (backtest isi data par chalega)`;
+  localStorage.setItem("tv_symbol", symbol); localStorage.setItem("tv_tf", state.tf);
+  startLive();
+  refreshTickers();
+}
+function tickChangePct() {
+  const t = tickData[state.symbol];
+  if (t && t.changePct != null) return t.changePct;
+  const n = state.candles.length;
+  if (n >= 2 && state.candles[n-2].close) return (state.candles[n-1].close - state.candles[n-2].close) / state.candles[n-2].close * 100;
+  return null;
+}
+
+/* ================= Live updates ================= */
+let pollTimer = null, ws = null, pollInflight = false, lastIndRefresh = 0;
+function stopLive() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (ws) { try{ ws.onclose = null; ws.close(); }catch(e){} ws = null; }
+}
+function startLive() {
+  stopLive();
+  const sym = state.symbol, tf = state.tf;
+  if (isCrypto(sym)) {
+    const url = `wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@kline_${tf}`;
+    try {
+      ws = new WebSocket(url);
+      ws.onmessage = ev => {
+        if (state.symbol !== sym) return;
+        try {
+          const k = JSON.parse(ev.data).k; if (!k) return;
+          applyLive({time: Math.floor(k.t/1000), open:+k.o, high:+k.h, low:+k.l, close:+k.c, volume:+k.v});
+        } catch(e){}
+      };
+      ws.onclose = () => { if (state.symbol === sym && state.tf === tf) setTimeout(() => { if (state.symbol === sym) startLive(); }, 4000); };
+    } catch(e){}
+    pollTimer = setInterval(() => syncREST(sym, tf), 6000);
+  } else {
+    const ms = sym === "XAUUSD" ? 6000 : (["1d","1w","1M"].includes(tf) ? 60000 : 15000);
+    pollTimer = setInterval(() => syncREST(sym, tf), ms);
+  }
+}
+async function syncREST(sym, tf) {
+  if (pollInflight || state.symbol !== sym) return;
+  pollInflight = true;
+  try {
+    const data = await fetchKlines(sym, tf);
+    if (state.symbol !== sym || state.tf !== tf) return;
+    syncFresh(data.candles);
+  } catch(e) {} finally { pollInflight = false; }
+}
+function syncFresh(fresh) {
+  if (!fresh.length || !state.candles.length) return;
+  const last = state.candles[state.candles.length-1], fl = fresh[fresh.length-1];
+  if (fl.time === last.time) { applyLive(fl); return; }
+  if (fl.time < last.time) return;
+  const newOnes = fresh.filter(c => c.time > last.time);
+  if (newOnes.length === 1) applyLive(newOnes[0]);
+  else if (newOnes.length > 1) {
+    const vr = chart.timeScale().getVisibleLogicalRange();
+    state.candles = fresh; state.candleMap = new Map(fresh.map((c,i)=>[c.time,i]));
+    buildAll(true);
+    try { if (vr) chart.timeScale().setVisibleLogicalRange(vr); } catch(e){}
+    setLegend(state.candles[state.candles.length-1]);
+  }
+}
+function applyLive(c) {
+  if (!c || !state.candles.length) return;
+  let idx = state.candleMap.get(c.time);
+  if (idx === undefined) {
+    const lastT = state.candles[state.candles.length-1].time;
+    if (c.time <= lastT) return;
+    state.candles.push(c); idx = state.candles.length - 1; state.candleMap.set(c.time, idx);
+  } else state.candles[idx] = c;
+  if (mainSeries && idx >= state.candles.length - 2) {
+    try { mainSeries.update(mainPoint(c)); } catch(e){}
+    if (volumeSeries) { try { volumeSeries.update(volPoint(c)); } catch(e){} }
+  }
+  updateHeader(c.close, tickChangePct());
+  if (!crosshairActive && idx === state.candles.length - 1) setLegend(c);
+  const now = Date.now();
+  if (now - lastIndRefresh > 5000 && anyIndicatorOn()) {
+    lastIndRefresh = now; refreshIndicators();
+  }
+}
+
+/* ================= Watchlist ================= */
+const saveWatchlist = () => localStorage.setItem("tv_watchlist", JSON.stringify(watchlist));
+function highlightWatchlist() {
+  document.querySelectorAll(".wl-row").forEach(r => r.classList.toggle("active", r.dataset.sym === state.symbol));
+}
+function renderWatchlist() {
+  $("wlCount").textContent = watchlist.length + " symbols";
+  $("wlRows").innerHTML = watchlist.map(s => {
+    const t = tickData[s];
+    const chg = t ? t.changePct : null;
+    return `<div class="wl-row ${s===state.symbol?"active":""}" data-sym="${s}">
+      <div><div class="s">${displaySymbol(s)}</div><div class="n">${NAME_MAP[s] || (isCrypto(s)?"Crypto":"")}</div></div>
+      <div><div class="p">${t?fmt(t.price):"—"}</div><div class="c ${chg==null?"":chg>=0?"up":"down"}">${chg==null?"":(chg>=0?"+":"")+chg.toFixed(2)+"%"}</div></div>
+      <button class="x" data-remove="${s}" title="Remove">×</button></div>`;
+  }).join("") || `<div style="padding:16px;color:var(--muted)">Watchlist khali hai — upar symbol add karo.</div>`;
+}
+$("wlRows").addEventListener("click", e => {
+  const rem = e.target.closest("[data-remove]");
+  if (rem) { e.stopPropagation(); watchlist = watchlist.filter(s => s !== rem.dataset.remove); delete tickData[rem.dataset.remove]; saveWatchlist(); renderWatchlist(); return; }
+  const row = e.target.closest(".wl-row");
+  if (row) loadSymbol(row.dataset.sym, state.tf);
+});
+async function refreshTickers() {
+  if (!watchlist.length) return;
+  try {
+    const r = await fetch("/api/tickers?symbols=" + encodeURIComponent(watchlist.join(",")), {cache:"no-store"});
+    if (!r.ok) return;
+    tickData = Object.assign({}, tickData, await r.json());
+    renderWatchlist();
+    const t = tickData[state.symbol];
+    if (t) updateHeader(t.price, t.changePct);
+  } catch(e){}
+}
+function addToWatchlist() {
+  const v = $("wlInput").value.trim().toUpperCase().replace(/\s+/g, "");
+  if (!v) return;
+  if (!watchlist.includes(v)) { watchlist.push(v); saveWatchlist(); }
+  $("wlInput").value = ""; renderWatchlist(); refreshTickers();
+  toast(`${displaySymbol(v)} watchlist me add ho gaya`, "ok");
+}
+$("wlAdd").addEventListener("click", addToWatchlist);
+$("wlInput").addEventListener("keydown", e => { if (e.key === "Enter") addToWatchlist(); });
+$("wlToggle").addEventListener("click", () => { document.body.classList.toggle("wl-hidden"); setTimeout(fitChart, 60); });
+
+/* ================= Search ================= */
+const sInput = $("searchInput"), sDrop = $("searchDrop");
+let selIdx = -1, dropItems = [];
+let searchCat = "all";
+function symbolCat(s) {
+  if (["XAUUSD","XAUTUSDT","PAXGUSDT","GC=F","SI=F","GLD","GOLD"].includes(s)) return "gold";
+  if (isCrypto(s)) return "crypto";
+  if (s.startsWith("^")) return "indices";
+  if (s.includes("=X")) return "forex";
+  return "stocks";
+}
+function renderSearch() {
+  const q = sInput.value.trim().toUpperCase();
+  let items = UNIVERSE.filter(u => (searchCat === "all" || symbolCat(u.s) === searchCat) && (!q || (u.s + " " + u.n + " " + u.e).toUpperCase().includes(q)));
+  if (!q && searchCat === "all") items = items.slice(0, 9);
+  dropItems = items.slice(0, 12); selIdx = dropItems.length ? 0 : -1;
+  $("srList").innerHTML = dropItems.map((u,i) =>
+    `<div class="sr-row ${i===selIdx?"sel":""}" data-s="${u.s}"><span class="s">${displaySymbol(u.s)}</span><span class="n">${u.n}</span><span class="e">${u.e}</span></div>`).join("")
+    || (q ? `<div class="sr-row" data-custom="1"><span class="s">${q}</span><span class="n">Open "${q}" as custom symbol</span></div>` : `<div class="sr-row"><span class="n">Is category me kuch nahi mila</span></div>`);
+  sDrop.classList.add("open");
+}
+function closeSearch() { sDrop.classList.remove("open"); }
+sInput.addEventListener("focus", renderSearch);
+sInput.addEventListener("input", renderSearch);
+sInput.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    selIdx = Math.max(0, Math.min(dropItems.length-1, selIdx + (e.key === "ArrowDown" ? 1 : -1)));
+    sDrop.querySelectorAll(".sr-row[data-s]").forEach((r,i) => r.classList.toggle("sel", i === selIdx));
+  } else if (e.key === "Enter") {
+    const typed = sInput.value.trim().toUpperCase().replace(/\s+/g, "");
+    const pick = (selIdx >= 0 && dropItems[selIdx]) ? dropItems[selIdx].s : typed;
+    if (pick) { closeSearch(); sInput.blur(); loadSymbol(pick, state.tf); }
+  } else if (e.key === "Escape") closeSearch();
+});
+sDrop.addEventListener("mousedown", e => {
+  const row = e.target.closest(".sr-row"); if (!row) return;
+  e.preventDefault();
+  const s = row.dataset.s || sInput.value.trim().toUpperCase();
+  closeSearch(); loadSymbol(s, state.tf);
+});
+sInput.addEventListener("blur", () => setTimeout(closeSearch, 180));
+
+/* ================= Toolbar controls ================= */
+document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.tf !== state.tf) loadSymbol(state.symbol, b.dataset.tf);
+}));
+$("chartTypeSel").addEventListener("change", e => { state.chartType = e.target.value; buildAll(); });
+const indPanel = $("indPanel"), indBtn = $("indBtn");
+indBtn.addEventListener("click", e => { e.stopPropagation(); indPanel.classList.toggle("open"); });
+document.addEventListener("click", e => { if (!indPanel.contains(e.target)) indPanel.classList.remove("open"); });
+document.querySelectorAll(".ind-chk").forEach(chk => {
+  chk.checked = !!state.indicators[chk.dataset.ind];
+  chk.addEventListener("change", () => {
+    state.indicators[chk.dataset.ind] = chk.checked;
+    localStorage.setItem("tv_ind", JSON.stringify(state.indicators));
+    buildAll();
+  });
+});
+$("shotBtn").addEventListener("click", () => {
+  try {
+    const c = chart.takeScreenshot();
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = `${state.symbol}_${state.tf}.png`; a.click();
+    toast("Screenshot download ho gaya", "ok");
+  } catch(e) { toast("Screenshot fail — dobara try karo", "err"); }
+});
+$("fsBtn").addEventListener("click", () => {
+  try { document.fullscreenElement ? document.exitFullscreen() : $("workspace").requestFullscreen(); } catch(e){}
+});
+
+/* remote settings wiring */
+$("gridChk").checked = settings.grid; $("lastPriceChk").checked = settings.lastPrice; $("presetSel").value = settings.preset;
+$("gridChk").addEventListener("change", e => { settings.grid = e.target.checked; saveSettings(); applyTheme(); });
+$("lastPriceChk").addEventListener("change", e => { settings.lastPrice = e.target.checked; saveSettings(); if (mainSeries) mainSeries.applyOptions({lastValueVisible:settings.lastPrice, priceLineVisible:settings.lastPrice}); });
+$("presetSel").addEventListener("change", e => { settings.preset = e.target.value; saveSettings(); buildAll(); });
+$("scaleSel").value = settings.scaleMode || "normal";
+$("autoScaleChk").checked = settings.autoScale !== false;
+$("scaleSel").addEventListener("change", e => { settings.scaleMode = e.target.value; saveSettings(); applyTheme(); });
+$("autoScaleChk").addEventListener("change", e => { settings.autoScale = e.target.checked; saveSettings(); applyTheme(); });
+$("thDark").addEventListener("click", () => { settings.theme = "dark"; saveSettings(); applyTheme(); });
+$("thLight").addEventListener("click", () => { settings.theme = "light"; saveSettings(); applyTheme(); });
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
+$("settingsBtn").addEventListener("click", () => $("settingsModal").classList.add("open"));
+document.querySelectorAll(".modal-back").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+
+/* ================= Alerts ================= */
+const saveAlerts = () => { localStorage.setItem("tv_alerts", JSON.stringify(alerts)); refreshAlertBtn(); renderAlertsList(); };
+function refreshAlertBtn() { $("alertBtnTxt").textContent = alerts.length ? `Alert (${alerts.length})` : "Alert"; }
+$("alertBtn").addEventListener("click", () => {
+  const last = state.candles[state.candles.length-1];
+  $("alertSub").textContent = `${displaySymbol(state.symbol)} — Alert lagao, price touch hote hi notification milega`;
+  $("alertPriceInput").value = last ? last.close : "";
+  $("alertModal").classList.add("open");
+});
+$("alertAddBtn").addEventListener("click", () => {
+  const price = parseFloat($("alertPriceInput").value);
+  if (!price || price <= 0) { toast("Sahi price daalo", "err"); return; }
+  try { if (window.Notification && Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch(e) {}
+  alerts.push({symbol: state.symbol, price, cond: $("alertCondSel").value});
+  saveAlerts(); refreshAlertBtn();
+  $("alertModal").classList.remove("open");
+  toast(`Alert set: <b>${displaySymbol(state.symbol)}</b> ${$("alertCondSel").value === "above" ? "≥" : "≤"} ${fmt(price)}`, "ok");
+});
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; o.type = "sine";
+    g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.55);
+  } catch(e){}
+}
+function checkAlerts(price) {
+  if (replay.on || !alerts.length || price == null) return; // replay me purani price par alert nahi baja
+  const hit = alerts.filter(a => a.symbol === state.symbol && (a.cond === "above" ? price >= a.price : price <= a.price));
+  if (!hit.length) return;
+  alerts = alerts.filter(a => !hit.includes(a)); saveAlerts(); refreshAlertBtn();
+  hit.forEach(a => toast(`🔔 <b>Alert!</b> ${displaySymbol(a.symbol)} price ${fmt(price)} (${a.cond} ${fmt(a.price)})`, "ok"));
+  try {
+    if (window.Notification && Notification.permission === "granted")
+      new Notification("Price Alert — " + displaySymbol(state.symbol), {body: `Price ${fmt(price)} (${state.symbol} ${hit[0].cond} ${fmt(hit[0].price)})`});
+  } catch(e) {}
+  beep();
+}
+
+/* ================= Drawings ================= */
+const drawCanvas = $("drawLayer"), dctx = drawCanvas.getContext("2d");
+let drawings = [], pendingPts = [], pendingType = null, tempPt = null;
+let selectedDrawing = null, dragState = null, measuring = null, pendingTextPt = null;
+let magnetOn = false, drawLock = false, drawHidden = false;
+let histPast = [], histFuture = [], clipboardDrawing = null;
+const drawKey = () => `tv_drawings_${state.symbol}_${state.tf}`;
+function loadDrawings() {
+  try { drawings = JSON.parse(localStorage.getItem(drawKey()) || "[]"); } catch(e){ drawings = []; }
+  pendingPts = []; pendingType = null; tempPt = null; selectedDrawing = null; dragState = null; measuring = null;
+  histPast = []; histFuture = [];
+  if (typeof showDrawProps === "function") showDrawProps();
+  renderObjectTree();
+}
+function saveDrawings() { try { localStorage.setItem(drawKey(), JSON.stringify(drawings)); } catch(e){} renderObjectTree(); }
+function snapshot() {
+  histPast.push(JSON.stringify(drawings));
+  if (histPast.length > 80) histPast.shift();
+  histFuture = [];
+}
+function undoDrawings() {
+  if (!histPast.length) { toast("Undo karne ko kuch nahi hai"); return; }
+  histFuture.push(JSON.stringify(drawings));
+  drawings = JSON.parse(histPast.pop());
+  selectedDrawing = null; saveDrawings(); showDrawProps(); drawDrawings();
+  toast("Undo ho gaya");
+}
+function redoDrawings() {
+  if (!histFuture.length) { toast("Redo karne ko kuch nahi hai"); return; }
+  histPast.push(JSON.stringify(drawings));
+  drawings = JSON.parse(histFuture.pop());
+  selectedDrawing = null; saveDrawings(); showDrawProps(); drawDrawings();
+  toast("Redo ho gaya");
+}
+function setMode(m) {
+  state.drawMode = m; pendingPts = []; pendingType = null; tempPt = null; measuring = null;
+  const tp = $("textPop"); if (tp) tp.classList.remove("open");
+  document.querySelectorAll(".dbtn[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  const drawing = m !== "cursor";
+  chart.applyOptions({handleScroll: !drawing, handleScale: !drawing});
+  container.style.cursor = drawing ? "crosshair" : "";
+  const hints = {trend:"Trendline: 2 click lagao", ray:"Ray: 2 click lagao", hline:"Horizontal line: 1 click karo", vline:"Vertical line: 1 click karo", rect:"Rectangle: 2 click lagao", channel:"Parallel channel: 3 click lagao", fib:"Fibonacci: 2 click lagao", text:"Text: chart par click karke likho", measure:"Measure: click-drag karke area select karo"};
+  if (hints[m]) toast(hints[m]);
+  drawDrawings();
+}
+document.querySelectorAll(".dbtn[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+$("magnetBtn").addEventListener("click", () => {
+  magnetOn = !magnetOn;
+  $("magnetBtn").classList.toggle("active", magnetOn);
+  toast(magnetOn ? "Magnet ON — ab points OHLC par snap honge" : "Magnet OFF");
+});
+$("lockBtn").addEventListener("click", () => {
+  drawLock = !drawLock;
+  $("lockBtn").classList.toggle("active", drawLock);
+  const sh = $("lockShackle"); if (sh) sh.setAttribute("stroke", drawLock ? "#ef5350" : "currentColor");
+  toast(drawLock ? "Drawings LOCK ho gayin — ab edit nahi hongi" : "Drawings unlock ho gayin");
+});
+$("hideBtn").addEventListener("click", () => {
+  drawHidden = !drawHidden;
+  $("hideBtn").classList.toggle("active", drawHidden);
+  drawDrawings();
+  toast(drawHidden ? "Saari drawings chhup gayin" : "Saari drawings dikh gayin");
+});
+$("clearDrawBtn").addEventListener("click", () => {
+  if (!drawings.length && !pendingPts.length) { toast("Delete karne ko koi drawing nahi hai"); return; }
+  snapshot();
+  drawings = []; pendingPts = []; pendingType = null; tempPt = null; selectedDrawing = null;
+  saveDrawings(); showDrawProps(); drawDrawings();
+  toast("Saari drawings delete ho gayi (Ctrl+Z se wapas aayegi)", "ok");
+});
+function eventTP(e) {
+  if (!mainSeries) return null;
+  const r = container.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  let t = chart.timeScale().coordinateToTime(x);
+  const p = mainSeries.coordinateToPrice(y);
+  if (t == null || p == null) return null;
+  if (typeof t === "object") t = Math.floor(Date.parse(t) / 1000);
+  return {time: Math.round(t), price: +p};
+}
+function idxAtTime(t) {
+  const cs = state.candles;
+  if (!cs.length) return 0;
+  let lo = 0, hi = cs.length - 1, ans = cs.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (cs[mid].time >= t) { ans = mid; hi = mid - 1; } else lo = mid + 1;
+  }
+  return ans;
+}
+function snapTP(tp) {
+  if (!magnetOn || !state.candles.length || !tp) return tp;
+  const i = idxAtTime(tp.time);
+  const cand = [];
+  if (i < state.candles.length) cand.push(state.candles[i]);
+  if (i > 0) cand.push(state.candles[i-1]);
+  cand.sort((a,b) => Math.abs(a.time - tp.time) - Math.abs(b.time - tp.time));
+  const c = cand[0]; if (!c) return tp;
+  const vals = [c.open, c.high, c.low, c.close].sort((a,b) => Math.abs(a - tp.price) - Math.abs(b - tp.price));
+  return {time: c.time, price: vals[0]};
+}
+const evtTP = e => { const tp = eventTP(e); return tp ? snapTP(tp) : null; };
+function drawingPoints(d) {
+  if (!d) return [];
+  if (d.type === "channel") return [d.p1, d.p2, d.p3].filter(Boolean);
+  if (d.type === "hline" || d.type === "vline" || d.type === "text") return d.p1 ? [d.p1] : [];
+  return [d.p1, d.p2].filter(Boolean);
+}
+function applyPoints(d, pts) {
+  if (!pts.length) return;
+  d.p1 = pts[0];
+  if (d.type === "channel") { d.p2 = pts[1]; d.p3 = pts[2]; }
+  else if (pts[1]) d.p2 = pts[1];
+}
+function computeMeasure(p1, p2) {
+  const i1 = idxAtTime(p1.time), i2 = idxAtTime(p2.time);
+  const bars = Math.abs(i2 - i1) + 1;
+  const delta = p2.price - p1.price;
+  const pct = p1.price ? delta / Math.abs(p1.price) * 100 : 0;
+  const secs = Math.abs(p2.time - p1.time);
+  let dur;
+  if (secs >= 86400) dur = Math.round(secs / 86400) + "d";
+  else if (secs >= 3600) dur = (secs / 3600).toFixed(1) + "h";
+  else if (secs >= 60) dur = Math.round(secs / 60) + "m";
+  else dur = secs + "s";
+  return `${bars} bars · ${delta >= 0 ? "+" : "-"}${fmt(Math.abs(delta))} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%) · ${dur}`;
+}
+function drawOne(d) {
+  if (!d || d.hidden) return;
+  const X = t => chart.timeScale().timeToCoordinate(t);
+  const Y = p => mainSeries.priceToCoordinate(p);
+  const w = container.clientWidth, h = container.clientHeight;
+  const defColor = {trend:"#2962ff", ray:"#2962ff", hline:"#ff9800", vline:"#787b86", rect:"#2962ff", channel:"#26a69a", fib:"#26a69a", text:"#d1d4dc", measure:"#d1d4dc"}[d.type] || "#2962ff";
+  const col = d.color || defColor;
+  const pt = p => { if (!p) return null; const x = X(p.time), y = Y(p.price); return (x == null || y == null) ? null : [x, y]; };
+  dctx.save();
+  dctx.strokeStyle = col;
+  dctx.lineWidth = d.width || 2;
+  dctx.setLineDash(d.style === "dashed" ? [7,5] : d.style === "dotted" ? [2,4] : []);
+  if (d.type === "hline") {
+    const a = pt(d.p1);
+    if (a) {
+      dctx.beginPath(); dctx.moveTo(0, a[1]); dctx.lineTo(w, a[1]); dctx.stroke();
+      dctx.setLineDash([]);
+      dctx.fillStyle = col; dctx.font = "bold 11px sans-serif";
+      dctx.fillText(fmt(d.p1.price), w - 72, a[1] - 6);
+    }
+  } else if (d.type === "vline") {
+    const a = pt(d.p1);
+    if (a) { dctx.beginPath(); dctx.moveTo(a[0], 0); dctx.lineTo(a[0], h); dctx.stroke(); }
+  } else if (d.type === "text") {
+    const a = pt(d.p1);
+    if (a) {
+      dctx.font = "700 14px sans-serif";
+      const tw = dctx.measureText(d.text || "").width;
+      dctx.fillStyle = "rgba(0,0,0,.45)";
+      dctx.fillRect(a[0] - 6, a[1] - 16, tw + 12, 22);
+      dctx.fillStyle = col;
+      dctx.fillText(d.text || "", a[0], a[1]);
+    }
+  } else {
+    const a = pt(d.p1), b = pt(d.p2);
+    if (a && b) {
+      if (d.type === "trend") {
+        dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0], b[1]); dctx.stroke();
+      } else if (d.type === "ray") {
+        const dx = b[0]-a[0], dy = b[1]-a[1], len = Math.hypot(dx,dy) || 1, ext = Math.hypot(w,h);
+        dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0] + dx/len*ext, b[1] + dy/len*ext); dctx.stroke();
+      } else if (d.type === "rect") {
+        const rx = Math.min(a[0],b[0]), ry = Math.min(a[1],b[1]), rw = Math.abs(b[0]-a[0]), rh = Math.abs(b[1]-a[1]);
+        dctx.globalAlpha = 0.14; dctx.fillStyle = col; dctx.fillRect(rx, ry, rw, rh); dctx.globalAlpha = 1;
+        dctx.strokeRect(rx, ry, rw, rh);
+      } else if (d.type === "channel") {
+        const c = pt(d.p3);
+        if (!c) { dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0], b[1]); dctx.stroke(); }
+        if (c) {
+          const e2 = [c[0] + (b[0]-a[0]), c[1] + (b[1]-a[1])];
+          dctx.beginPath(); dctx.moveTo(a[0],a[1]); dctx.lineTo(b[0],b[1]); dctx.lineTo(e2[0],e2[1]); dctx.lineTo(c[0],c[1]); dctx.closePath();
+          dctx.globalAlpha = 0.13; dctx.fillStyle = col; dctx.fill(); dctx.globalAlpha = 1; dctx.stroke();
+        }
+      } else if (d.type === "fib") {
+        const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.705, 0.786, 1];
+        const xL = Math.min(a[0],b[0]), xR = Math.max(a[0],b[0]);
+        dctx.globalAlpha = 0.07; dctx.fillStyle = col;
+        dctx.fillRect(xL, Math.min(a[1],b[1]), xR-xL, Math.abs(b[1]-a[1]));
+        dctx.globalAlpha = 1;
+        dctx.font = "10px sans-serif"; dctx.fillStyle = col;
+        levels.forEach(lev => {
+          const y = a[1] + (b[1]-a[1]) * lev;
+          dctx.beginPath(); dctx.moveTo(xL, y); dctx.lineTo(xR, y); dctx.stroke();
+          dctx.fillText(lev.toFixed(3), xL + 4, y - 3);
+        });
+      } else if (d.type === "measure") {
+        const rx = Math.min(a[0],b[0]), ry = Math.min(a[1],b[1]), rw = Math.abs(b[0]-a[0]), rh = Math.abs(b[1]-a[1]);
+        dctx.setLineDash([5,4]);
+        dctx.strokeRect(rx, ry, rw, rh);
+        dctx.setLineDash([]);
+        const label = d.label || computeMeasure(d.p1, d.p2);
+        dctx.font = "bold 12px sans-serif";
+        const tw = dctx.measureText(label).width;
+        const lx = Math.max(4, Math.min(w - tw - 18, rx + rw/2 - tw/2 - 8));
+        dctx.fillStyle = "rgba(20,22,32,.94)";
+        dctx.fillRect(lx, Math.max(4, ry - 28), tw + 16, 21);
+        dctx.fillStyle = col;
+        dctx.fillText(label, lx + 8, Math.max(4, ry - 28) + 15);
+      }
+    }
+  }
+  if (d === selectedDrawing) {
+    dctx.setLineDash([]);
+    drawingPoints(d).forEach(p => {
+      const q = pt(p); if (!q) return;
+      dctx.fillStyle = "#ffffff"; dctx.strokeStyle = "#2962ff"; dctx.lineWidth = 2;
+      dctx.fillRect(q[0]-4.5, q[1]-4.5, 9, 9);
+      dctx.strokeRect(q[0]-4.5, q[1]-4.5, 9, 9);
+    });
+  }
+  dctx.restore();
+}
+function drawICT() {
+  const cs = state.candles;
+  if (!cs || cs.length < 10 || !mainSeries) return;
+  let vr = null;
+  try { vr = chart.timeScale().getVisibleLogicalRange(); } catch(e) {}
+  if (!vr) return;
+  const s = Math.max(0, Math.floor(vr.from) - 2), e = Math.min(cs.length - 1, Math.ceil(vr.to) + 2);
+  const X = t => chart.timeScale().timeToCoordinate(t), Y = p => mainSeries.priceToCoordinate(p);
+  const H = container.clientHeight;
+  dctx.save();
+  /* --- Session killzones (UTC bands, intraday only) --- */
+  if ((TF_SECONDS[state.tf] || 86400) < 86400) {
+    const zones = [
+      {h0:0, h1:6, c:"rgba(41,98,255,0.05)", label:"Asia"},
+      {h0:7, h1:10, c:"rgba(38,166,154,0.07)", label:"London"},
+      {h0:13, h1:16, c:"rgba(239,83,80,0.06)", label:"New York"}
+    ];
+    let band = null;
+    const flushBand = () => {
+      if (!band) return;
+      const x1 = X(cs[band.from].time), x2 = X(cs[band.last].time);
+      if (x1 != null && x2 != null) {
+        dctx.fillStyle = band.zone.c;
+        dctx.fillRect(x1, 0, Math.max(2, x2 - x1), H);
+        dctx.fillStyle = "rgba(165,168,180,.8)"; dctx.font = "10px sans-serif";
+        dctx.fillText(band.zone.label, x1 + 4, 16);
+      }
+      band = null;
+    };
+    for (let i=s;i<=e;i++) {
+      const dt = new Date(cs[i].time*1000), hr = dt.getUTCHours();
+      const z = zones.find(zz => hr >= zz.h0 && hr < zz.h1);
+      const key = z ? z.label + "|" + dt.getUTCFullYear() + "-" + dt.getUTCMonth() + "-" + dt.getUTCDate() : null;
+      if (key !== (band ? band.key : null)) { flushBand(); if (key) band = {key, zone:z, from:i, last:i}; }
+      else if (band) band.last = i;
+    }
+    flushBand();
+  }
+  /* --- Fair Value Gaps (3-candle imbalance) --- */
+  for (let i=Math.max(s,2); i<=e; i++) {
+    if (cs[i].low > cs[i-2].high) {
+      let endI = i;
+      while (endI < e && cs[endI+1].low > cs[i-2].high) endI++;
+      const x1 = X(cs[i-2].time), x2 = X(cs[Math.min(e, endI+1)].time), yT = Y(cs[i].low), yB = Y(cs[i-2].high);
+      if (x1!=null && x2!=null && yT!=null && yB!=null) {
+        dctx.fillStyle = "rgba(38,166,154,0.18)";
+        dctx.fillRect(x1, yT, Math.max(1, x2-x1), Math.max(1, yB-yT));
+        dctx.fillStyle = "rgba(38,166,154,.95)"; dctx.font = "bold 10px sans-serif";
+        dctx.fillText("FVG", x1 + 3, yT - 3);
+      }
+    }
+    if (cs[i].high < cs[i-2].low) {
+      let endI = i;
+      while (endI < e && cs[endI+1].high < cs[i-2].low) endI++;
+      const x1 = X(cs[i-2].time), x2 = X(cs[Math.min(e, endI+1)].time), yT = Y(cs[i-2].low), yB = Y(cs[i].high);
+      if (x1!=null && x2!=null && yT!=null && yB!=null) {
+        dctx.fillStyle = "rgba(239,83,80,0.18)";
+        dctx.fillRect(x1, yT, Math.max(1, x2-x1), Math.max(1, yB-yT));
+        dctx.fillStyle = "rgba(239,83,80,.95)"; dctx.font = "bold 10px sans-serif";
+        dctx.fillText("FVG", x1 + 3, yT - 3);
+      }
+    }
+  }
+  /* --- Swings, BOS/CHoCH, Order Blocks, Equal Highs/Lows --- */
+  const piv = 2, swings = [];
+  for (let i=Math.max(s,piv); i<=Math.min(e, cs.length-1-piv); i++) {
+    let isH = true, isL = true;
+    for (let j=i-piv;j<=i+piv;j++) {
+      if (cs[j].high > cs[i].high) isH = false;
+      if (cs[j].low < cs[i].low) isL = false;
+    }
+    if (isH) swings.push({i, type:"H", price:cs[i].high, time:cs[i].time});
+    if (isL) swings.push({i, type:"L", price:cs[i].low, time:cs[i].time});
+  }
+  const drawOB = (j, dir) => {
+    const x1 = X(cs[j].time), x2 = X(cs[Math.min(e, j+20)].time), y1 = Y(cs[j].high), y2 = Y(cs[j].low);
+    if (x1==null || x2==null || y1==null || y2==null) return;
+    dctx.fillStyle = dir > 0 ? "rgba(41,98,255,0.15)" : "rgba(255,152,0,0.15)";
+    dctx.strokeStyle = dir > 0 ? "#2962ff" : "#ff9800"; dctx.lineWidth = 1;
+    dctx.fillRect(x1, y1, Math.max(1, x2-x1), Math.max(1, y2-y1));
+    dctx.strokeRect(x1, y1, Math.max(1, x2-x1), Math.max(1, y2-y1));
+    dctx.fillStyle = dir > 0 ? "#2962ff" : "#ff9800"; dctx.font = "bold 10px sans-serif";
+    dctx.fillText("OB", x1 + 3, y1 - 3);
+  };
+  let trendICT = 0, lastH = null, lastL = null;
+  swings.forEach(sw => {
+    const x = X(sw.time), y = Y(sw.price);
+    if (x == null || y == null) return;
+    dctx.fillStyle = sw.type === "H" ? "#ef5350" : "#26a69a";
+    dctx.font = "bold 10px sans-serif";
+    dctx.fillText(sw.type, x - 3, sw.type === "H" ? y - 6 : y + 14);
+    const prevSame = sw.type === "H" ? lastH : lastL;
+    if (prevSame && prevSame.price && Math.abs(sw.price - prevSame.price) / prevSame.price < 0.0015) {
+      const x0 = X(prevSame.time);
+      if (x0 != null) {
+        dctx.strokeStyle = "rgba(150,150,160,.8)"; dctx.setLineDash([5,4]);
+        dctx.beginPath(); dctx.moveTo(x0, y); dctx.lineTo(x, y); dctx.stroke(); dctx.setLineDash([]);
+        dctx.fillStyle = "rgba(185,188,198,.95)";
+        dctx.fillText(sw.type === "H" ? "EQH" : "EQL", x0 + 4, y - 5);
+      }
+    }
+    let breakI = -1;
+    for (let i=sw.i+1;i<=e;i++) {
+      if (sw.type === "H" && cs[i].close > sw.price) { breakI = i; break; }
+      if (sw.type === "L" && cs[i].close < sw.price) { breakI = i; break; }
+    }
+    if (breakI > 0) {
+      const bull = sw.type === "H";
+      const kind = bull ? (trendICT >= 0 ? "BOS" : "CHoCH") : (trendICT <= 0 ? "BOS" : "CHoCH");
+      trendICT = bull ? 1 : -1;
+      const bx = X(cs[breakI].time);
+      if (bx != null) {
+        dctx.strokeStyle = bull ? "rgba(38,166,154,.8)" : "rgba(239,83,80,.8)";
+        dctx.setLineDash([4,4]);
+        dctx.beginPath(); dctx.moveTo(x, y); dctx.lineTo(bx, y); dctx.stroke(); dctx.setLineDash([]);
+        dctx.fillStyle = bull ? "#26a69a" : "#ef5350"; dctx.font = "bold 10px sans-serif";
+        dctx.fillText(kind, bx + 4, y - 5);
+        let j = breakI - 1;
+        if (bull) { while (j > sw.i && cs[j].close >= cs[j].open) j--; if (j > sw.i) drawOB(j, 1); }
+        else { while (j > sw.i && cs[j].close <= cs[j].open) j--; if (j > sw.i) drawOB(j, -1); }
+      }
+    }
+    if (sw.type === "H") lastH = sw; else lastL = sw;
+  });
+  dctx.restore();
+}
+function drawDrawings() {
+  const w = container.clientWidth, h = container.clientHeight;
+  if (!w || !h || !mainSeries) return;
+  const dpr = window.devicePixelRatio || 1;
+  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dctx.clearRect(0, 0, w, h);
+  if (settings.ict) drawICT();
+  if (!drawHidden) {
+    drawings.forEach(drawOne);
+    if (pendingPts.length && tempPt) {
+      const pts = [...pendingPts, tempPt];
+      if (pendingType === "channel" && pts.length === 3) drawOne({type:"channel", p1:pts[0], p2:pts[1], p3:pts[2]});
+      else if (pts.length >= 2) drawOne({type:pendingType, p1:pts[0], p2:pts[1]});
+    }
+    if (measuring) drawOne({type:"measure", p1:measuring.p1, p2:measuring.p2, label:computeMeasure(measuring.p1, measuring.p2), color:"#d1d4dc"});
+  }
+}
+function distSeg(px, py, x1, y1, x2, y2) {
+  const dx = x2-x1, dy = y2-y1, l2 = dx*dx + dy*dy;
+  let t = l2 ? ((px-x1)*dx + (py-y1)*dy) / l2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t*dx), py - (y1 + t*dy));
+}
+function mouseXY(e) { const r = container.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function handleHit(e) {
+  if (!selectedDrawing) return -1;
+  const [mx, my] = mouseXY(e);
+  const X = t => chart.timeScale().timeToCoordinate(t), Y = p => mainSeries.priceToCoordinate(p);
+  const pts = drawingPoints(selectedDrawing);
+  for (let i=0;i<pts.length;i++) {
+    const x = X(pts[i].time), y = Y(pts[i].price);
+    if (x != null && y != null && Math.hypot(mx-x, my-y) < 10) return i;
+  }
+  return -1;
+}
+function hitDrawing(e) {
+  if (drawHidden || !mainSeries) return null;
+  const [mx, my] = mouseXY(e);
+  const X = t => chart.timeScale().timeToCoordinate(t), Y = p => mainSeries.priceToCoordinate(p);
+  const W = container.clientWidth, H = container.clientHeight;
+  for (let k=drawings.length-1;k>=0;k--) {
+    const d = drawings[k];
+    if (d.hidden) continue;
+    const pts = drawingPoints(d).map(p => [X(p.time), Y(p.price)]);
+    if (pts.some(q => q[0] == null || q[1] == null)) continue;
+    let hit = false;
+    if (d.type === "hline") hit = Math.abs(my - pts[0][1]) < 7;
+    else if (d.type === "vline") hit = Math.abs(mx - pts[0][0]) < 7;
+    else if (d.type === "text") hit = Math.abs(mx - pts[0][0]) < 60 && Math.abs(my - pts[0][1]) < 14;
+    else if (d.type === "trend" && pts.length === 2) hit = distSeg(mx, my, pts[0][0], pts[0][1], pts[1][0], pts[1][1]) < 8;
+    else if (d.type === "ray" && pts.length === 2) {
+      const dx = pts[1][0]-pts[0][0], dy = pts[1][1]-pts[0][1], len = Math.hypot(dx,dy) || 1, ext = Math.hypot(W,H);
+      hit = distSeg(mx, my, pts[0][0], pts[0][1], pts[1][0] + dx/len*ext, pts[1][1] + dy/len*ext) < 8;
+    } else if (pts.length >= 2) {
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      hit = mx >= Math.min(...xs)-6 && mx <= Math.max(...xs)+6 && my >= Math.min(...ys)-6 && my <= Math.max(...ys)+6;
+    }
+    if (hit) return d;
+  }
+  return null;
+}
+container.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  const tp = evtTP(e); if (!tp) return;
+  if (e.altKey || state.drawMode === "measure") { measuring = {p1: tp, p2: tp}; return; }
+  if (state.drawMode === "text") {
+    if (drawLock) { toast("Drawings locked hain — pehle unlock karo"); return; }
+    pendingTextPt = tp;
+    $("textPop").classList.add("open");
+    setTimeout(() => $("textInput").focus(), 30);
+    return;
+  }
+  if (state.drawMode !== "cursor") {
+    if (drawLock) { toast("Drawings locked hain — pehle unlock karo"); return; }
+    const m = state.drawMode;
+    if (m === "hline" || m === "vline") {
+      snapshot();
+      const d = {type:m, p1:tp};
+      drawings.push(d); selectedDrawing = d; saveDrawings(); showDrawProps(); drawDrawings();
+      return;
+    }
+    if (!pendingPts.length) pendingType = m;
+    pendingPts.push(tp); tempPt = tp;
+    const need = m === "channel" ? 3 : 2;
+    if (pendingPts.length >= need) {
+      snapshot();
+      const d = m === "channel"
+        ? {type:m, p1:pendingPts[0], p2:pendingPts[1], p3:pendingPts[2]}
+        : {type:m, p1:pendingPts[0], p2:pendingPts[1]};
+      drawings.push(d); selectedDrawing = d;
+      pendingPts = []; pendingType = null; tempPt = null;
+      saveDrawings(); showDrawProps();
+    }
+    drawDrawings();
+    return;
+  }
+  if (drawLock || drawHidden) return;
+  const hi = handleHit(e);
+  if (selectedDrawing && hi >= 0) { snapshot(); dragState = {kind:"handle", idx:hi}; return; }
+  const hit = hitDrawing(e);
+  if (hit) {
+    selectedDrawing = hit; showDrawProps();
+    snapshot();
+    dragState = {kind:"move", startTP:tp, orig:drawingPoints(hit).map(p => ({...p}))};
+  } else {
+    selectedDrawing = null; showDrawProps(); drawDrawings();
+  }
+});
+container.addEventListener("mousemove", e => {
+  if (measuring) {
+    const tp = evtTP(e);
+    if (tp) { measuring.p2 = tp; drawDrawings(); }
+    return;
+  }
+  if (dragState && selectedDrawing) {
+    const tp = evtTP(e); if (!tp) return;
+    const pts = drawingPoints(selectedDrawing).map(p => ({...p}));
+    if (dragState.kind === "handle") {
+      const i = dragState.idx;
+      pts[i] = selectedDrawing.type === "vline" ? {time:tp.time, price:pts[i].price} : {time:tp.time, price:tp.price};
+    } else {
+      const dt = tp.time - dragState.startTP.time, dp = tp.price - dragState.startTP.price;
+      dragState.orig.forEach((p,i) => {
+        if (selectedDrawing.type === "hline") pts[i] = {time:p.time, price:p.price + dp};
+        else if (selectedDrawing.type === "vline") pts[i] = {time:p.time + dt, price:p.price};
+        else pts[i] = {time:p.time + dt, price:p.price + dp};
+      });
+    }
+    applyPoints(selectedDrawing, pts);
+    drawDrawings();
+    return;
+  }
+  if (pendingPts.length) {
+    const tp = evtTP(e);
+    if (tp) { tempPt = tp; drawDrawings(); }
+  }
+});
+container.addEventListener("mouseup", () => {
+  if (measuring) {
+    const a = measuring.p1, b = measuring.p2;
+    measuring = null;
+    if (a && b && (a.time !== b.time || a.price !== b.price) && state.drawMode === "measure" && !drawLock) {
+      snapshot();
+      const d = {type:"measure", p1:a, p2:b, label:computeMeasure(a, b)};
+      drawings.push(d); selectedDrawing = d; saveDrawings(); showDrawProps();
+    }
+    drawDrawings();
+    return;
+  }
+  if (dragState) { dragState = null; saveDrawings(); drawDrawings(); }
+});
+container.addEventListener("dblclick", () => { pendingPts = []; pendingType = null; tempPt = null; measuring = null; drawDrawings(); });
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => drawDrawings());
+chart.timeScale().subscribeVisibleTimeRangeChange(() => drawDrawings());
+
+/* ================= Bar Replay (TradingView style) ================= */
+const replay = {on:false, playing:false, timer:null, idx:0};
+function fmtDateTime(ts) { try { return new Date(ts*1000).toLocaleString("en-IN", {day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}); } catch(e){ return ""; } }
+function stopReplayPlay() {
+  replay.playing = false;
+  if (replay.timer) { clearInterval(replay.timer); replay.timer = null; }
+  const b = $("replayPlay"); if (b) b.textContent = "▶";
+}
+function hideReplayBarIfAny() {
+  if (!replay.on) return;
+  replay.on = false; stopReplayPlay();
+  $("replayBar").classList.remove("open");
+  $("replayBtn").classList.remove("active");
+}
+const fmtTf = tf => String(tf).replace("h", "H").replace("d", "D").replace("w", "W");
+function replayLabel() {
+  const c = state.candles[state.candles.length-1];
+  const rd = $("replayDate"); if (rd) rd.textContent = c ? fmtDateTime(c.time) : "";
+  const rt = $("replayTf"); if (rt) rt.textContent = fmtTf(state.tf);
+}
+function enterReplay() {
+  if (!state.candles.length) { toast("Pehle chart data load karo", "err"); return; }
+  state.allCandles = state.candles.slice();
+  stopLive();
+  replay.on = true;
+  replay.idx = Math.max(30, Math.floor(state.allCandles.length * 0.55));
+  state.candles = state.allCandles.slice(0, replay.idx + 1);
+  state.candleMap = new Map(state.candles.map((c,i) => [c.time, i]));
+  stopReplayPlay();
+  $("replayBar").classList.add("open");
+  $("replayBtn").classList.add("active");
+  buildAll(false);
+  const last = state.candles[state.candles.length-1];
+  if (last) { setLegend(last); updateHeader(last.close, null); }
+  replayLabel();
+  toast("Bar Replay ON — neeche wale black bar se <b>Play</b> dabao, <b>Select bar</b> se kisi date par jump karo. Live par wapas jaane ke liye right side wala <b>Live</b> button dabao");
+}
+function exitReplay(refetch = true) {
+  if (!replay.on) return;
+  hideReplayBarIfAny();
+  if (refetch) loadSymbol(state.symbol, state.tf);
+  else {
+    state.candles = state.allCandles;
+    state.candleMap = new Map(state.candles.map((c,i) => [c.time, i]));
+    buildAll(false); startLive();
+  }
+}
+function replayStep() {
+  if (!replay.on) return;
+  if (replay.idx >= state.allCandles.length - 1) { stopReplayPlay(); return; }
+  replay.idx++;
+  const c = state.allCandles[replay.idx];
+  state.candles.push(c);
+  state.candleMap.set(c.time, replay.idx);
+  if (mainSeries) {
+    try { mainSeries.update(mainPoint(c)); } catch(e){}
+    if (volumeSeries) { try { volumeSeries.update(volPoint(c)); } catch(e){} }
+  }
+  const prev = state.allCandles[replay.idx-1];
+  updateHeader(c.close, prev && prev.close ? (c.close-prev.close)/prev.close*100 : null);
+  setLegend(c);
+  replayLabel();
+  const anyInd = anyIndicatorOn();
+  if (anyInd && Date.now() - lastIndRefresh > 1500) { lastIndRefresh = Date.now(); refreshIndicators(); }
+}
+function toggleReplayPlay() {
+  if (replay.playing) { stopReplayPlay(); return; }
+  if (!replay.on || replay.idx >= state.allCandles.length - 1) return;
+  replay.playing = true;
+  $("replayPlay").textContent = "❚❚";
+  const speed = parseFloat($("replaySpeed").value || "1");
+  replay.timer = setInterval(replayStep, Math.max(25, 650 / speed));
+}
+$("replayBtn").addEventListener("click", () => replay.on ? exitReplay(true) : enterReplay());
+$("replayExit").addEventListener("click", () => exitReplay(true));
+$("replayPlay").addEventListener("click", toggleReplayPlay);
+$("replaySpeed").addEventListener("change", () => { if (replay.playing) { stopReplayPlay(); toggleReplayPlay(); } });
+function replayGoTo(idx) {
+  if (!replay.on || !state.allCandles || !state.allCandles.length) return;
+  stopReplayPlay();
+  replay.idx = Math.max(0, Math.min(state.allCandles.length - 1, idx));
+  state.candles = state.allCandles.slice(0, replay.idx + 1);
+  state.candleMap = new Map(state.candles.map((c,i) => [c.time, i]));
+  buildAll(false);
+  const c = state.candles[state.candles.length-1];
+  if (c) {
+    setLegend(c);
+    const prev = state.allCandles[replay.idx-1];
+    updateHeader(c.close, prev && prev.close ? (c.close-prev.close)/prev.close*100 : null);
+  }
+  replayLabel();
+}
+function replayStepBy(n) {
+  if (n === 1) { replayStep(); return; }
+  replayGoTo(replay.idx + n);
+}
+$("replayStep").addEventListener("click", () => { stopReplayPlay(); replayStepBy(parseInt(($("replayStepSize") || {}).value || "1", 10)); });
+$("replayBack").addEventListener("click", () => { stopReplayPlay(); replayStepBy(-parseInt(($("replayStepSize") || {}).value || "1", 10)); });
+/* Select bar — date/time par jump */
+const jumpPop = $("replayJumpPop");
+$("replaySelectBar").addEventListener("click", e => {
+  e.stopPropagation();
+  const willOpen = !jumpPop.classList.contains("open");
+  jumpPop.classList.toggle("open", willOpen);
+  if (willOpen) {
+    const c = state.candles[state.candles.length-1];
+    if (c) {
+      const d = new Date(c.time * 1000);
+      $("replayJumpInput").value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+    setTimeout(() => $("replayJumpInput").focus(), 30);
+  }
+});
+document.addEventListener("click", e => { if (jumpPop && !jumpPop.contains(e.target)) jumpPop.classList.remove("open"); });
+function jumpToInput() {
+  const v = $("replayJumpInput").value;
+  if (!v || !state.allCandles) return;
+  const ts = Math.floor(new Date(v).getTime() / 1000);
+  let idx = state.allCandles.findIndex(c => c.time >= ts);
+  if (idx < 0) idx = state.allCandles.length - 1;
+  jumpPop.classList.remove("open");
+  replayGoTo(idx);
+}
+$("replayJumpGo").addEventListener("click", jumpToInput);
+$("replayJumpInput").addEventListener("keydown", e => { if (e.key === "Enter") jumpToInput(); });
+
+/* ================= Backtesting (Strategy Tester) ================= */
+let btLastEquity = null;
+function money(v) {
+  const cur = state.currency || (state.symbol.endsWith(".NS") || state.symbol.startsWith("^") ? "INR" : "USD");
+  const pre = cur === "INR" ? "₹" : "$";
+  return (v < 0 ? "-" : "") + pre + fmt(Math.abs(v));
+}
+function toggleBtPanel(force) {
+  const p = $("btPanel");
+  const open = force !== undefined ? force : !p.classList.contains("open");
+  p.classList.toggle("open", open);
+  $("btToggleBtn").classList.toggle("active", open);
+  setTimeout(fitChart, 60);
+  if (open && btLastEquity) requestAnimationFrame(() => drawEquity(btLastEquity));
+}
+$("btToggleBtn").addEventListener("click", () => toggleBtPanel());
+$("btClose").addEventListener("click", () => toggleBtPanel(false));
+document.querySelectorAll("[data-bttab]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-bttab]").forEach(x => x.classList.toggle("active", x === b));
+  const tab = b.dataset.bttab;
+  $("btTesterView").style.display = tab === "tester" ? "block" : "none";
+  $("btTradesView").style.display = tab === "trades" ? "flex" : "none";
+  $("btPaperView").style.display = tab === "paper" ? "block" : "none";
+  if (tab === "tester" && btLastEquity) requestAnimationFrame(() => drawEquity(btLastEquity));
+  if (tab === "paper") { renderPaper(); setTimeout(() => { if (paper.equityHist.length > 1) drawEquity(paper.equityHist, "paperEquity"); }, 60); }
+}));
+function syncBtParams() {
+  const s = $("btStrategy").value;
+  document.querySelectorAll("[data-for]").forEach(el => {
+    const f = el.dataset.for;
+    const show = (f === "crossover" && (s === "sma" || s === "ema")) || f === s;
+    el.style.display = show ? "flex" : "none";
+  });
+  if (s === "sma") { $("btFast").value = 20; $("btSlow").value = 50; }
+  if (s === "ema") { $("btFast").value = 9; $("btSlow").value = 21; }
+}
+$("btStrategy").addEventListener("change", syncBtParams);
+syncBtParams();
+
+function drawEquity(eq, cvId = "btEquity") {
+  const cv = $(cvId); if (!cv || !eq || !eq.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const x = cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h);
+  const vals = eq.map(p => p.value);
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  if (mx === mn) { mx += 1; mn -= 1; }
+  const pad = (mx - mn) * 0.14; const lo = mn - pad, hi = mx + pad;
+  const X = i => i / Math.max(1, eq.length - 1) * (w - 4) + 2;
+  const Y = v => h - ((v - lo) / (hi - lo)) * (h - 8) - 4;
+  x.strokeStyle = "rgba(150,150,160,.55)"; x.setLineDash([4,4]); x.lineWidth = 1;
+  x.beginPath(); x.moveTo(0, Y(eq[0].value)); x.lineTo(w, Y(eq[0].value)); x.stroke(); x.setLineDash([]);
+  x.beginPath();
+  eq.forEach((p,i) => i ? x.lineTo(X(i), Y(p.value)) : x.moveTo(X(i), Y(p.value)));
+  x.lineTo(X(eq.length-1), h); x.lineTo(X(0), h); x.closePath();
+  const gr = x.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,"rgba(41,98,255,.35)"); gr.addColorStop(1,"rgba(41,98,255,.02)");
+  x.fillStyle = gr; x.fill();
+  x.beginPath();
+  eq.forEach((p,i) => i ? x.lineTo(X(i), Y(p.value)) : x.moveTo(X(i), Y(p.value)));
+  x.strokeStyle = "#2962ff"; x.lineWidth = 2; x.stroke();
+  x.fillStyle = "rgba(160,160,170,.95)"; x.font = "11px sans-serif";
+  x.fillText(money(mx), 6, 14);
+  x.fillText(money(mn), 6, h - 6);
+}
+const btNum = (id, def) => { const v = parseFloat($(id).value); return isNaN(v) ? def : v; };
+
+function runBacktest() {
+  const wasReplay = replay.on;
+  if (wasReplay) {
+    hideReplayBarIfAny();
+    state.candles = state.allCandles;
+    state.candleMap = new Map(state.candles.map((c,i) => [c.time, i]));
+    buildAll(false);
+  }
+  const data = state.candles;
+  if (!data || data.length < 30) { toast("Pehle chart data load karo", "err"); return; }
+  const strat = $("btStrategy").value;
+  const allowShort = $("btDirection").value === "longshort";
+  const capital = btNum("btCapital", 100000);
+  const sizePct = Math.min(100, Math.max(1, btNum("btSize", 100)));
+  const sl = btNum("btSL", 0), tp = btNum("btTP", 0), comm = Math.max(0, btNum("btCommission", 0.05));
+  if (!(capital > 0)) { toast("Initial capital sahi daalo", "err"); return; }
+
+  const closesArr = data.map(c => c.close);
+  const targets = new Array(data.length).fill(0);
+  if (strat === "sma" || strat === "ema") {
+    const fastP = Math.max(2, Math.round(btNum("btFast", 20)));
+    const slowP = Math.max(fastP + 1, Math.round(btNum("btSlow", 50)));
+    if (data.length < slowP + 5) { toast(`Is strategy ke liye kam se kam ${slowP + 5} candles chahiye — bada timeframe ya dusra symbol try karo`, "err"); return; }
+    const fa = strat === "sma" ? smaCalc(closesArr, fastP) : emaCalc(closesArr, fastP);
+    const sa = strat === "sma" ? smaCalc(closesArr, slowP) : emaCalc(closesArr, slowP);
+    for (let i=0;i<data.length;i++) if (fa[i] != null && sa[i] != null) targets[i] = fa[i] > sa[i] ? 1 : (allowShort ? -1 : 0);
+  } else if (strat === "rsi") {
+    const p = Math.max(2, Math.round(btNum("btRsiPeriod", 14)));
+    const buy = btNum("btRsiBuy", 30), sell = btNum("btRsiSell", 70);
+    const r = rsiCalc(closesArr, p); let cur = 0;
+    for (let i=0;i<data.length;i++) { if (r[i] == null) continue; if (r[i] <= buy) cur = 1; else if (r[i] >= sell) cur = allowShort ? -1 : 0; targets[i] = cur; }
+  } else if (strat === "bb") {
+    const p = Math.max(2, Math.round(btNum("btBbPeriod", 20))), mult = btNum("btBbMult", 2);
+    const b = bbCalc(closesArr, p, mult); let cur = 0;
+    for (let i=0;i<data.length;i++) { if (b.up[i] == null) continue; if (data[i].close > b.up[i]) cur = 1; else if (data[i].close < b.lo[i]) cur = allowShort ? -1 : 0; targets[i] = cur; }
+  }
+
+  let balance = capital, pos = null, pending = 0, commPaid = 0;
+  const trades = [], markers = [], equity = [];
+  let peak = capital, maxDD = 0, maxDDpct = 0;
+  const closePos = (price, time, reason) => {
+    const gross = pos.side * pos.qty * (price - pos.entry);
+    const exitComm = Math.abs(pos.qty * price) * comm / 100;
+    const net = gross - pos.entryComm - exitComm;
+    commPaid += exitComm;
+    balance += gross - exitComm;
+    trades.push({entryTime: pos.time, exitTime: time, side: pos.side, entry: pos.entry, exit: price,
+                 qty: pos.qty, pnl: net, ret: pos.entry ? pos.side * (price - pos.entry) / pos.entry * 100 : 0, reason});
+    markers.push(pos.side > 0
+      ? {time: pos.time, position:"belowBar", color:"#26a69a", shape:"arrowUp", text:"Buy"}
+      : {time: pos.time, position:"aboveBar", color:"#ef5350", shape:"arrowDown", text:"Sell"});
+    markers.push({time, position: pos.side > 0 ? "aboveBar" : "belowBar", color: pos.side > 0 ? "#ef5350" : "#26a69a",
+                  shape: pos.side > 0 ? "arrowDown" : "arrowUp", text: pos.side > 0 ? "Exit" : "Cover"});
+    pos = null;
+  };
+  for (let i=0;i<data.length;i++) {
+    const c = data[i];
+    if (i > 0) {
+      const desired = pending;
+      if (pos && desired !== pos.side) closePos(c.open, c.time, "Signal");
+      if (!pos && desired !== 0) {
+        const qty = (balance * sizePct / 100) / c.open;
+        const entryComm = Math.abs(qty * c.open) * comm / 100;
+        if (qty > 0) { balance -= entryComm; commPaid += entryComm; pos = {side: desired, qty, entry: c.open, time: c.time, entryComm}; }
+      }
+    }
+    if (pos) {
+      let exitPrice = null, reason = "";
+      if (pos.side > 0) {
+        const slP = sl ? pos.entry * (1 - sl/100) : null, tpP = tp ? pos.entry * (1 + tp/100) : null;
+        if (slP && c.low <= slP) { exitPrice = Math.min(c.open, slP); reason = "Stop Loss"; }
+        else if (tpP && c.high >= tpP) { exitPrice = Math.max(c.open, tpP); reason = "Take Profit"; }
+      } else {
+        const slP = sl ? pos.entry * (1 + sl/100) : null, tpP = tp ? pos.entry * (1 - tp/100) : null;
+        if (slP && c.high >= slP) { exitPrice = Math.max(c.open, slP); reason = "Stop Loss"; }
+        else if (tpP && c.low <= tpP) { exitPrice = Math.min(c.open, tpP); reason = "Take Profit"; }
+      }
+      if (exitPrice != null) closePos(exitPrice, c.time, reason);
+    }
+    const eq = balance + (pos ? pos.side * pos.qty * (c.close - pos.entry) : 0);
+    equity.push({time: c.time, value: eq});
+    if (eq > peak) peak = eq;
+    const dd = peak - eq;
+    if (dd > maxDD) maxDD = dd;
+    if (peak > 0 && dd / peak * 100 > maxDDpct) maxDDpct = dd / peak * 100;
+    pending = targets[i];
+  }
+  if (pos) closePos(data[data.length-1].close, data[data.length-1].time, "End of Data");
+
+  const net = balance - capital;
+  const wins = trades.filter(t => t.pnl > 0), losses = trades.filter(t => t.pnl < 0);
+  const gp = wins.reduce((s,t) => s + t.pnl, 0), gl = Math.abs(losses.reduce((s,t) => s + t.pnl, 0));
+  const pf = gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0);
+  const bhPct = data[0].close ? (data[data.length-1].close - data[0].close) / data[0].close * 100 : 0;
+  const best = wins.length ? wins.reduce((a,t) => t.pnl > a.pnl ? t : a, wins[0]).pnl : null;
+  const worst = losses.length ? losses.reduce((a,t) => t.pnl < a.pnl ? t : a, losses[0]).pnl : null;
+  const kpis = [
+    ["Net Profit", money(net), net >= 0 ? "up" : "down"],
+    ["Net Profit %", (capital ? net / capital * 100 : 0).toFixed(2) + "%", net >= 0 ? "up" : "down"],
+    ["Gross Profit", money(gp), "up"],
+    ["Gross Loss", money(-gl), "down"],
+    ["Profit Factor", pf === Infinity ? "∞" : pf.toFixed(2), pf >= 1 ? "up" : "down"],
+    ["Total Trades", String(trades.length), ""],
+    ["Win Rate", trades.length ? (wins.length / trades.length * 100).toFixed(1) + "%" : "—", ""],
+    ["Avg Trade", trades.length ? money(net / trades.length) : "—", net >= 0 ? "up" : "down"],
+    ["Best Trade", best == null ? "—" : money(best), "up"],
+    ["Worst Trade", worst == null ? "—" : money(worst), "down"],
+    ["Max Drawdown", money(-maxDD) + " (" + maxDDpct.toFixed(1) + "%)", "down"],
+    ["Commission Paid", money(commPaid), ""],
+    ["Buy & Hold Return", (bhPct >= 0 ? "+" : "") + bhPct.toFixed(2) + "% (" + money(capital * bhPct / 100) + ")", bhPct >= 0 ? "up" : "down"],
+    ["Final Equity", money(balance), balance >= capital ? "up" : "down"],
+  ];
+  $("btStats").innerHTML = kpis.map(([l,v,cls]) =>
+    `<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`).join("");
+  $("btEqFinal").textContent = "· Final: " + money(balance);
+  $("btRangeNote").textContent = `${displaySymbol(state.symbol)} · ${state.tf} · ${data.length} candles · ${fmtDateTime(data[0].time)} → ${fmtDateTime(data[data.length-1].time)} · ${state.source}`;
+  $("btTradeCount").textContent = trades.length ? `(${trades.length})` : "";
+  $("btTradesBody").innerHTML = trades.length ? trades.map((t,i) =>
+    `<tr><td class="l">${i+1}</td><td>${fmtDateTime(t.entryTime)}</td><td class="l ${t.side>0?"up":"down"}">${t.side>0?"Long":"Short"}</td><td>${fmt(t.entry)}</td><td>${fmtDateTime(t.exitTime)}</td><td>${fmt(t.exit)}</td><td>${t.qty.toFixed(4)}</td><td class="${t.pnl>=0?"up":"down"}">${money(t.pnl)}</td><td class="${t.ret>=0?"up":"down"}">${t.ret>=0?"+":""}${t.ret.toFixed(2)}%</td><td class="l">${t.reason}</td></tr>`).join("")
+    : `<tr><td colspan="10" class="bt-empty">Is period me koi trade nahi bani.</td></tr>`;
+  btLastEquity = equity;
+  if (mainSeries && markers.length) {
+    markers.sort((a,b) => a.time - b.time);
+    try { mainSeries.setMarkers(markers); } catch(e) {
+      try { mainSeries.setMarkers([...new Map(markers.map(mk => [mk.time + mk.text, mk])).values()]); } catch(e2){}
+    }
+  } else if (mainSeries) { try { mainSeries.setMarkers([]); } catch(e){} }
+  toggleBtPanel(true);
+  requestAnimationFrame(() => drawEquity(equity));
+  if (wasReplay) startLive();
+  toast(`Backtest complete: <b>${trades.length} trades</b> · Net Profit <b>${money(net)}</b>`, net >= 0 ? "ok" : "err");
+}
+$("btRun").addEventListener("click", runBacktest);
+
+/* ================= Sidebar tabs (Watchlist / Alerts / Objects) ================= */
+document.querySelectorAll("[data-sidetab]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-sidetab]").forEach(x => x.classList.toggle("active", x === b));
+  const t = b.dataset.sidetab;
+  $("sideWatchlist").style.display = t === "watchlist" ? "flex" : "none";
+  $("sideAlerts").style.display = t === "alerts" ? "flex" : "none";
+  $("sideObjects").style.display = t === "objects" ? "flex" : "none";
+  if (t === "objects") renderObjectTree();
+  if (t === "alerts") renderAlertsList();
+}));
+function renderAlertsList() {
+  const el = $("alertsList"); if (!el) return;
+  const cnt = $("alertsCount");
+  if (cnt) cnt.textContent = alerts.length ? `(${alerts.length})` : "";
+  el.innerHTML = alerts.length ? alerts.map((a,i) =>
+    `<div class="al-row"><div style="flex:1"><b>${displaySymbol(a.symbol)}</b><div class="mut">${a.cond === "above" ? "Above ≥" : "Below ≤"} ${fmt(a.price)}</div></div><button class="del" data-aldel="${i}" title="Alert delete karo">×</button></div>`).join("")
+    : `<div class="side-empty">Abhi koi alert nahi hai.<br>Upar Alert button se price alert lagao — price touch hote hi notification + beep aayegi.</div>`;
+}
+$("alertsList").addEventListener("click", e => {
+  const b = e.target.closest("[data-aldel]"); if (!b) return;
+  alerts.splice(+b.dataset.aldel, 1); saveAlerts();
+  toast("Alert delete ho gaya");
+});
+const DRAW_LABELS = {trend:"Trendline", ray:"Ray", hline:"Horizontal Line", vline:"Vertical Line", rect:"Rectangle", channel:"Parallel Channel", fib:"Fibonacci", text:"Text", measure:"Measure"};
+function renderObjectTree() {
+  const el = $("objectsList"); if (!el) return;
+  if (!drawings.length) {
+    el.innerHTML = `<div class="side-empty">Abhi koi drawing nahi hai.<br>Left toolbar se trendline, fib, rectangle aadi banao — yahan list aayegi.</div>`;
+    return;
+  }
+  el.innerHTML = drawings.map((d,i) =>
+    `<div class="obj-row ${d === selectedDrawing ? "sel" : ""}" data-oi="${i}">
+       <span class="nm">${DRAW_LABELS[d.type] || d.type} ${i+1}${d.type === "text" ? " · “" + (d.text || "") + "”" : ""}</span>
+       <button class="eye" data-eye="${i}" title="Show/Hide">${d.hidden ? "◎" : "◉"}</button>
+       <button class="del" data-oi-del="${i}" title="Delete">×</button>
+     </div>`).join("");
+}
+$("objectsList").addEventListener("click", e => {
+  const eye = e.target.closest("[data-eye]");
+  if (eye) { const d = drawings[+eye.dataset.eye]; if (d) { d.hidden = !d.hidden; saveDrawings(); drawDrawings(); } return; }
+  const del = e.target.closest("[data-oi-del]");
+  if (del) {
+    snapshot();
+    drawings.splice(+del.dataset.oiDel, 1);
+    selectedDrawing = null; saveDrawings(); showDrawProps(); drawDrawings();
+    return;
+  }
+  const row = e.target.closest(".obj-row");
+  if (row) { selectedDrawing = drawings[+row.dataset.oi] || null; showDrawProps(); renderObjectTree(); drawDrawings(); }
+});
+
+/* ================= Drawing properties / text ================= */
+function showDrawProps() {
+  const p = $("drawProps"); if (!p) return;
+  if (!selectedDrawing) { p.classList.remove("open"); return; }
+  p.classList.add("open");
+  $("drawStyleSel").value = selectedDrawing.style || "solid";
+  $("drawWidthSel").value = String(selectedDrawing.width || 2);
+}
+document.querySelectorAll("[data-dcolor]").forEach(b => b.addEventListener("click", () => {
+  if (!selectedDrawing) return;
+  selectedDrawing.color = b.dataset.dcolor; saveDrawings(); drawDrawings();
+}));
+$("dpColorInput").addEventListener("input", e => { if (selectedDrawing) { selectedDrawing.color = e.target.value; drawDrawings(); } });
+$("dpColorInput").addEventListener("change", () => saveDrawings());
+$("drawStyleSel").addEventListener("change", e => { if (selectedDrawing) { selectedDrawing.style = e.target.value; saveDrawings(); drawDrawings(); } });
+$("drawWidthSel").addEventListener("change", e => { if (selectedDrawing) { selectedDrawing.width = parseInt(e.target.value, 10) || 2; saveDrawings(); drawDrawings(); } });
+$("dpDel").addEventListener("click", () => deleteSelectedDrawing());
+$("dpDup").addEventListener("click", () => {
+  if (!selectedDrawing) return;
+  clipboardDrawing = JSON.parse(JSON.stringify(selectedDrawing));
+  pasteDrawing();
+});
+$("dpClose").addEventListener("click", () => { selectedDrawing = null; showDrawProps(); drawDrawings(); });
+function deleteSelectedDrawing() {
+  if (!selectedDrawing) return;
+  snapshot();
+  drawings = drawings.filter(d => d !== selectedDrawing);
+  selectedDrawing = null; saveDrawings(); showDrawProps(); drawDrawings();
+  toast("Drawing delete ho gayi (Ctrl+Z se wapas aayegi)");
+}
+function pasteDrawing() {
+  if (!clipboardDrawing) { toast("Pehle koi drawing select karke Ctrl+C copy karo"); return; }
+  snapshot();
+  const d = JSON.parse(JSON.stringify(clipboardDrawing));
+  const step = TF_SECONDS[state.tf] || 900;
+  const pts = drawingPoints(d).map(p => ({time: p.time + step * 5, price: p.price * 1.005}));
+  applyPoints(d, pts);
+  drawings.push(d); selectedDrawing = d;
+  saveDrawings(); showDrawProps(); drawDrawings();
+  toast("Drawing paste ho gayi");
+}
+function confirmText() {
+  const txt = $("textInput").value.trim();
+  if (pendingTextPt && txt && !drawLock) {
+    snapshot();
+    const d = {type:"text", p1:pendingTextPt, text:txt};
+    drawings.push(d); selectedDrawing = d; saveDrawings(); showDrawProps();
+  }
+  pendingTextPt = null; $("textInput").value = "";
+  $("textPop").classList.remove("open"); drawDrawings();
+}
+$("textAdd").addEventListener("click", confirmText);
+$("textInput").addEventListener("keydown", e => { if (e.key === "Enter") confirmText(); });
+$("textCancel").addEventListener("click", () => { pendingTextPt = null; $("textInput").value = ""; $("textPop").classList.remove("open"); });
+
+/* ================= ICT/SMC toggle ================= */
+function syncIctBtn() { $("ictBtn").classList.toggle("active", !!settings.ict); }
+$("ictBtn").addEventListener("click", () => {
+  settings.ict = !settings.ict; saveSettings(); syncIctBtn(); drawDrawings();
+  toast(settings.ict ? "ICT/SMC overlay ON — FVG, Order Blocks, BOS/CHoCH, Killzones dikhenge" : "ICT/SMC overlay OFF");
+});
+syncIctBtn();
+
+/* ================= Search category tabs ================= */
+document.querySelectorAll(".sr-tab").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".sr-tab").forEach(x => x.classList.toggle("active", x === b));
+  searchCat = b.dataset.cat;
+  renderSearch();
+  sInput.focus();
+}));
+
+/* ================= Paper Trading (localStorage) ================= */
+let paper = null;
+try { paper = JSON.parse(localStorage.getItem("tv_paper") || "null"); } catch(e) {}
+if (!paper || typeof paper !== "object" || !Array.isArray(paper.positions)) paper = {cash:100000, positions:[], closed:[], equityHist:[]};
+const savePaper = () => { try { localStorage.setItem("tv_paper", JSON.stringify(paper)); } catch(e){} };
+let lastPaperRender = 0;
+function paperPriceNow() {
+  if (lastHdrPrice != null) return lastHdrPrice;
+  const c = state.candles[state.candles.length-1];
+  return c ? c.close : null;
+}
+function renderPaper() {
+  const symEl = $("paperSym"); if (!symEl) return;
+  symEl.textContent = displaySymbol(state.symbol);
+  const curPrice = paperPriceNow();
+  $("paperPrice").textContent = curPrice != null ? "· " + fmt(curPrice) : "";
+  const priceFor = s => s === state.symbol ? curPrice : (tickData[s] ? tickData[s].price : null);
+  let unreal = 0;
+  paper.positions.forEach(p => { const pr = priceFor(p.symbol); if (pr != null) unreal += p.side * p.qty * (pr - p.entry); });
+  const realized = paper.closed.reduce((s,t) => s + (t.pnl || 0), 0);
+  const equity = paper.cash + paper.positions.reduce((s,p) => { const pr = priceFor(p.symbol); return pr == null ? s : s + p.side * p.qty * pr; }, 0);
+  const kpis = [
+    ["Paper Cash", money(paper.cash), ""],
+    ["Equity", money(equity), equity >= 100000 ? "up" : "down"],
+    ["Unrealized P/L", money(unreal), unreal >= 0 ? "up" : "down"],
+    ["Realized P/L", money(realized), realized >= 0 ? "up" : "down"],
+    ["Open Positions", String(paper.positions.length), ""],
+    ["Closed Trades", String(paper.closed.length), ""],
+  ];
+  $("paperStats").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px">` +
+    kpis.map(([l,v,cls]) => `<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`).join("") + `</div>`;
+  const rows = [];
+  paper.positions.forEach(p => {
+    const pr = priceFor(p.symbol);
+    const pnl = pr != null ? p.side * p.qty * (pr - p.entry) : null;
+    rows.push(`<tr><td class="l">${displaySymbol(p.symbol)}</td><td class="l ${p.side>0?"up":"down"}">${p.side>0?"Long":"Short"}</td><td>${p.qty}</td><td>${fmt(p.entry)}</td><td>—</td><td class="${pnl==null?"":pnl>=0?"up":"down"}">${pnl==null?"—":money(pnl)}</td><td class="l">Open</td></tr>`);
+  });
+  paper.closed.forEach(t => {
+    rows.push(`<tr><td class="l">${displaySymbol(t.symbol)}</td><td class="l ${t.side>0?"up":"down"}">${t.side>0?"Long":"Short"}</td><td>${t.qty}</td><td>${fmt(t.entry)}</td><td>${fmt(t.exit)}</td><td class="${t.pnl>=0?"up":"down"}">${money(t.pnl)}</td><td class="l">Closed</td></tr>`);
+  });
+  $("paperTradesBody").innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="bt-empty">Abhi koi paper trade nahi — Buy/Sell dabao.</td></tr>`;
+  const nowSec = Math.floor(Date.now()/1000);
+  const lh = paper.equityHist[paper.equityHist.length-1];
+  if (!lh || nowSec - lh.time > 60) {
+    paper.equityHist.push({time:nowSec, value:equity});
+    if (paper.equityHist.length > 2000) paper.equityHist.shift();
+    savePaper();
+  }
+  if (paper.equityHist.length > 1) drawEquity(paper.equityHist, "paperEquity");
+}
+function closePaperPos(idx, price) {
+  const p = paper.positions[idx];
+  const pnl = p.side * p.qty * (price - p.entry);
+  if (p.side > 0) paper.cash += p.qty * price; else paper.cash -= p.qty * price;
+  paper.closed.push({symbol:p.symbol, side:p.side, qty:p.qty, entry:p.entry, exit:price, time:p.time, exitTime:Math.floor(Date.now()/1000), pnl});
+  paper.positions.splice(idx, 1);
+  return pnl;
+}
+function paperTrade(side) {
+  if (replay.on) { toast("Replay me paper trade nahi hota — pehle Live par jao", "err"); return; }
+  const qty = parseFloat($("paperQty").value);
+  const price = paperPriceNow();
+  if (!qty || qty <= 0 || price == null) { toast("Quantity sahi daalo aur pehle chart load hone do", "err"); return; }
+  const sym = state.symbol;
+  const idx = paper.positions.findIndex(p => p.symbol === sym);
+  if (idx >= 0 && paper.positions[idx].side !== side) {
+    closePaperPos(idx, price);
+    toast("Purani opposite position pehle band ho gayi");
+  }
+  const cost = qty * price;
+  if (cost > paper.cash) { toast(`Paper cash kam hai — ${money(cost)} ki position ke liye cash ${money(paper.cash)} hai`, "err"); renderPaper(); return; }
+  if (side > 0) paper.cash -= cost; else paper.cash += cost;
+  paper.positions.push({symbol:sym, side, qty, entry:price, time:Math.floor(Date.now()/1000)});
+  savePaper(); renderPaper();
+  toast(`${side > 0 ? "Bought" : "Sold"} ${qty} ${displaySymbol(sym)} @ ${fmt(price)} (paper)`, "ok");
+}
+$("paperBuy").addEventListener("click", () => paperTrade(1));
+$("paperSell").addEventListener("click", () => paperTrade(-1));
+$("paperClose").addEventListener("click", () => {
+  const idx = paper.positions.findIndex(p => p.symbol === state.symbol);
+  const price = paperPriceNow();
+  if (idx < 0 || price == null) { toast("Is symbol par koi open position nahi hai"); return; }
+  const pnl = closePaperPos(idx, price);
+  savePaper(); renderPaper();
+  toast(`Position band ho gayi — P/L ${money(pnl)}`, pnl >= 0 ? "ok" : "err");
+});
+$("paperReset").addEventListener("click", () => {
+  paper = {cash:100000, positions:[], closed:[], equityHist:[]};
+  savePaper(); renderPaper();
+  toast("Paper account reset ho gaya — fresh 100,000 ke saath", "ok");
+});
+
+/* ================= Layouts (localStorage) ================= */
+function getLayouts() { try { return JSON.parse(localStorage.getItem("tv_layouts") || "{}"); } catch(e){ return {}; } }
+function renderLayouts() {
+  const sel = $("layoutSel"); if (!sel) return;
+  const names = Object.keys(getLayouts());
+  sel.innerHTML = names.length ? names.map(n => `<option value="${n}">${n}</option>`).join("") : `<option value="">(koi saved layout nahi)</option>`;
+}
+$("layoutSave").addEventListener("click", () => {
+  const name = $("layoutName").value.trim();
+  if (!name) { toast("Layout ka naam likho pehle", "err"); return; }
+  const layouts = getLayouts();
+  layouts[name] = {
+    symbol: state.symbol, tf: state.tf, chartType: state.chartType,
+    indicators: {...state.indicators}, settings: {...settings},
+    watchlist: [...watchlist]
+  };
+  localStorage.setItem("tv_layouts", JSON.stringify(layouts));
+  renderLayouts(); $("layoutSel").value = name;
+  toast(`Layout "<b>${name}</b>" save ho gaya`, "ok");
+});
+$("layoutLoad").addEventListener("click", () => {
+  const name = $("layoutSel").value;
+  const d = getLayouts()[name];
+  if (!d) { toast("Pehle koi layout save karo", "err"); return; }
+  Object.assign(settings, d.settings || {});
+  saveSettings();
+  $("presetSel").value = settings.preset; $("gridChk").checked = !!settings.grid; $("lastPriceChk").checked = !!settings.lastPrice;
+  $("scaleSel").value = settings.scaleMode || "normal"; $("autoScaleChk").checked = settings.autoScale !== false;
+  applyTheme(); syncIctBtn();
+  state.chartType = d.chartType || "candles";
+  $("chartTypeSel").value = state.chartType;
+  state.indicators = Object.assign({volume:true}, d.indicators || {});
+  document.querySelectorAll(".ind-chk").forEach(chk => chk.checked = !!state.indicators[chk.dataset.ind]);
+  localStorage.setItem("tv_ind", JSON.stringify(state.indicators));
+  if (Array.isArray(d.watchlist) && d.watchlist.length) { watchlist = [...new Set(d.watchlist)]; saveWatchlist(); renderWatchlist(); }
+  toast(`Layout "<b>${name}</b>" load ho gaya`, "ok");
+  loadSymbol(d.symbol || state.symbol, d.tf || state.tf);
+});
+$("layoutDelete").addEventListener("click", () => {
+  const name = $("layoutSel").value;
+  if (!name) { toast("Delete karne ko koi layout nahi hai"); return; }
+  const layouts = getLayouts();
+  delete layouts[name];
+  localStorage.setItem("tv_layouts", JSON.stringify(layouts));
+  renderLayouts();
+  toast(`Layout "<b>${name}</b>" delete ho gaya`);
+});
+renderLayouts();
+
+/* ================= Keyboard shortcuts ================= */
+document.addEventListener("keydown", e => {
+  const tag = ((document.activeElement || {}).tagName || "");
+  const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  if (e.key === "Escape") {
+    document.querySelectorAll(".modal-back.open").forEach(m => m.classList.remove("open"));
+    $("textPop").classList.remove("open");
+    pendingTextPt = null;
+    return;
+  }
+  if (typing) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redoDrawings(); else undoDrawings(); return; }
+  if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redoDrawings(); return; }
+  if (mod && e.key.toLowerCase() === "c") {
+    if (selectedDrawing) { clipboardDrawing = JSON.parse(JSON.stringify(selectedDrawing)); toast("Drawing copy ho gayi — Ctrl+V se paste karo"); }
+    return;
+  }
+  if (mod && e.key.toLowerCase() === "v") { e.preventDefault(); pasteDrawing(); return; }
+  if ((e.key === "Delete" || e.key === "Backspace") && selectedDrawing) { e.preventDefault(); deleteSelectedDrawing(); return; }
+  if (e.key === " ") { if (replay.on) { e.preventDefault(); toggleReplayPlay(); } return; }
+  const tfKeys = ["1m","3m","5m","15m","30m","1h","4h","1d","1w"];
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 9) {
+    const tf = tfKeys[n-1];
+    if (tf && tf !== state.tf) loadSymbol(state.symbol, tf);
+  }
+});
+renderAlertsList();
+renderObjectTree();
+renderPaper();
+
+/* ================= Resize / clock / init ================= */
+function fitChart() {
+  const w = container.clientWidth, h = container.clientHeight;
+  if (!w || !h) return;
+  chart.resize(w, h);
+  const dpr = window.devicePixelRatio || 1;
+  drawCanvas.width = w * dpr; drawCanvas.height = h * dpr;
+  drawCanvas.style.width = w + "px"; drawCanvas.style.height = h + "px";
+  drawDrawings();
+}
+new ResizeObserver(fitChart).observe(container);
+window.addEventListener("resize", fitChart);
+
+function tickClock() {
+  try { $("clock").textContent = new Date().toLocaleTimeString("en-IN", {timeZone:"Asia/Kolkata", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true}) + " IST"; } catch(e){}
+}
+setInterval(tickClock, 1000); tickClock();
+setInterval(updateCountdown, 500);
+
+applyTheme();
+refreshAlertBtn();
+renderWatchlist();
+fitChart();
+loadSymbol(state.symbol, state.tf);
+refreshTickers();
+setInterval(refreshTickers, 12000);
+</script>
+</body>
+</html>
