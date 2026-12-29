@@ -106,6 +106,8 @@ body.light #legend{text-shadow:none}
 #legend b{font-variant-numeric:tabular-nums;font-weight:600}
 #legend .lab{color:var(--muted)}
 #legend .badge{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(8,153,129,.18);color:var(--green-t);vertical-align:2px}
+/* Section 41: right price-axis candle countdown badge (last-price label ke theek neeche) */
+#axisCd{position:absolute;left:0;top:0;z-index:8;display:none;pointer-events:none;height:17px;line-height:17px;padding:0 4px;text-align:center;font-size:10.5px;font-weight:700;color:#fff;border-radius:0 0 4px 4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25);will-change:transform}
 #loader{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--bg);z-index:20;font-size:14px;color:var(--muted)}
 #loader.show{display:flex}
 .spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--border2);border-top-color:var(--accent);animation:sp 0.9s linear infinite}
@@ -285,6 +287,20 @@ body.light #tzMenu button.sel span{color:#d6e2ff}
 #replayJumpMsg{font-size:11.5px;line-height:1.55;color:#9aa0ae;margin-top:10px;min-height:18px}
 #replayJumpMsg.ok{color:#26a69a}
 #replayJumpMsg.err{color:#ef5350}
+/* Section 40: quick Change Interval popup (digit key) — goto-card pattern reuse */
+#ciModal{z-index:500;background:rgba(0,0,0,.45)}
+#ciInput{text-transform:none;font-size:15px;letter-spacing:.3px}
+#ciHelp{font-size:11.5px;line-height:1.55;color:#9aa0ae;margin-top:8px;min-height:18px}
+#ciWarn{font-size:11.5px;line-height:1.55;color:#ef5350;margin-top:4px;min-height:0;display:none}
+#ciWarn.show{display:block}
+/* Popup hamesha dark (light theme me bhi goto-card light override ko ID-specificity se jeetta hai) */
+#ciModal .goto-card{background:#171b26;border-color:#2a2e39;color:#e8eaf0}
+#ciModal .goto-card input{background:#242935;border-color:#363a45;color:#e8eaf0}
+#ciModal .goto-title{color:#e8eaf0}
+#ciModal .goto-btn{background:#242935;border-color:#363a45;color:#d1d4dc}
+#ciModal .goto-btn:hover{background:#2a2e39}
+#ciModal .goto-btn.primary{background:#2962ff;border-color:#2962ff;color:#fff}
+#ciModal #ciHelp{color:#9aa0ae}
 .goto-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .goto-btn{padding:8px 18px;border-radius:7px;font-weight:600;font-size:13px;background:#242935;color:#d1d4dc;border:1px solid #363a45;cursor:pointer}
 .goto-btn:hover{background:#2a2e39}
@@ -368,6 +384,13 @@ body.light #tzMenu button.sel span{color:#d6e2ff}
 .sr-range{font-size:10.5px;font-weight:700;color:var(--muted);background:var(--hover);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .sr-badge{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.05em;padding:4px 9px;border-radius:999px;background:var(--hover);color:var(--muted);white-space:nowrap}
 .sr-badge[data-broker="OANDA"]{color:#5b8cff}
+.sr-badge[data-broker="OKX"]{color:#6ee7b7}
+.sr-badge[data-broker="GATE"]{color:#7dd3fc}
+.sr-badge[data-broker="BITGET"]{color:#5eead4}
+.sr-badge[data-broker="MEXC"]{color:#fda4af}
+.sr-add{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:6px;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0}
+.sr-add:hover{color:var(--text);border-color:var(--text);background:var(--hover)}
+.sr-add.in{color:#26a69a;border-color:#26a69a;background:rgba(38,166,154,.14)}
 .sr-badge[data-broker="FOREXCOM"]{color:#26a69a}
 .sr-badge[data-broker="FXCM"]{color:#ff9800}
 /* ---------- Chart right-click context menu ---------- */
@@ -464,6 +487,23 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
 .ds-foot{display:flex;justify-content:flex-end;margin-top:12px}
 #floatBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.5);padding:6px 10px;max-width:97%}
 #floatBar.open{display:flex}
+#favBar{position:absolute;left:12px;top:12px;z-index:65;display:none;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.5);padding:6px}
+#favBar.open{display:flex}
+#favBar.vert{flex-direction:column}
+#favGrip{cursor:grab;color:var(--muted);font-size:13px;line-height:1;padding:3px 4px;user-select:none;touch-action:none}
+#favGrip:active{cursor:grabbing}
+#favItems{display:flex;gap:2px;align-items:center}
+#favBar.vert #favItems{flex-direction:column}
+.fav-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted);cursor:pointer;padding:4px}
+.fav-btn svg{width:20px;height:20px}
+.fav-btn:hover{background:var(--hover);color:var(--text)}
+.fav-btn.active{background:rgba(41,98,255,.18);color:#5b8cff;border-color:rgba(41,98,255,.45)}
+#favOrientBtn{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--border2);border-radius:6px;color:var(--muted);font-size:12px;cursor:pointer;padding:0}
+#favOrientBtn:hover{color:var(--text);background:var(--hover)}
+.fly-item .fav-star{margin-left:auto;flex:0 0 auto;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:5px;color:var(--muted);font-size:13px;line-height:1;cursor:pointer;opacity:0;padding:0}
+.fly-item:hover .fav-star{opacity:1}
+.fly-item .fav-star.on{opacity:1;color:#f5c542}
+.fly-item .fav-star:hover{color:#f5c542;background:var(--hover)}
 #fbGrip{cursor:grab;color:var(--muted);font-size:15px;line-height:1;letter-spacing:-3px;padding:4px 2px;user-select:none;touch-action:none}
 #fbGrip:active{cursor:grabbing}
 .fb-sep{width:1px;height:22px;background:var(--border);flex:0 0 auto}
@@ -573,8 +613,10 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="volume" checked> Volume <span class="dot" style="background:#787b86"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="sma20"> SMA 20 <span class="dot" style="background:#2962ff"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="sma50"> SMA 50 <span class="dot" style="background:#ff9800"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="sma200"> SMA 200 <span class="dot" style="background:#42a5f5"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema20"> EMA 20 <span class="dot" style="background:#ab47bc"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema50"> EMA 50 <span class="dot" style="background:#ef5350"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema100"> EMA 100 <span class="dot" style="background:#9ccc65"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema9"> EMA 9 <span class="dot" style="background:#00acc1"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ema200"> EMA 200 <span class="dot" style="background:#78909c"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="vwap"> VWAP <span class="dot" style="background:#ff4081"></span></label>
@@ -731,6 +773,7 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
     <div id="replayShade"></div>
     <div id="replayLine"><div id="replayLineTag">Re:</div></div>
     <div id="legend"></div>
+    <div id="axisCd" aria-hidden="true"></div>
     <div id="floatBar" title="Drawing toolbar — ⋮⋮ grip pakad kar drag karo">
       <span id="fbGrip" title="Drag karke toolbar ko kahin bhi le jao">⋮⋮</span>
       <span class="fb-sep"></span>
@@ -1093,6 +1136,23 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
   </div>
 </div>
 
+<div class="modal-back" id="ciModal">
+  <div class="goto-card" id="ciCard" role="dialog" aria-modal="true" aria-labelledby="ciTitle">
+    <div class="goto-head">
+      <span class="goto-title" id="ciTitle">Change interval</span>
+      <button type="button" class="goto-x" id="ciCancel" title="Band karo (Esc)">×</button>
+    </div>
+    <label class="goto-label" for="ciInput">Interval — number ya number + suffix (m/h/d/w/M)</label>
+    <input type="text" id="ciInput" autocomplete="off" spellcheck="false" placeholder="e.g. 50, 90m, 5h, 3d, 2w, 1M" aria-label="Change interval">
+    <div id="ciHelp">Bare number = minutes (50 → 50 minutes)</div>
+    <div id="ciWarn" role="alert"></div>
+    <div class="goto-btns">
+      <button type="button" class="goto-btn" id="ciCancel2">Cancel</button>
+      <button type="button" class="goto-btn primary" id="ciApply">Apply</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-back" id="symSearchModal">
   <div class="sr-modal" role="dialog" aria-label="Symbol Search">
     <div class="sr-head">
@@ -1133,7 +1193,7 @@ const U_RAW = [
   ["ITC.NS","ITC","NSE"],["ADANIENT.NS","Adani Enterprises","NSE"],["AXISBANK.NS","Axis Bank","NSE"],["KOTAKBANK.NS","Kotak Bank","NSE"],["TATAMOTORS.NS","Tata Motors","NSE"],
   ["^NSEI","NIFTY 50","INDEX"],["^NSEBANK","NIFTY Bank","INDEX"],["^BSESN","SENSEX","INDEX"],["^INDIAVIX","India VIX","INDEX"],
   ["USDINR=X","USD / INR","FX"],["EURUSD=X","EUR / USD","FX"],["GBPUSD=X","GBP / USD","FX"],
-  ["XAUUSD","Gold Spot (XAU/USD)","SPOT"],["OANDA:XAUUSD","Gold Spot / U.S. Dollar","OANDA"],["FOREXCOM:XAUUSD","Gold Spot / U.S. Dollar","FOREXCOM"],["FXCM:XAUUSD","Gold Spot / U.S. Dollar","FXCM"],["XAUTUSDT","Tether Gold (Spot Gold)","BINANCE"],["GC=F","Gold Futures","COMEX"],["GOLD","Barrick Gold (Stock)","NYSE"],["GLD","SPDR Gold Shares (ETF)","NYSE"],["SI=F","Silver Futures","COMEX"],["CL=F","Crude Oil WTI","NYMEX"],["BZ=F","Brent Oil","ICE"],
+  ["XAUUSD","Gold Spot (XAU/USD)","SPOT"],["OANDA:XAUUSD","Gold Spot / U.S. Dollar","OANDA"],["FOREXCOM:XAUUSD","Gold Spot / U.S. Dollar","FOREXCOM"],["FXCM:XAUUSD","Gold Spot / U.S. Dollar","FXCM"],["XAUTUSDT","Tether Gold (Spot Gold)","BINANCE"],["PAXGUSDT","Pax Gold (Spot Gold)","BINANCE"],["OANDA_LIVE:XAUUSD","OANDA Live Demo · Gold Spot","OANDA"],["OKX:XAUUSDT","Gold Perp · XAU-USDT-SWAP","OKX"],["GATE:XAUUSDT","Gold Perp · XAU_USDT Futures","GATE"],["BITGET:XAUUSDT","Gold Perp (XAUUSDT)","BITGET"],["MEXC:XAUUSDT","Gold Perp (XAU_USDT)","MEXC"],["GC=F","Gold Futures","COMEX"],["GOLD","Barrick Gold (Stock)","NYSE"],["GLD","SPDR Gold Shares (ETF)","NYSE"],["SI=F","Silver Futures","COMEX"],["CL=F","Crude Oil WTI","NYMEX"],["BZ=F","Brent Oil","ICE"],
   ["AAPL","Apple","NASDAQ"],["MSFT","Microsoft","NASDAQ"],["NVDA","NVIDIA","NASDAQ"],["AMZN","Amazon","NASDAQ"],
   ["GOOGL","Alphabet","NASDAQ"],["META","Meta","NASDAQ"],["TSLA","Tesla","NASDAQ"],["^GSPC","S&P 500","INDEX"],["^IXIC","Nasdaq","INDEX"],["SPY","SPDR S&P 500","NYSE"],
 ];
@@ -1360,6 +1420,19 @@ const mainPoint = c => (state.chartType === "candles" || state.chartType === "ba
   : {time:c.time, value:c.close};
 const volPoint = c => ({time:c.time, value:c.volume, color: c.close >= c.open ? hexA(pal().up, .55) : hexA(pal().down, .55)});
 
+function sanitizeCandles(cs) {
+  // Section 32: chart ko jaane se pehle safety — duplicate timestamps keep-last dedup,
+  // ascending sort, invalid OHLC rows drop. Data fabricate nahi hota, sirf saaf hota hai.
+  const m = new Map();
+  for (const c of cs || []) {
+    if (!c || !isFinite(c.time)) continue;
+    const o = +c.open, h = +c.high, l = +c.low, cl = +c.close, v = +c.volume || 0;
+    if (!(o > 0 && h > 0 && l > 0 && cl > 0) || v < 0) continue;
+    if (h < Math.max(o, cl) || l > Math.min(o, cl)) continue;
+    m.set(c.time, {time: c.time, open: o, high: h, low: l, close: cl, volume: v});
+  }
+  return [...m.values()].sort((a, b) => a.time - b.time);
+}
 function buildAll(preserve = true) {
   const vr = preserve && state.candles.length ? chart.timeScale().getVisibleLogicalRange() : null;
   if (mainSeries) { chart.removeSeries(mainSeries); mainSeries = null; }
@@ -1380,13 +1453,14 @@ function buildAll(preserve = true) {
     mainSeries = chart.addLineSeries({color:"#2962ff", lineWidth:2, priceFormat:pf});
   else
     mainSeries = chart.addAreaSeries({lineColor:"#2962ff", topColor:"rgba(41,98,255,0.35)", bottomColor:"rgba(41,98,255,0.02)", lineWidth:2, priceFormat:pf});
-  const mCandles = state.chartType === "ha" ? heikinAshi(state.candles) : state.candles;
+  const safeCs = sanitizeCandles(state.candles);
+  const mCandles = state.chartType === "ha" ? heikinAshi(safeCs) : safeCs;
   mainSeries.setData(mCandles.map(mainPoint));
   mainSeries.applyOptions({lastValueVisible: settings.lastPrice !== false, priceLineVisible: settings.lastPrice !== false && csEffective().priceLine !== false});
 
   if (state.indicators.volume)
     volumeSeries = chart.addHistogramSeries({priceScaleId:"vol", priceFormat:{type:"volume"}, lastValueVisible:false, priceLineVisible:false});
-  if (volumeSeries) volumeSeries.setData(state.candles.map(volPoint));
+  if (volumeSeries) volumeSeries.setData(safeCs.map(volPoint));
   addIndicators();
   updatePaneMargins();
   if (vr) { try { chart.timeScale().setVisibleLogicalRange(vr); } catch(e){} }
@@ -1512,8 +1586,10 @@ function addIndicators() {
   const addLine = (data, opts) => { const s = chart.addLineSeries(opts); s.setData(data); indicatorSeries.push(s); return s; };
   if (ind.sma20) addLine(lineData(smaCalc(vals,20)), {color:"#2962ff", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   if (ind.sma50) addLine(lineData(smaCalc(vals,50)), {color:"#ff9800", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.sma200) addLine(lineData(smaCalc(vals,200)), {color:"#42a5f5", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   if (ind.ema20) addLine(lineData(emaCalc(vals,20)), {color:"#ab47bc", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   if (ind.ema50) addLine(lineData(emaCalc(vals,50)), {color:"#ef5350", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  if (ind.ema100) addLine(lineData(emaCalc(vals,100)), {color:"#9ccc65", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   if (ind.ema9) addLine(lineData(emaCalc(vals,9)), {color:"#00acc1", lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   if (ind.ema200) addLine(lineData(emaCalc(vals,200)), {color:"#78909c", lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   if (ind.vwap) addLine(lineData(vwapCalc(state.candles)), {color:"#ff4081", lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
@@ -1561,7 +1637,7 @@ function addIndicators() {
 }
 function anyIndicatorOn() {
   const i = state.indicators;
-  return !!(i.sma20||i.sma50||i.ema9||i.ema20||i.ema50||i.ema200||i.vwap||i.supertrend||i.psar||i.bb||i.rsi||i.macd||i.stoch||i.atr);
+  return !!(i.sma20||i.sma50||i.sma200||i.ema9||i.ema20||i.ema50||i.ema100||i.ema200||i.vwap||i.supertrend||i.psar||i.bb||i.rsi||i.macd||i.stoch||i.atr);
 }
 function refreshIndicators() {
   indicatorSeries.forEach(s => { try{ chart.removeSeries(s); }catch(e){} }); indicatorSeries = [];
@@ -1574,6 +1650,17 @@ function fmtCompact(v) {
   try { return new Intl.NumberFormat("en-IN", {notation:"compact", maximumFractionDigits:1}).format(v); } catch(e){ return String(Math.round(v)); }
 }
 const TF_SECONDS = {"1m":60,"3m":180,"5m":300,"15m":900,"30m":1800,"45m":2700,"1h":3600,"2h":7200,"3h":10800,"4h":14400,"1d":86400,"1w":604800,"1M":2592000,"3M":7776000,"6M":15552000,"12M":31104000};
+/* Section 40: custom TF (50m/90m/5h/3d/2w) ke seconds — loadSymbol me TF_SECONDS me inject hote hain */
+function ciTfSeconds(tf) {
+  const m = /^(\d+)(m|h|d|w|M)$/.exec(tf || "");
+  if (!m) return null;
+  const n = +m[1], suf = m[2];
+  if (suf === "m") return n * 60;
+  if (suf === "h") return n * 3600;
+  if (suf === "d") return n * 86400;
+  if (suf === "w") return n * 604800;
+  return n * 2592000;
+}
 function updateCountdown() {
   const el = $("cdTimer"); if (!el) return;
   if (csEffective().countdown === false) { el.textContent = ""; el.style.display = "none"; return; }
@@ -1651,6 +1738,7 @@ async function loadSymbol(symbol, tf) {
     ? state.allCandles[replay.idx].time
     : (windowView && windowCenter != null) ? windowCenter : null;
   state.symbol = symbol; state.tf = tf || state.tf;
+  if (state.tf && !TF_SECONDS[state.tf]) { const _cs = ciTfSeconds(state.tf); if (_cs) TF_SECONDS[state.tf] = _cs; } // Section 40 custom TF
   $("symName").textContent = displaySymbol(symbol);
   $("watermark").textContent = displaySymbol(symbol);
   $("symExch").textContent = NAME_MAP[symbol] || "—";
@@ -1671,8 +1759,13 @@ async function loadSymbol(symbol, tf) {
       }
     } catch(e2) {}
     if (!usedCache) {
-      setLoader(true, "Data nahi mila. Symbol sahi hai ya internet connection dekho.", true);
-      toast(`<b>${displaySymbol(symbol)}</b> ka data load nahi hua.<br><span style="color:var(--muted)">${e.message}</span>`, "err");
+      if (/OANDA_API_KEY/.test(e.message || "")) {
+        setLoader(true, "Add OANDA_API_KEY to enable live OANDA feed", true);
+        toast(`<b>OANDA Live Demo · Gold Spot</b><br><span style="color:var(--muted)">Add OANDA_API_KEY to enable live OANDA feed — server ki .env file (ya Render Environment) me key daal kar server restart karo.</span>`, "err");
+      } else {
+        setLoader(true, "Data nahi mila. Symbol sahi hai ya internet connection dekho.", true);
+        toast(`<b>${displaySymbol(symbol)}</b> ka data load nahi hua.<br><span style="color:var(--muted)">${e.message}</span>`, "err");
+      }
       return;
     }
   }
@@ -1682,6 +1775,7 @@ async function loadSymbol(symbol, tf) {
   hideReplayBarIfAny();
   state.candleMap = new Map(state.candles.map((c,i) => [c.time, i]));
   state.exchange = data.exchange || ""; state.source = data.source || ""; state.currency = data.currency || "";
+  if (data.quality && data.quality.missing_intervals > 0) toast(`⚠ Data-quality warning: is ${state.tf} data me <b>${data.quality.missing_intervals}</b> intervals missing hain (source gap). Chart par gaps asal missing minutes hain — koi nakli candle nahi banayi gayi.`);
   try { localStorage.setItem("tv_cache_last", JSON.stringify({symbol, tf: state.tf, at: Date.now(), data})); } catch(e) {}
   $("symExch").textContent = state.exchange + (NAME_MAP[symbol] ? " · " + NAME_MAP[symbol] : "");
   $("srcLabel").innerHTML = `<span class="dotlive"></span>${data.source} · ${data.exchange} · ${state.tf}`;
@@ -1846,7 +1940,7 @@ const sInput = $("searchInput"), srModal = $("symSearchModal"), srModalInput = $
 let selIdx = -1, dropItems = [];
 let searchBroker = "all"; // all | broker exchange (UNIVERSE ke broker feeds se dynamic tabs bante hain)
 function symbolCat(s) {
-  if (["XAUUSD","OANDA:XAUUSD","FOREXCOM:XAUUSD","FXCM:XAUUSD","XAUTUSDT","PAXGUSDT","GC=F","SI=F","GLD","GOLD"].includes(s)) return "gold";
+  if (["XAUUSD","OANDA:XAUUSD","FOREXCOM:XAUUSD","FXCM:XAUUSD","XAUTUSDT","PAXGUSDT","OANDA_LIVE:XAUUSD","OKX:XAUUSDT","GATE:XAUUSDT","BITGET:XAUUSDT","MEXC:XAUUSDT","GC=F","SI=F","GLD","GOLD"].includes(s)) return "gold";
   if (isCrypto(s)) return "crypto";
   if (s.startsWith("^")) return "indices";
   if (s.includes("=X")) return "forex";
@@ -1869,6 +1963,10 @@ function buildSrTabs() {
   $("srTabs").innerHTML = tabs.map(([id, label]) =>
     `<button class="sr-tab ${id === searchBroker ? "active" : ""}" data-broker="${id}">${label}</button>`).join("");
 }
+function srAddBtn(s) {
+  const inW = watchlist.includes(s);
+  return `<button type="button" class="sr-add${inW ? " in" : ""}" data-add="${escHtml(s)}" aria-label="${inW ? "Remove from watchlist" : "Add to watchlist"}" title="${inW ? "In Watchlist — click to remove" : "Add to Watchlist"}">${inW ? "✓" : "+"}</button>`;
+}
 function renderSearch() {
   const q = (srModalInput.value || "").trim().toUpperCase();
   const items = UNIVERSE.filter(u => {
@@ -1881,11 +1979,11 @@ function renderSearch() {
   const list = $("srModalList");
   if (!items.length) {
     list.innerHTML = `<div class="sr-empty">No symbols found matching your search</div>` +
-      (q ? `<div class="sr-row" data-custom="1"><span class="s">${escHtml(q)}</span><span class="n">Open "${escHtml(q)}" as custom symbol</span><span class="sr-badge">CUSTOM</span></div>` : "");
+      (q ? `<div class="sr-row" data-custom="1"><span class="s">${escHtml(q)}</span><span class="n">Open "${escHtml(q)}" as custom symbol</span><span class="sr-badge">CUSTOM</span>${srAddBtn(q.replace(/\s+/g, ""))}</div>` : "");
     return;
   }
   list.innerHTML = items.map((u, i) =>
-    `<div class="sr-row ${i === selIdx ? "sel" : ""}" data-s="${u.s}"><span class="s">${displaySymbol(u.s)}</span><span class="n">${escHtml(u.n)}</span><span class="sr-range">${symRangeTag(u)}</span><span class="sr-badge" data-broker="${u.e}">${brokerLabel(u.e)}</span></div>`).join("");
+    `<div class="sr-row ${i === selIdx ? "sel" : ""}" data-s="${u.s}"><span class="s">${displaySymbol(u.s)}</span><span class="n">${escHtml(u.n)}</span><span class="sr-range">${symRangeTag(u)}</span><span class="sr-badge" data-broker="${u.e}">${brokerLabel(u.e)}</span>${srAddBtn(u.s)}</div>`).join("");
 }
 function pickSymbol(s) {
   closeSearch();
@@ -1930,6 +2028,43 @@ $("srModalList").addEventListener("mousedown", e => {
   const s = row.dataset.s || srModalInput.value.trim().toUpperCase().replace(/\s+/g, "");
   if (s) pickSymbol(s);
 });
+/* Row ke andar '+' (Watchlist) button: capture phase me roko taaki row-load kabhi fire na ho,
+   modal band na ho, chart switch na ho. Click par existing watchlist path (save+render+tickers). */
+function toggleWatchlistSr(s) {
+  s = (s || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!s) return;
+  if (watchlist.includes(s)) {
+    watchlist = watchlist.filter(x => x !== s);
+    delete tickData[s];
+    saveWatchlist(); renderWatchlist();
+    toast(`${s} Watchlist se hataya gaya`);
+  } else {
+    watchlist.push(s);
+    saveWatchlist(); renderWatchlist(); refreshTickers();
+    toast(`Added ${s} to Watchlist`, "ok");
+  }
+  const inW = watchlist.includes(s);
+  document.querySelectorAll(".sr-add").forEach(b => {
+    if (b.dataset.add !== s) return;
+    b.classList.toggle("in", inW);
+    b.textContent = inW ? "✓" : "+";
+    b.title = inW ? "In Watchlist — click to remove" : "Add to Watchlist";
+    b.setAttribute("aria-label", inW ? "Remove from watchlist" : "Add to watchlist");
+  });
+}
+$("srModalList").addEventListener("mousedown", e => {
+  if (e.target.closest && e.target.closest(".sr-add")) e.stopPropagation(); // row wala mousedown handler se pehle (capture)
+}, true);
+$("srModalList").addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".sr-add");
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  toggleWatchlistSr(b.dataset.add);
+});
+["keydown", "keyup"].forEach(ev => $("srModalList").addEventListener(ev, e => {
+  // '+' button par Enter/Space: native button-activation hi chalne do, row-select/shortcuts na fire hon
+  if (e.target.closest && e.target.closest(".sr-add") && (e.key === "Enter" || e.key === " ")) e.stopPropagation();
+}, true));
 $("srTabs").addEventListener("click", e => {
   const b = e.target.closest("[data-broker]"); if (!b) return;
   searchBroker = b.dataset.broker;
@@ -2439,6 +2574,7 @@ function setMode(m) {
   closeAllFlyouts();
   const tp = $("textPop"); if (tp) tp.classList.remove("open");
   syncToolbarUI();
+  try { syncFavBarActive(); } catch(e) {} // Section 39: Favorites bar active-highlight har mode-change par sync
   const drawing = m !== "cursor";
   // Wheel zoom + axis drag hamesha ON (cursor ke around zoom); chart pan sirf Cursor mode me
   // taaki drawing clicks pan se conflict na karein.
@@ -2569,6 +2705,18 @@ const TOOL_GROUPS = {
   text: {label:"Text & Annotation", tools:[["text","Text"],["note","Anchored Note"],["callout","Callout"],["pricelabel","Price Label"]]},
 };
 const STICKERS = ["⭐","🔥","📈","📉","⬆️","⬇️","🚩","💎","⚡","🎯","✅","❌"];
+/* Favorite tools state (Section 39) — buildFlyouts se PEHLE init taaki template star-state padh sake */
+let favTools = [];
+try { favTools = JSON.parse(localStorage.getItem("tv_fav_tools") || "[]"); } catch(e) { favTools = []; }
+if (!Array.isArray(favTools)) favTools = [];
+const TOOL_NAME = {}, TOOL_GROUP_OF = {};
+Object.entries(TOOL_GROUPS).forEach(([g, cfg]) => cfg.tools.forEach(([id, name]) => { TOOL_NAME[id] = name; TOOL_GROUP_OF[id] = g; }));
+function isFavTool(id) { return favTools.includes(id); }
+function saveFavTools() { try { localStorage.setItem("tv_fav_tools", JSON.stringify(favTools)); } catch(e) {} }
+function favStarBtn(id) {
+  const on = isFavTool(id);
+  return `<button type="button" class="fav-star${on ? " on" : ""}" data-fav="${id}" aria-label="${on ? "Remove from favorites" : "Add to favorites"}" title="${on ? "Favorited — click to remove" : "Add to Favorites"}">${on ? "★" : "☆"}</button>`;
+}
 function buildFlyouts() {
   document.querySelectorAll(".dbtn-wrap[data-group]").forEach(wrap => {
     const g = wrap.dataset.group;
@@ -2582,7 +2730,7 @@ function buildFlyouts() {
     }
     const cfg = TOOL_GROUPS[g]; if (!cfg) return;
     fly.innerHTML = `<div class="fly-head">${cfg.label}</div>` + cfg.tools.map(([id, name]) =>
-      `<div class="fly-item" data-tool="${id}" data-group="${g}">${TOOL_ICONS[id] || ""}<span>${name}</span><span class="ck">✓</span></div>`).join("");
+      `<div class="fly-item" data-tool="${id}" data-group="${g}">${TOOL_ICONS[id] || ""}<span>${name}</span>${favStarBtn(id)}<span class="ck">✓</span></div>`).join("");
   });
 }
 function syncGroupIcons() {
@@ -4362,6 +4510,7 @@ async function enterWindowReplay(center, mode) {
     state.candleMap = new Map(cs.map((c,i) => [c.time, i]));
     windowView = true; windowCenter = center;
     if (j.source) state.source = j.source;
+    if (j.quality && j.quality.missing_intervals > 0) toast(`⚠ Data-quality warning: is purane data me <b>${j.quality.missing_intervals}</b> ${state.tf} intervals missing hain (source/kayde-band gap). Gaps asal hain — koi nakli candle nahi banayi gayi.`);
     if (j.exchange) state.exchange = j.exchange;
     if (j.currency) state.currency = j.currency;
     $("srcLabel").innerHTML = `<span class="dotlive"></span>${state.source} · ${state.exchange} · ${state.tf}`;
@@ -4414,7 +4563,7 @@ async function startRandomReplay() {
     setTimeout(() => { if (c) toast("🎲 Random bar: <b>" + fmtDateTime(c.time) + "</b> se replay shuru hai — Play dabao!", "ok"); }, 90);
     return;
   }
-  const goldDeep = ["XAUUSD", "GC=F", "OANDA:XAUUSD", "FOREXCOM:XAUUSD", "FXCM:XAUUSD"].includes(state.symbol);
+  const goldDeep = ["XAUUSD", "GC=F", "OANDA:XAUUSD", "FOREXCOM:XAUUSD", "FXCM:XAUUSD", "OANDA_LIVE:XAUUSD", "OKX:XAUUSDT", "GATE:XAUUSDT", "BITGET:XAUUSDT", "MEXC:XAUUSDT"].includes(state.symbol);
   const fromTs = Math.floor(Date.UTC(goldDeep ? 2010 : 2015, 0, 1) / 1000);
   const tfSec = (typeof TF_SECONDS !== "undefined" && TF_SECONDS[state.tf]) || 900;
   let toTs = Math.floor(Date.now() / 1000) - tfSec * 120; // aakhri ~120 bars ka back-buffer taaki aage play karne ko data bache
@@ -5017,6 +5166,129 @@ try {
   }
 } catch(e) {}
 
+/* ================= Favorite Drawing Tools — floating bar (Section 39) ================= */
+let favBarState = {x: null, y: null, vert: false};
+try { const s = JSON.parse(localStorage.getItem("tv_fav_bar") || "null"); if (s) favBarState = Object.assign(favBarState, s); } catch(e) {}
+function saveFavBarState() { try { localStorage.setItem("tv_fav_bar", JSON.stringify(favBarState)); } catch(e) {} }
+(function buildFavBar() {
+  const wrap = $("chartWrap"); if (!wrap) return;
+  const bar = document.createElement("div");
+  bar.id = "favBar";
+  bar.title = "Favorite tools — ⋮⋮ grip pakad kar drag karo, ⇄ button se orientation badlo";
+  bar.innerHTML = `<span id="favGrip" title="Drag karke Favorites bar kahin bhi le jao">⋮⋮</span><span id="favItems"></span><button type="button" id="favOrientBtn" title="Horizontal / Vertical toggle" aria-label="Toggle orientation">⇄</button>`;
+  wrap.appendChild(bar);
+})();
+function favActiveToolId() {
+  const m = state.drawMode;
+  if (m === "cursor") return groupTools.cursor; // cross / dot / arrow
+  return m; // eraser, trend, measure, zoom... mode == tool id
+}
+function syncFavBarActive() {
+  const cur = favActiveToolId();
+  document.querySelectorAll(".fav-btn").forEach(b => b.classList.toggle("active", b.dataset.favtool === cur));
+}
+function clampFavBar() {
+  const bar = $("favBar"), wrap = $("chartWrap");
+  if (!bar || !wrap || !bar.classList.contains("open")) return;
+  const wr = wrap.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  let x = br.left - wr.left, y = br.top - wr.top;
+  x = Math.max(2, Math.min(x, Math.max(2, wr.width - br.width - 2)));
+  y = Math.max(2, Math.min(y, Math.max(2, wr.height - br.height - 2)));
+  bar.style.left = x + "px"; bar.style.top = y + "px";
+  favBarState.x = Math.round(x); favBarState.y = Math.round(y);
+}
+function renderFavBar() {
+  const bar = $("favBar"), items = $("favItems");
+  if (!bar || !items) return;
+  const before = favTools.length;
+  favTools = favTools.filter(id => TOOL_NAME[id]);
+  if (favTools.length !== before) saveFavTools();
+  if (!favTools.length) { bar.classList.remove("open"); return; }
+  items.innerHTML = favTools.map(id =>
+    `<button type="button" class="fav-btn" data-favtool="${id}" title="${escHtml(TOOL_NAME[id])}" aria-label="${escHtml(TOOL_NAME[id])}">${TOOL_ICONS[id] || ""}</button>`).join("");
+  bar.classList.add("open");
+  bar.classList.toggle("vert", !!favBarState.vert);
+  const ob = $("favOrientBtn"); if (ob) ob.textContent = favBarState.vert ? "⇅" : "⇄";
+  if (favBarState.x != null && favBarState.y != null) { bar.style.left = favBarState.x + "px"; bar.style.top = favBarState.y + "px"; }
+  clampFavBar();
+  syncFavBarActive();
+}
+function toggleFavTool(id) {
+  if (!TOOL_NAME[id]) return;
+  if (isFavTool(id)) favTools = favTools.filter(x => x !== id);
+  else favTools.push(id);
+  saveFavTools();
+  document.querySelectorAll(".fav-star").forEach(b => {
+    if (b.dataset.fav !== id) return;
+    const on = isFavTool(id);
+    b.classList.toggle("on", on);
+    b.textContent = on ? "★" : "☆";
+    b.title = on ? "Favorited — click to remove" : "Add to Favorites";
+    b.setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites");
+  });
+  renderFavBar();
+}
+/* Star clicks: capture phase — fly-item wala document click (tool activate + flyout close) se PEHLE roko */
+document.addEventListener("mousedown", e => {
+  if (e.target.closest && e.target.closest(".fav-star")) e.stopPropagation();
+}, true);
+document.addEventListener("click", e => {
+  const st = e.target.closest && e.target.closest(".fav-star");
+  if (!st) return;
+  e.stopPropagation(); e.preventDefault();
+  toggleFavTool(st.dataset.fav);
+}, true);
+$("favItems").addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".fav-btn");
+  if (!b) return;
+  e.stopPropagation();
+  const id = b.dataset.favtool;
+  if (TOOL_GROUP_OF[id]) activateGroupTool(TOOL_GROUP_OF[id], id); // existing activation path (Stay/Escape rules same)
+});
+$("favOrientBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  favBarState.vert = !favBarState.vert;
+  saveFavBarState();
+  renderFavBar();
+});
+$("favBar").addEventListener("contextmenu", e => {
+  e.preventDefault(); e.stopPropagation();
+  favBarState.vert = !favBarState.vert;
+  saveFavBarState();
+  renderFavBar();
+});
+/* Drag: floatBar wala hi pattern + drag ke dauran chart pan/pinch temporarily OFF, mouseup par restore + save */
+let favDrag = null, favPrevOpts = null;
+$("favGrip").addEventListener("pointerdown", e => {
+  e.preventDefault(); e.stopPropagation();
+  const bar = $("favBar"), wrap = $("chartWrap");
+  if (!bar || !wrap) return;
+  const br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  favDrag = {dx: e.clientX - br.left, dy: e.clientY - br.top};
+  try { favPrevOpts = JSON.parse(JSON.stringify({handleScroll: chart.options().handleScroll, handleScale: chart.options().handleScale})); chart.applyOptions({handleScroll: false, handleScale: false}); } catch(err) {} // deep-copy: chart.options() ka object applyOptions se mutate ho jata hai
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch(err) {}
+});
+document.addEventListener("pointermove", e => {
+  if (!favDrag) return;
+  const bar = $("favBar"), wrap = $("chartWrap");
+  if (!bar || !wrap) return;
+  const wr = wrap.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  let x = e.clientX - favDrag.dx - wr.left, y = e.clientY - favDrag.dy - wr.top;
+  x = Math.max(2, Math.min(x, Math.max(2, wr.width - br.width - 2)));
+  y = Math.max(2, Math.min(y, Math.max(2, wr.height - br.height - 2)));
+  bar.style.left = x + "px"; bar.style.top = y + "px";
+});
+document.addEventListener("pointerup", () => {
+  if (!favDrag) return;
+  favDrag = null;
+  const bar = $("favBar");
+  if (bar) { favBarState.x = parseFloat(bar.style.left) || 0; favBarState.y = parseFloat(bar.style.top) || 0; saveFavBarState(); }
+  try { if (favPrevOpts) chart.applyOptions({handleScroll: favPrevOpts.handleScroll, handleScale: favPrevOpts.handleScale}); } catch(err) {}
+  favPrevOpts = null;
+});
+window.addEventListener("resize", () => clampFavBar());
+renderFavBar();
+
 /* ================= ICT/SMC toggle ================= */
 function syncIctBtn() { $("ictBtn").classList.toggle("active", !!settings.ict); }
 $("ictBtn").addEventListener("click", () => {
@@ -5182,6 +5454,82 @@ $("layoutDelete").addEventListener("click", () => {
 renderLayouts();
 
 /* ================= Keyboard shortcuts ================= */
+/* ================= Section 40: Change Interval popup (digit key) ================= */
+function ciTfFromMinutes(tm) {
+  if (tm % 10080 === 0) return (tm / 10080) + "w";
+  if (tm % 1440 === 0) return (tm / 1440) + "d";
+  if (tm % 60 === 0) return (tm / 60) + "h";
+  return tm + "m";
+}
+function ciHuman(tm) {
+  if (tm % 10080 === 0) { const n = tm / 10080; return n + " week" + (n > 1 ? "s" : ""); }
+  if (tm % 1440 === 0) { const n = tm / 1440; return n + " day" + (n > 1 ? "s" : ""); }
+  if (tm % 60 === 0) { const n = tm / 60; return n + " hour" + (n > 1 ? "s" : ""); }
+  return tm + " minute" + (tm > 1 ? "s" : "");
+}
+function parseCiValue(raw) {
+  const s = (raw || "").trim();
+  if (!s) return {ok:false, msg:"Koi interval nahi likha — number likho (jaise 50, 90m, 5h)."};
+  const m = /^(\d+)\s*([a-zA-Z])?$/.exec(s);
+  if (!m) return {ok:false, msg:"Invalid interval — sirf number ya number + m/h/d/w/M likho (jaise 50, 90m, 5h, 3d)."};
+  const n = parseInt(m[1], 10), suf = m[2] || "";
+  if (!(n > 0)) return {ok:false, msg:"Interval 0 nahi ho sakta — 1 ya usse bada number likho."};
+  if (suf === "M") {
+    if ([1,3,6,12].includes(n)) return {ok:true, tf:n + "M", totalMin:n * 43200, label:n + " month" + (n > 1 ? "s" : "")};
+    return {ok:false, msg:"Months me sirf 1M, 3M, 6M ya 12M valid hai."};
+  }
+  let tm;
+  if (suf === "" || suf === "m") tm = n;
+  else if (suf === "h" || suf === "H") tm = n * 60;
+  else if (suf === "d" || suf === "D") tm = n * 1440;
+  else if (suf === "w" || suf === "W") tm = n * 10080;
+  else return {ok:false, msg:"Invalid suffix '" + suf + "' — m (minutes), h (hours), d (days), w (weeks) ya M (months) use karo."};
+  if (tm > 525600) return {ok:false, msg:"Interval bahut bada hai — maximum 1 saal (525600 minutes) tak valid hai."};
+  return {ok:true, tf:ciTfFromMinutes(tm), totalMin:tm, label:ciHuman(tm)};
+}
+function updCiHelp() {
+  const inp = $("ciInput"), help = $("ciHelp");
+  if (!inp || !help) return;
+  if (!inp.value.trim()) { help.textContent = "Bare number = minutes (50 → 50 minutes) · m/h/d/w/M suffix bhi chalega"; return; }
+  const p = parseCiValue(inp.value);
+  help.textContent = p.ok ? (p.tf + " — " + p.label) : "Invalid interval — Enter dabane par warning dikhegi";
+}
+function openCiPopup(prefill) {
+  const inp = $("ciInput"); if (!inp) return;
+  inp.value = prefill || "";
+  const warn = $("ciWarn"); warn.textContent = ""; warn.classList.remove("show");
+  updCiHelp();
+  $("ciModal").classList.add("open");
+  inp.focus();
+  try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e) {}
+}
+function closeCiPopup() { const m = $("ciModal"); if (m) m.classList.remove("open"); }
+function applyCi() {
+  const inp = $("ciInput"), warn = $("ciWarn");
+  const p = parseCiValue(inp.value);
+  if (!p.ok) {
+    warn.textContent = p.msg; warn.classList.add("show");
+    inp.focus(); inp.select();
+    return;
+  }
+  closeCiPopup();
+  const tf = p.tf;
+  if (tf && !TF_SECONDS[tf]) TF_SECONDS[tf] = tf.endsWith("M") ? ciTfSeconds(tf) : p.totalMin * 60;
+  if (tf !== state.tf) loadSymbol(state.symbol, tf);
+}
+(function initCiPopup() {
+  const inp = $("ciInput"); if (!inp) return;
+  inp.addEventListener("input", () => { $("ciWarn").classList.remove("show"); updCiHelp(); });
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); applyCi(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeCiPopup(); inp.blur(); }
+  });
+  $("ciApply").addEventListener("click", e => { e.stopPropagation(); applyCi(); });
+  $("ciCancel").addEventListener("click", e => { e.stopPropagation(); closeCiPopup(); });
+  $("ciCancel2").addEventListener("click", e => { e.stopPropagation(); closeCiPopup(); });
+  $("ciModal").addEventListener("mousedown", e => { if (e.target === $("ciModal")) closeCiPopup(); });
+})();
+
 document.addEventListener("keydown", e => {
   const tag = ((document.activeElement || {}).tagName || "");
   const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
@@ -5231,11 +5579,14 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key === " ") { if (replay.on) { e.preventDefault(); toggleReplayPlay(); } return; }
-  const tfKeys = ["1m","3m","5m","15m","30m","1h","4h","1d","1w"];
-  const n = parseInt(e.key, 10);
-  if (n >= 1 && n <= 9) {
-    const tf = tfKeys[n-1];
-    if (tf && tf !== state.tf) loadSymbol(state.symbol, tf);
+  // Section 40: digit 0-9 (bina Ctrl/Alt/Meta) -> Change Interval popup, digit prefilled.
+  // (Typing/modal guards upar hi hain: input/textarea/select ya koi .modal-back open ho to shortcut band.)
+  if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const ae = document.activeElement;
+    if (ae && ae.isContentEditable) return;
+    if (replayPicking) return;
+    e.preventDefault();
+    openCiPopup(e.key);
   }
 });
 renderAlertsList();
@@ -5338,6 +5689,57 @@ function fitChart() {
 }
 new ResizeObserver(fitChart).observe(container);
 window.addEventListener("resize", fitChart);
+
+/* ================= Section 41: right-axis candle countdown badge =================
+   Last-price label ke theek neeche, usi up/down color me. Legend wala ⏳ timer untouched. */
+function fmtAxisCountdown(left, sec) {
+  const p2 = n => String(n).padStart(2, "0");
+  if (sec >= 86400) { // daily+: DD:HH
+    const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600);
+    return p2(d) + ":" + p2(h);
+  }
+  if (sec >= 3600) { // 1h+: HH:MM:SS
+    const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+    return p2(h) + ":" + p2(m) + ":" + p2(s);
+  }
+  const m = Math.floor(left / 60), s = left % 60; // intraday: MM:SS
+  return p2(m) + ":" + p2(s);
+}
+function updateAxisCountdown() {
+  const el = $("axisCd"); if (!el) return;
+  const hide = () => { if (el.style.display !== "none") el.style.display = "none"; };
+  try {
+    if (replay.on || windowView) return hide();               // Bar Replay / historical window: countdown band
+    if (settings.lastPrice === false) return hide();          // last-price label hi off hai to badge bhi nahi
+    if (csEffective().countdown === false) return hide();     // Chart Settings wala countdown toggle dono par
+    if (!mainSeries || !state.candles || !state.candles.length) return hide();
+    const c = state.candles[state.candles.length - 1];
+    const sec = TF_SECONDS[state.tf] || ciTfSeconds(state.tf);
+    if (!c || !sec) return hide();
+    const left = (c.time + sec) - Math.floor(Date.now() / 1000);
+    if (left < 0 || left > sec) return hide();                // stale/closed candle: timer nahi
+    const price = state.chartType === "ha" ? (c.open + c.high + c.low + c.close) / 4 : c.close;
+    const y = mainSeries.priceToCoordinate(price);
+    if (y == null || !isFinite(y)) return hide();
+    const pane = chart.paneSize();
+    const top = y + 11;                                        // last-price pill ke bottom se-chipka hua
+    if (y < 0 || top + 17 > pane.height) return hide();        // price visible vertical range se bahar
+    let axisW = 0;
+    try { axisW = mainSeries.priceScale().width(); } catch(e) {}
+    if (!axisW) axisW = Math.max(48, (el.parentElement ? el.parentElement.clientWidth : 0) - pane.width);
+    const txt = fmtAxisCountdown(left, sec);
+    if (el.textContent !== txt) el.textContent = txt;
+    const bg = (state.chartType === "line" || state.chartType === "area")
+      ? "#2962ff" : (c.close >= c.open ? pal().up : pal().down);
+    if (el.dataset.bg !== bg) { el.style.background = bg; el.dataset.bg = bg; }
+    if (el.style.width !== axisW + "px") el.style.width = axisW + "px";
+    el.style.display = "block";
+    el.style.transform = `translate3d(${pane.width}px, ${top}px, 0)`;
+  } catch(e) { hide(); }
+}
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => updateAxisCountdown());
+chart.timeScale().subscribeSizeChange(() => updateAxisCountdown());
+(function axisCdLoop() { updateAxisCountdown(); requestAnimationFrame(axisCdLoop); })();
 
 function tickClock() {
   try {
