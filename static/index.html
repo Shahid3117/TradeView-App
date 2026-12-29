@@ -137,6 +137,8 @@ body.light #indLegend{text-shadow:none}
 .indset-row input[type=number],.indset-row input[type=text]{width:110px;background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px}
 .indset-row input[type=color]{width:52px;height:32px;border:1px solid var(--border2);border-radius:6px;background:transparent;padding:2px;cursor:pointer}
 .indset-row select{background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px}
+.fx63-sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 2px 4px;border-top:1px solid var(--border);margin-top:8px}
+#indSetBody{max-height:62vh;overflow-y:auto} /* Section 63: lamba FX panel scroll ho, Done button hamesha dikhe */
 .indset-note{font-size:12px;color:var(--muted);padding:6px 2px;line-height:1.5}
 /* Section 41: right price-axis candle countdown badge (last-price label ke theek neeche) */
 #axisCd{position:absolute;left:0;top:0;z-index:8;display:none;pointer-events:none;height:17px;line-height:17px;padding:0 4px;text-align:center;font-size:10.5px;font-weight:700;color:#fff;border-radius:0 0 4px 4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25);will-change:transform}
@@ -825,6 +827,47 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
 #settingsModal .cs-sl-desc{color:#787b86;font-size:12.5px;margin:-6px 0 6px 30px;line-height:1.5}
 #csPane-statusline .frow{margin-bottom:24px}
 </style>
+
+<style>
+/* Section 61: Scales & Lines pane + chart overlays */
+#settingsModal .cs61-sp{flex:0 0 208px}
+#settingsModal .frow>label.cs61-chk{width:auto;flex:0 1 auto;font-size:16px;color:#dedede}
+.cs61-lockwrap{display:inline-flex;align-items:center;gap:10px}
+.cs61-ratio{flex:0 0 150px}
+.cs61-help{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1px solid #3a3f4d;border-radius:50%;font-size:11px;color:#9aa3b2;cursor:help;flex:0 0 17px}
+.cs-mwrap{position:relative;display:inline-flex;align-items:center}
+.cs-mbtn{width:202px;height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:#20242f;border:1px solid #363a45;border-radius:9px;color:#e6e9f0;font:inherit;font-size:13.5px;cursor:pointer;text-align:left;flex:0 0 auto}
+.cs-mbtn:hover{border-color:#4a5164}
+.cs-mchev{color:#9aa3b2;font-size:11px}
+.cs-mpop{position:absolute;top:calc(100% + 6px);left:0;min-width:195px;background:#1c1f27;border:1px solid #363c4e;border-radius:10px;padding:8px;z-index:80;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.cs-mpop[hidden]{display:none}
+.cs-mpop label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;color:#e6e9f0}
+.cs-mpop label:hover{background:#262b38}
+#settingsModal select.ctl.cs61-ls{min-width:0;width:118px;flex:0 0 118px}
+#csCurrUnit61{position:absolute;top:6px;right:66px;z-index:7;color:#d1d4dc;font-size:11px;font-weight:600;letter-spacing:.4px;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+body.scale-left61 #csCurrUnit61{right:auto;left:66px;top:54px}
+body.light #csCurrUnit61{color:#151a2d;text-shadow:none}
+#scaleAL61{position:absolute;top:24px;right:62px;z-index:7;display:flex;gap:4px}
+body.scale-left61 #scaleAL61{right:auto;left:62px;top:76px}
+#scaleAL61 button{width:20px;height:20px;border-radius:5px;border:1px solid #363c4e;background:rgba(32,36,47,.92);color:#d1d4dc;font-size:11px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+#scaleAL61 button:hover{border-color:#5b6478}
+#scaleAL61 button.on{background:#2962ff;border-color:#2962ff;color:#fff}
+#symNameTag61{position:absolute;right:68px;z-index:7;background:#2962ff;color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;pointer-events:none;transform:translateY(-50%);white-space:nowrap}
+body.scale-left61 #symNameTag61{right:auto;left:68px}
+#plusBtn61{position:absolute;right:15px;z-index:8;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#2962ff;color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer;transform:translateY(-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+body.scale-left61 #plusBtn61{right:auto;left:15px}
+</style>
+<style>
+/* Section 62: Canvas tab + navigation buttons + pane buttons */
+#navBtns62{position:absolute;left:10px;bottom:36px;z-index:7;display:flex;gap:4px}
+#navBtns62 button{width:26px;height:24px;border-radius:6px;border:1px solid #363c4e;background:rgba(32,36,47,.92);color:#d1d4dc;font-size:11px;line-height:1;cursor:pointer;padding:0}
+#navBtns62 button:hover{border-color:#5b6478;color:#fff}
+body.pane-btns-off62 .ind-lacts{display:none}
+body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
+#settingsModal select.ctl.cs62-mini{min-width:0;width:auto;flex:0 0 auto}
+.cs62-num{width:110px;flex:0 0 110px}
+.cs62-suf{color:#9aa3b2;font-size:12.5px}
+</style>
 </head>
 <body>
 
@@ -902,7 +945,7 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="atr"> ATR (14) <span class="dot" style="background:#ff9800"></span></label>
       <div class="ind-sec">Overlays</div>
       <button class="tbtn ind-overlay-btn" id="ictBtn" title="ICT / Smart Money Concepts overlay — FVG, Order Blocks, BOS/CHoCH, Killzones">ICT / SMC overlay</button>
-      <button class="tbtn ind-overlay-btn" id="sessionsBtn" title="Sessions highlights — Asia 00:00-05:00, London 07:00-10:00, New York 12:00-15:00 (UTC tinted bands)">Session highlights</button>
+      <button class="tbtn ind-overlay-btn" id="sessionsBtn" title="FX Market Sessions — London / New York / Tokyo / Sydney boxes, Opening Range &amp; Fibonacci (legend gear se customize karo)">FX Market Sessions</button>
     </div>
   </div>
 
@@ -1047,6 +1090,11 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
     <div id="replayLine"><div id="replayLineTag">Re:</div></div>
     <div id="legendWrap"><div id="legend"></div><div id="indLegend"></div></div>
     <div id="chartBuySell" hidden><button type="button" id="cbBuy" class="cb-btn buy">Buy</button><button type="button" id="cbSell" class="cb-btn sell">Sell</button></div>
+    <div id="csCurrUnit61"></div>
+    <div id="scaleAL61"><button type="button" id="alBtnA" title="Auto scale">A</button><button type="button" id="alBtnL" title="Logarithmic scale">L</button></div>
+    <div id="symNameTag61"></div>
+    <button type="button" id="plusBtn61" style="display:none">+</button>
+    <div id="navBtns62"><button type="button" id="navLeft62" title="Scroll left">&#9664;</button><button type="button" id="navRight62" title="Scroll right">&#9654;</button><button type="button" id="navLatest62" title="Scroll to latest">&raquo;</button></div>
     <div id="axisCd" aria-hidden="true"></div>
     <div id="floatBar" title="Drawing toolbar — ⋮⋮ grip pakad kar drag karo">
       <span id="fbGrip" title="Drag karke toolbar ko kahin bhi le jao">⋮⋮</span>
@@ -1358,36 +1406,58 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
           <div class="frow"><label><input type="checkbox" id="csIndLegendValuesChk" checked> Values</label></div>
         </section>
 
-        <!-- Scales & Lines tab -->
+        <!-- Scales & Lines tab (Section 61: TV jaisa) -->
         <section class="cs-pane" id="csPane-scales">
-          <div class="cs-sec">Scales &amp; Lines</div>
-          <div class="frow"><label>Countdown to bar close</label><input type="checkbox" id="csCountdownChk" checked></div>
-          <div class="frow"><label>High / Low price labels</label><input type="checkbox" id="csHighLowChk"></div>
-          <div class="frow"><label>Price line</label><input type="checkbox" id="csPriceLineChk" checked></div>
-          <div class="frow"><label>Last price label</label><input type="checkbox" id="lastPriceChk" checked></div>
-          <div class="frow"><label>Price scale mode</label>
-            <select id="scaleSel" class="ctl"><option value="normal">Normal</option><option value="log">Logarithmic</option><option value="percent">Percentage</option></select>
+          <div class="cs-sec">Price Scale</div>
+          <div class="frow"><label>Currency and Unit</label>
+            <select id="csCurrUnitSel" class="ctl"><option value="mouseover">Visible on mouse over</option><option value="always">Always visible</option><option value="hidden">Always invisible</option></select>
           </div>
-          <div class="frow"><label>Auto scale</label><input type="checkbox" id="autoScaleChk" checked></div>
-          <div class="cs-note">Countdown live price badge ke paas dikhta hai. High/Low labels visible candles ke sabse unche/neeche point par bante hain. Price line current price par horizontal line hai.</div>
+          <div class="frow"><label>Scale modes (A and L)</label>
+            <select id="csScaleALSel" class="ctl"><option value="mouseover">Visible on mouse over</option><option value="always">Always visible</option><option value="hidden">Always invisible</option></select>
+          </div>
+          <div class="frow"><label>Lock price to bar ratio</label><span class="cs61-lockwrap"><input type="checkbox" id="csLockRatioChk"><input type="text" id="csLockRatioVal" class="ctl cs61-ratio" inputmode="decimal" disabled></span></div>
+          <div class="frow"><label>Scales placement</label>
+            <select id="csScalePlaceSel" class="ctl"><option value="auto">Auto</option><option value="right">Stack on the right</option><option value="left">Stack on the left</option></select>
+          </div>
+          <div class="cs-sec">Price Labels &amp; Lines</div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csNoOverlapChk" checked> No overlapping labels</label></div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csPlusChk" checked> Plus button</label><span class="cs61-help" title="Price scale par cursor le jao — plus button par us price ka value dikhega, click karne se wahi par Horizontal Line lag jayegi">?</span></div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csCountdownChk" checked> Countdown to bar close</label></div>
+          <div class="frow"><span class="cs61-sp"></span><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csSymBtn"><span id="csSymSum">Name, value, line</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csSymPop" hidden><label><input type="checkbox" id="csSymNameChk"> Name</label><label><input type="checkbox" id="csSymValueChk"> Value</label><label><input type="checkbox" id="csSymLineChk"> Line</label></span></span><input type="color" class="cs-color" id="csSymColorUp" value="#26a69a" title="Symbol label/line color jab candle up ho"><input type="color" class="cs-color" id="csSymColorDown" value="#ef5350" title="Symbol label/line color jab candle down ho"><select id="csSymLineStyleSel" class="ctl cs61-ls" title="Price line style"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></div>
+          <div class="frow"><span class="cs61-sp"></span><select id="csSymValModeSel" class="ctl"><option value="pricepct">Price and percentage value</option><option value="scale">Value according to scale</option></select></div>
+          <div class="frow"><span class="cs61-sp"></span><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csPdcBtn"><span id="csPdcSum">Hidden</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csPdcPop" hidden><label><input type="checkbox" id="csPdcValueChk"> Value</label><label><input type="checkbox" id="csPdcLineChk"> Line</label></span></span><input type="color" class="cs-color" id="csPdcColor" value="#787b86" title="Previous day close color"></div>
+          <div class="frow"><span class="cs61-sp"></span><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csIndFinBtn"><span id="csIndFinSum">Name, value</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csIndFinPop" hidden><label><input type="checkbox" id="csIndFinNameChk"> Name</label><label><input type="checkbox" id="csIndFinValueChk"> Value</label></span></span></div>
+          <div class="frow"><span class="cs61-sp"></span><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csHlBtn"><span id="csHlSum">Hidden</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csHlPop" hidden><label><input type="checkbox" id="csHlValueChk"> Value</label><label><input type="checkbox" id="csHlLineChk"> Line</label></span></span><input type="color" class="cs-color" id="csHlColor" value="#f5a623" title="Day High/Low color"></div>
+          <div class="frow"><span class="cs61-sp"></span><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csBidAskBtn"><span id="csBidAskSum">Hidden</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csBidAskPop" hidden><label><input type="checkbox" id="csBidAskValueChk"> Value</label><label><input type="checkbox" id="csBidAskLineChk"> Line</label></span></span><input type="color" class="cs-color" id="csBidColor" value="#26a69a" title="Bid color"><input type="color" class="cs-color" id="csAskColor" value="#ef5350" title="Ask color"></div>
+          <div class="cs-sec">Time Scale</div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csDowChk"> Day of week on labels</label></div>
+          <div class="frow"><label>Date format</label><select id="csDateFmtSel" class="ctl"><option value="default">29 Dec 2026</option><option value="us">12/29/2026</option><option value="iso">2026-12-29</option></select></div>
+          <div class="frow"><label>Time hours format</label><select id="csHourFmtSel" class="ctl"><option value="24">24-hours</option><option value="12">12-hours</option></select></div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csSaveLeftChk"> Save chart left edge position when changing interval</label></div>
+          <div class="cs-note">Lock price to bar ratio ON ho to price scale zoom karne par bars auto-adjust hote hain taaki ratio constant rahe. Bid/Ask ke liye is app me live bid-ask feed nahi hai — ye options save hote hain, label tabhi dikhega jab feed milegi.</div>
         </section>
 
         <!-- Canvas tab: background, grid, watermark, layouts -->
         <section class="cs-pane" id="csPane-canvas">
-          <div class="cs-sec">Background</div>
           <div class="frow"><label>Theme</label>
             <div class="seg"><button id="thDark">Dark</button><button id="thLight">Light</button></div>
           </div>
-          <div class="frow"><label>Background style</label>
-            <div class="seg"><button id="csBgSolidBtn" class="active">Solid</button><button id="csBgGradBtn">Gradient</button></div>
-          </div>
-          <div class="frow"><label>Background color</label><span class="cs-colorwrap"><span class="cs-hex" id="csBgColorHex"></span><input type="color" class="cs-color" id="csBgColor" value="#131722"></span></div>
-          <div class="frow" id="csBgColor2Row"><label>Gradient bottom color</label><span class="cs-colorwrap"><span class="cs-hex" id="csBgColor2Hex"></span><input type="color" class="cs-color" id="csBgColor2" value="#1e2538"></span></div>
-          <div class="cs-sec">Grid Lines</div>
-          <div class="frow"><label>Vertical lines</label><span class="cs-gridctl"><input type="checkbox" id="csGridVertChk" checked><input type="color" class="cs-color sm" id="csGridVertColor" value="#1e222d"><input type="range" id="csGridVertOpacity" min="0" max="100" step="1" value="100"><span class="cs-rangeval" id="csGridVertOpacityVal">100%</span></span></div>
-          <div class="frow"><label>Horizontal lines</label><span class="cs-gridctl"><input type="checkbox" id="csGridHorzChk" checked><input type="color" class="cs-color sm" id="csGridHorzColor" value="#1e222d"><input type="range" id="csGridHorzOpacity" min="0" max="100" step="1" value="100"><span class="cs-rangeval" id="csGridHorzOpacityVal">100%</span></span></div>
-          <div class="cs-sec">Watermark</div>
-          <div class="frow"><label>Show symbol watermark</label><span class="cs-gridctl"><input type="checkbox" id="csWatermarkChk" checked><input type="range" id="csWatermarkOpacity" min="0" max="100" step="1" value="10"><span class="cs-rangeval" id="csWatermarkOpacityVal">10%</span></span></div>
+          <div class="cs-sec">Chart Basic Styles</div>
+          <div class="frow"><label>Background</label><select id="csBgModeSel" class="ctl"><option value="solid">Solid</option><option value="gradient">Gradient</option></select><input type="color" class="cs-color" id="csBgColor" value="#131722" title="Background color"><span id="csBgColor2Wrap" style="display:none"><input type="color" class="cs-color" id="csBgColor2" value="#1e2538" title="Gradient bottom color"></span></div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csGridVertChk" checked> Vertical grid lines</label><input type="color" class="cs-color" id="csGridVertColor" value="#1e222d" data-opacity-key="gridVertOpacity" title="Vertical grid color (Opacity picker ke andar hai)"></div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csGridHorzChk" checked> Horizontal grid lines</label><input type="color" class="cs-color" id="csGridHorzColor" value="#1e222d" data-opacity-key="gridHorzOpacity" title="Horizontal grid color (Opacity picker ke andar hai)"></div>
+          <div class="frow"><label>Cursor lines</label><input type="color" class="cs-color" id="csCursorColor" value="#788296" data-opacity-key="cursorOpacity" title="Cursor lines color"><select id="csCursorStyleSel" class="ctl cs62-mini" title="Cursor line style"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select><select id="csCursorWidthSel" class="ctl cs62-mini" title="Cursor line thickness"><option value="1">1px</option><option value="2">2px</option><option value="3">3px</option></select></div>
+          <div class="frow"><label>Watermark</label><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csWmBtn"><span id="csWmSum">Ticker</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csWmPop" hidden><label><input type="checkbox" id="csWmTickerChk"> Ticker</label><label><input type="checkbox" id="csWmIntervalChk"> Interval</label><label><input type="checkbox" id="csWmDescriptionChk"> Description</label><label><input type="checkbox" id="csWmReplayChk"> Replay mode</label></span></span><input type="color" class="cs-color" id="csWatermarkColor" value="#82858f" data-opacity-key="watermarkOpacity" title="Watermark color"></div>
+          <div class="cs-sec">Scales</div>
+          <div class="frow"><label>Text</label><input type="color" class="cs-color" id="csScaleTextColor" value="#d1d4dc" title="Scale text color"><select id="csScaleTextSizeSel" class="ctl cs62-mini"><option>10</option><option>11</option><option selected>12</option><option>13</option><option>14</option><option>15</option><option>16</option></select></div>
+          <div class="frow"><label>Lines</label><input type="color" class="cs-color" id="csScaleLinesColor" value="#2a2e39" title="Scale lines color"></div>
+          <div class="cs-sec">Buttons</div>
+          <div class="frow"><label>Navigation</label><select id="csNavBtnsSel" class="ctl"><option value="mouseover">Visible on mouse over</option><option value="always">Always visible</option><option value="hidden">Always invisible</option></select></div>
+          <div class="frow"><label>Pane</label><select id="csPaneBtnsSel" class="ctl"><option value="mouseover">Visible on mouse over</option><option value="always">Always visible</option><option value="hidden">Always invisible</option></select></div>
+          <div class="cs-sec">Margins</div>
+          <div class="frow"><label>Top</label><span class="cs61-lockwrap"><input type="text" id="csMarginTopInput" class="ctl cs62-num" inputmode="decimal" value="7"><span class="cs62-suf">%</span></span></div>
+          <div class="frow"><label>Bottom</label><span class="cs61-lockwrap"><input type="text" id="csMarginBottomInput" class="ctl cs62-num" inputmode="decimal" value="2"><span class="cs62-suf">%</span></span></div>
+          <div class="frow"><label>Right</label><span class="cs61-lockwrap"><input type="text" id="csMarginRightInput" class="ctl cs62-num" inputmode="decimal" value="0"><span class="cs62-suf">bars</span></span></div>
           <div class="cs-sec">Layouts</div>
           <div class="frow"><label>Layout name</label><input type="text" id="layoutName" placeholder="My layout"></div>
           <div class="frow"><label>Saved layouts</label><select id="layoutSel" class="ctl"></select></div>
@@ -1669,10 +1739,32 @@ function csDefaultsFor(theme, preset) {
     showLegend: true, indLegendShow: true, indLegendValues: true, alertSound: true,
     logoOn: true, titleOn: true, titleMode: "name", marketStatusOn: true, chartValuesOn: true,
     barChangeOn: true, volumeOn: false, dayChangeOn: false, buySellOn: true,
-    indTitlesOn: true, indArgsOn: true
+    indTitlesOn: true, indArgsOn: true,
+    currUnitVis: "always", scaleALVis: "mouseover", lockRatio: false, lockRatioVal: "",
+    scalePlacement: "auto", noOverlap: true, plusBtn: true,
+    symName: true, symValue: true, symLine: true, symValMode: "pricepct", symColorUp: "#26a69a", symColorDown: "#ef5350", symLineStyle: "solid",
+    pdcValue: false, pdcLine: false, pdcColor: "#787b86",
+    indFinName: true, indFinValue: true,
+    hlValue: false, hlLine: false, hlColor: "#f5a623",
+    bidAskValue: false, bidAskLine: false, bidColor: "#26a69a", askColor: "#ef5350",
+    dowLabels: false, dateFmt: "default", hourFmt: "24", saveLeftEdge: false,
+    cursorColor: "#788296", cursorStyle: "dashed", cursorWidth: 1, cursorOpacity: 80,
+    wmTicker: true, wmInterval: false, wmDescription: false, wmReplay: true,
+    watermarkColor: "#82858f",
+    scaleTextColor: light ? "#151a2d" : "#d1d4dc", scaleTextSize: 12,
+    scaleLinesColor: light ? "#d6dae3" : "#2a2e39",
+    navBtnsVis: "mouseover", paneBtnsVis: "mouseover",
+    marginTop: 7, marginBottom: 2, marginRight: 0
   };
 }
-function csEffective() { return Object.assign(csDefaultsFor(draftTheme || settings.theme, draftPreset || settings.preset), settings.cs || {}); }
+function csEffective() {
+  const r = Object.assign(csDefaultsFor(draftTheme || settings.theme, draftPreset || settings.preset), settings.cs || {});
+  if (settings.cs && settings.cs.symLine === undefined && settings.cs.priceLine !== undefined) r.symLine = settings.cs.priceLine; // Section 61 migration
+  if (settings.cs && settings.cs.symValue === undefined && settings.lastPrice !== undefined) r.symValue = settings.lastPrice;
+  if (settings.cs && settings.cs.wmTicker === undefined && settings.cs.watermark !== undefined) r.wmTicker = settings.cs.watermark; // Section 62 migration
+  if (settings.cs && settings.cs.hlValue === undefined && settings.cs.highLow !== undefined) r.hlValue = settings.cs.highLow;
+  return r;
+}
 /* Section 56: duniya ke SAARE IANA timezones (598) — Settings dropdown offset-order me bharta hai.
    Topbar 🌐 menu ke 4 buttons quick-presets rahenge; validation yahi list use karta hai. */
 const TZ_LIST = ["Africa/Abidjan", "Africa/Accra", "Africa/Addis_Ababa", "Africa/Algiers", "Africa/Asmara", "Africa/Asmera", "Africa/Bamako", "Africa/Bangui", "Africa/Banjul", "Africa/Bissau", "Africa/Blantyre", "Africa/Brazzaville", "Africa/Bujumbura", "Africa/Cairo", "Africa/Casablanca", "Africa/Ceuta", "Africa/Conakry", "Africa/Dakar", "Africa/Dar_es_Salaam", "Africa/Djibouti", "Africa/Douala", "Africa/El_Aaiun", "Africa/Freetown", "Africa/Gaborone", "Africa/Harare", "Africa/Johannesburg", "Africa/Juba", "Africa/Kampala", "Africa/Khartoum", "Africa/Kigali", "Africa/Kinshasa", "Africa/Lagos", "Africa/Libreville", "Africa/Lome", "Africa/Luanda", "Africa/Lubumbashi", "Africa/Lusaka", "Africa/Malabo", "Africa/Maputo", "Africa/Maseru", "Africa/Mbabane", "Africa/Mogadishu", "Africa/Monrovia", "Africa/Nairobi", "Africa/Ndjamena", "Africa/Niamey", "Africa/Nouakchott", "Africa/Ouagadougou", "Africa/Porto-Novo", "Africa/Sao_Tome", "Africa/Timbuktu", "Africa/Tripoli", "Africa/Tunis", "Africa/Windhoek", "America/Adak", "America/Anchorage", "America/Anguilla", "America/Antigua", "America/Araguaina", "America/Argentina/Buenos_Aires", "America/Argentina/Catamarca", "America/Argentina/ComodRivadavia", "America/Argentina/Cordoba", "America/Argentina/Jujuy", "America/Argentina/La_Rioja", "America/Argentina/Mendoza", "America/Argentina/Rio_Gallegos", "America/Argentina/Salta", "America/Argentina/San_Juan", "America/Argentina/San_Luis", "America/Argentina/Tucuman", "America/Argentina/Ushuaia", "America/Aruba", "America/Asuncion", "America/Atikokan", "America/Atka", "America/Bahia", "America/Bahia_Banderas", "America/Barbados", "America/Belem", "America/Belize", "America/Blanc-Sablon", "America/Boa_Vista", "America/Bogota", "America/Boise", "America/Buenos_Aires", "America/Cambridge_Bay", "America/Campo_Grande", "America/Cancun", "America/Caracas", "America/Catamarca", "America/Cayenne", "America/Cayman", "America/Chicago", "America/Chihuahua", "America/Ciudad_Juarez", "America/Coral_Harbour", "America/Cordoba", "America/Costa_Rica", "America/Coyhaique", "America/Creston", "America/Cuiaba", "America/Curacao", "America/Danmarkshavn", "America/Dawson", "America/Dawson_Creek", "America/Denver", "America/Detroit", "America/Dominica", "America/Edmonton", "America/Eirunepe", "America/El_Salvador", "America/Ensenada", "America/Fort_Nelson", "America/Fort_Wayne", "America/Fortaleza", "America/Glace_Bay", "America/Godthab", "America/Goose_Bay", "America/Grand_Turk", "America/Grenada", "America/Guadeloupe", "America/Guatemala", "America/Guayaquil", "America/Guyana", "America/Halifax", "America/Havana", "America/Hermosillo", "America/Indiana/Indianapolis", "America/Indiana/Knox", "America/Indiana/Marengo", "America/Indiana/Petersburg", "America/Indiana/Tell_City", "America/Indiana/Vevay", "America/Indiana/Vincennes", "America/Indiana/Winamac", "America/Indianapolis", "America/Inuvik", "America/Iqaluit", "America/Jamaica", "America/Jujuy", "America/Juneau", "America/Kentucky/Louisville", "America/Kentucky/Monticello", "America/Knox_IN", "America/Kralendijk", "America/La_Paz", "America/Lima", "America/Los_Angeles", "America/Louisville", "America/Lower_Princes", "America/Maceio", "America/Managua", "America/Manaus", "America/Marigot", "America/Martinique", "America/Matamoros", "America/Mazatlan", "America/Mendoza", "America/Menominee", "America/Merida", "America/Metlakatla", "America/Mexico_City", "America/Miquelon", "America/Moncton", "America/Monterrey", "America/Montevideo", "America/Montreal", "America/Montserrat", "America/Nassau", "America/New_York", "America/Nipigon", "America/Nome", "America/Noronha", "America/North_Dakota/Beulah", "America/North_Dakota/Center", "America/North_Dakota/New_Salem", "America/Nuuk", "America/Ojinaga", "America/Panama", "America/Pangnirtung", "America/Paramaribo", "America/Phoenix", "America/Port-au-Prince", "America/Port_of_Spain", "America/Porto_Acre", "America/Porto_Velho", "America/Puerto_Rico", "America/Punta_Arenas", "America/Rainy_River", "America/Rankin_Inlet", "America/Recife", "America/Regina", "America/Resolute", "America/Rio_Branco", "America/Rosario", "America/Santa_Isabel", "America/Santarem", "America/Santiago", "America/Santo_Domingo", "America/Sao_Paulo", "America/Scoresbysund", "America/Shiprock", "America/Sitka", "America/St_Barthelemy", "America/St_Johns", "America/St_Kitts", "America/St_Lucia", "America/St_Thomas", "America/St_Vincent", "America/Swift_Current", "America/Tegucigalpa", "America/Thule", "America/Thunder_Bay", "America/Tijuana", "America/Toronto", "America/Tortola", "America/Vancouver", "America/Virgin", "America/Whitehorse", "America/Winnipeg", "America/Yakutat", "America/Yellowknife", "Antarctica/Casey", "Antarctica/Davis", "Antarctica/DumontDUrville", "Antarctica/Macquarie", "Antarctica/Mawson", "Antarctica/McMurdo", "Antarctica/Palmer", "Antarctica/Rothera", "Antarctica/South_Pole", "Antarctica/Syowa", "Antarctica/Troll", "Antarctica/Vostok", "Arctic/Longyearbyen", "Asia/Aden", "Asia/Almaty", "Asia/Amman", "Asia/Anadyr", "Asia/Aqtau", "Asia/Aqtobe", "Asia/Ashgabat", "Asia/Ashkhabad", "Asia/Atyrau", "Asia/Baghdad", "Asia/Bahrain", "Asia/Baku", "Asia/Bangkok", "Asia/Barnaul", "Asia/Beirut", "Asia/Bishkek", "Asia/Brunei", "Asia/Calcutta", "Asia/Chita", "Asia/Choibalsan", "Asia/Chongqing", "Asia/Chungking", "Asia/Colombo", "Asia/Dacca", "Asia/Damascus", "Asia/Dhaka", "Asia/Dili", "Asia/Dubai", "Asia/Dushanbe", "Asia/Famagusta", "Asia/Gaza", "Asia/Harbin", "Asia/Hebron", "Asia/Ho_Chi_Minh", "Asia/Hong_Kong", "Asia/Hovd", "Asia/Irkutsk", "Asia/Istanbul", "Asia/Jakarta", "Asia/Jayapura", "Asia/Jerusalem", "Asia/Kabul", "Asia/Kamchatka", "Asia/Karachi", "Asia/Kashgar", "Asia/Kathmandu", "Asia/Katmandu", "Asia/Khandyga", "Asia/Kolkata", "Asia/Krasnoyarsk", "Asia/Kuala_Lumpur", "Asia/Kuching", "Asia/Kuwait", "Asia/Macao", "Asia/Macau", "Asia/Magadan", "Asia/Makassar", "Asia/Manila", "Asia/Muscat", "Asia/Nicosia", "Asia/Novokuznetsk", "Asia/Novosibirsk", "Asia/Omsk", "Asia/Oral", "Asia/Phnom_Penh", "Asia/Pontianak", "Asia/Pyongyang", "Asia/Qatar", "Asia/Qostanay", "Asia/Qyzylorda", "Asia/Rangoon", "Asia/Riyadh", "Asia/Saigon", "Asia/Sakhalin", "Asia/Samarkand", "Asia/Seoul", "Asia/Shanghai", "Asia/Singapore", "Asia/Srednekolymsk", "Asia/Taipei", "Asia/Tashkent", "Asia/Tbilisi", "Asia/Tehran", "Asia/Tel_Aviv", "Asia/Thimbu", "Asia/Thimphu", "Asia/Tokyo", "Asia/Tomsk", "Asia/Ujung_Pandang", "Asia/Ulaanbaatar", "Asia/Ulan_Bator", "Asia/Urumqi", "Asia/Ust-Nera", "Asia/Vientiane", "Asia/Vladivostok", "Asia/Yakutsk", "Asia/Yangon", "Asia/Yekaterinburg", "Asia/Yerevan", "Atlantic/Azores", "Atlantic/Bermuda", "Atlantic/Canary", "Atlantic/Cape_Verde", "Atlantic/Faeroe", "Atlantic/Faroe", "Atlantic/Jan_Mayen", "Atlantic/Madeira", "Atlantic/Reykjavik", "Atlantic/South_Georgia", "Atlantic/St_Helena", "Atlantic/Stanley", "Australia/ACT", "Australia/Adelaide", "Australia/Brisbane", "Australia/Broken_Hill", "Australia/Canberra", "Australia/Currie", "Australia/Darwin", "Australia/Eucla", "Australia/Hobart", "Australia/LHI", "Australia/Lindeman", "Australia/Lord_Howe", "Australia/Melbourne", "Australia/NSW", "Australia/North", "Australia/Perth", "Australia/Queensland", "Australia/South", "Australia/Sydney", "Australia/Tasmania", "Australia/Victoria", "Australia/West", "Australia/Yancowinna", "Brazil/Acre", "Brazil/DeNoronha", "Brazil/East", "Brazil/West", "CET", "CST6CDT", "Canada/Atlantic", "Canada/Central", "Canada/Eastern", "Canada/Mountain", "Canada/Newfoundland", "Canada/Pacific", "Canada/Saskatchewan", "Canada/Yukon", "Chile/Continental", "Chile/EasterIsland", "Cuba", "EET", "EST", "EST5EDT", "Egypt", "Eire", "Etc/GMT", "Etc/GMT+0", "Etc/GMT+1", "Etc/GMT+10", "Etc/GMT+11", "Etc/GMT+12", "Etc/GMT+2", "Etc/GMT+3", "Etc/GMT+4", "Etc/GMT+5", "Etc/GMT+6", "Etc/GMT+7", "Etc/GMT+8", "Etc/GMT+9", "Etc/GMT-0", "Etc/GMT-1", "Etc/GMT-10", "Etc/GMT-11", "Etc/GMT-12", "Etc/GMT-13", "Etc/GMT-14", "Etc/GMT-2", "Etc/GMT-3", "Etc/GMT-4", "Etc/GMT-5", "Etc/GMT-6", "Etc/GMT-7", "Etc/GMT-8", "Etc/GMT-9", "Etc/GMT0", "Etc/Greenwich", "Etc/UCT", "Etc/UTC", "Etc/Universal", "Etc/Zulu", "Europe/Amsterdam", "Europe/Andorra", "Europe/Astrakhan", "Europe/Athens", "Europe/Belfast", "Europe/Belgrade", "Europe/Berlin", "Europe/Bratislava", "Europe/Brussels", "Europe/Bucharest", "Europe/Budapest", "Europe/Busingen", "Europe/Chisinau", "Europe/Copenhagen", "Europe/Dublin", "Europe/Gibraltar", "Europe/Guernsey", "Europe/Helsinki", "Europe/Isle_of_Man", "Europe/Istanbul", "Europe/Jersey", "Europe/Kaliningrad", "Europe/Kiev", "Europe/Kirov", "Europe/Kyiv", "Europe/Lisbon", "Europe/Ljubljana", "Europe/London", "Europe/Luxembourg", "Europe/Madrid", "Europe/Malta", "Europe/Mariehamn", "Europe/Minsk", "Europe/Monaco", "Europe/Moscow", "Europe/Nicosia", "Europe/Oslo", "Europe/Paris", "Europe/Podgorica", "Europe/Prague", "Europe/Riga", "Europe/Rome", "Europe/Samara", "Europe/San_Marino", "Europe/Sarajevo", "Europe/Saratov", "Europe/Simferopol", "Europe/Skopje", "Europe/Sofia", "Europe/Stockholm", "Europe/Tallinn", "Europe/Tirane", "Europe/Tiraspol", "Europe/Ulyanovsk", "Europe/Uzhgorod", "Europe/Vaduz", "Europe/Vatican", "Europe/Vienna", "Europe/Vilnius", "Europe/Volgograd", "Europe/Warsaw", "Europe/Zagreb", "Europe/Zaporozhye", "Europe/Zurich", "GB", "GB-Eire", "GMT", "GMT+0", "GMT-0", "GMT0", "Greenwich", "HST", "Hongkong", "Iceland", "Indian/Antananarivo", "Indian/Chagos", "Indian/Christmas", "Indian/Cocos", "Indian/Comoro", "Indian/Kerguelen", "Indian/Mahe", "Indian/Maldives", "Indian/Mauritius", "Indian/Mayotte", "Indian/Reunion", "Iran", "Israel", "Jamaica", "Japan", "Kwajalein", "Libya", "MET", "MST", "MST7MDT", "Mexico/BajaNorte", "Mexico/BajaSur", "Mexico/General", "NZ", "NZ-CHAT", "Navajo", "PRC", "PST8PDT", "Pacific/Apia", "Pacific/Auckland", "Pacific/Bougainville", "Pacific/Chatham", "Pacific/Chuuk", "Pacific/Easter", "Pacific/Efate", "Pacific/Enderbury", "Pacific/Fakaofo", "Pacific/Fiji", "Pacific/Funafuti", "Pacific/Galapagos", "Pacific/Gambier", "Pacific/Guadalcanal", "Pacific/Guam", "Pacific/Honolulu", "Pacific/Johnston", "Pacific/Kanton", "Pacific/Kiritimati", "Pacific/Kosrae", "Pacific/Kwajalein", "Pacific/Majuro", "Pacific/Marquesas", "Pacific/Midway", "Pacific/Nauru", "Pacific/Niue", "Pacific/Norfolk", "Pacific/Noumea", "Pacific/Pago_Pago", "Pacific/Palau", "Pacific/Pitcairn", "Pacific/Pohnpei", "Pacific/Ponape", "Pacific/Port_Moresby", "Pacific/Rarotonga", "Pacific/Saipan", "Pacific/Samoa", "Pacific/Tahiti", "Pacific/Tarawa", "Pacific/Tongatapu", "Pacific/Truk", "Pacific/Wake", "Pacific/Wallis", "Pacific/Yap", "Poland", "Portugal", "ROC", "ROK", "Singapore", "Turkey", "UCT", "US/Alaska", "US/Aleutian", "US/Arizona", "US/Central", "US/East-Indiana", "US/Eastern", "US/Hawaii", "US/Indiana-Starke", "US/Michigan", "US/Mountain", "US/Pacific", "US/Samoa", "UTC", "Universal", "W-SU", "WET", "Zulu", "localtime"];
@@ -1835,18 +1927,27 @@ function tzWallToUtcSec(tz, y, mo, d, h, mi, s) {
 function applyChartTz() {
   const tz = currentTz();
   const toTs = t => (t && typeof t === "object") ? Math.floor(Date.UTC(t.year, (t.month || 1) - 1, t.day || 1) / 1000) : t;
+  const cs61tz = (typeof csEffective === "function") ? csEffective() : {}; // Section 61
+  const dowPre61 = ts => { if (!cs61tz.dowLabels) return ""; try { return new Date(ts * 1000).toLocaleString("en-US", {timeZone: tz, weekday: "short"}) + " "; } catch(e) { return ""; } };
   const dateFmt = t => {
-    try { return new Date(toTs(t) * 1000).toLocaleString("en-GB", {timeZone: tz, day: "2-digit", month: "short", year: "numeric"}).replace(",", ""); }
-    catch(e) { return ""; }
+    const ts = toTs(t);
+    try {
+      if (cs61tz.dateFmt === "us") return dowPre61(ts) + new Date(ts * 1000).toLocaleString("en-US", {timeZone: tz, month: "2-digit", day: "2-digit", year: "numeric"});
+      if (cs61tz.dateFmt === "iso") {
+        const pp = {}; new Intl.DateTimeFormat("en-CA", {timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit"}).formatToParts(new Date(ts * 1000)).forEach(x => { pp[x.type] = x.value; });
+        return dowPre61(ts) + pp.year + "-" + pp.month + "-" + pp.day;
+      }
+      return dowPre61(ts) + new Date(ts * 1000).toLocaleString("en-GB", {timeZone: tz, day: "2-digit", month: "short", year: "numeric"}).replace(",", "");
+    } catch(e) { return ""; }
   };
   const timeFmt = t => {
     const ts = toTs(t);
     try {
       const intraday = (typeof TF_SECONDS !== "undefined" && TF_SECONDS[state.tf] ? TF_SECONDS[state.tf] : 900) < 86400;
       const opts = {timeZone: tz, day: "2-digit", month: "short"};
-      if (intraday) { opts.hour = "2-digit"; opts.minute = "2-digit"; opts.hour12 = false; }
+      if (intraday) { opts.hour = "2-digit"; opts.minute = "2-digit"; opts.hour12 = cs61tz.hourFmt === "12"; }
       else opts.year = "numeric";
-      return new Date(ts * 1000).toLocaleString("en-GB", opts).replace(",", "");
+      return dowPre61(ts) + new Date(ts * 1000).toLocaleString("en-GB", opts).replace(",", "");
     } catch(e) { return ""; }
   };
   try { chart.applyOptions({ localization: { timeFormatter: timeFmt, dateFormatter: dateFmt } }); } catch(e) {}
@@ -1884,18 +1985,24 @@ function applyTheme() {
   const grad = cs.bgMode === "gradient";
   const wrap = $("chartWrap");
   if (wrap) wrap.style.background = grad ? `linear-gradient(to bottom, ${cs.bgColor}, ${cs.bgColor2})` : "";
+  const LS62 = (window.LightweightCharts || {}).LineStyle || {};
+  const curStyle62 = cs.cursorStyle === "dashed" ? (LS62.Dashed !== undefined ? LS62.Dashed : 2) : cs.cursorStyle === "dotted" ? (LS62.Dotted !== undefined ? LS62.Dotted : 1) : (LS62.Solid !== undefined ? LS62.Solid : 0);
+  const curCol62 = hexA(cs.cursorColor || "#788296", Math.max(0, Math.min(1, (cs.cursorOpacity ?? 80) / 100)));
+  const curW62 = Math.max(1, parseInt(cs.cursorWidth, 10) || 1);
+  const CM62 = (window.LightweightCharts || {}).CrosshairMode || {};
   chart.applyOptions({
-    layout: { background: { color: grad ? "rgba(0,0,0,0)" : cs.bgColor }, textColor: light ? "#151a2d" : "#d1d4dc" },
+    crosshair: { mode: CM62.Normal !== undefined ? CM62.Normal : 0, vertLine: { color: curCol62, width: curW62, style: curStyle62 }, horzLine: { color: curCol62, width: curW62, style: curStyle62 } }, // Section 62
+    layout: { background: { color: grad ? "rgba(0,0,0,0)" : cs.bgColor }, textColor: cs.scaleTextColor || (light ? "#151a2d" : "#d1d4dc"), fontSize: parseInt(cs.scaleTextSize, 10) || 12 },
     grid: { vertLines: { color: hexA(cs.gridVertColor, (cs.gridVertOpacity ?? 100) / 100), visible: !!cs.gridVert },
             horzLines: { color: hexA(cs.gridHorzColor, (cs.gridHorzOpacity ?? 100) / 100), visible: !!cs.gridHorz } },
-    rightPriceScale: { borderColor: light ? "#d6dae3" : "#2a2e39", mode: scaleModeVal(), autoScale: settings.autoScale !== false },
-    timeScale: { borderColor: light ? "#d6dae3" : "#2a2e39" },
+    rightPriceScale: { visible: cs.scalePlacement !== "left", borderColor: cs.scaleLinesColor || (light ? "#d6dae3" : "#2a2e39"), mode: scaleModeVal(), autoScale: settings.autoScale !== false }, // Section 62
+    leftPriceScale: { visible: cs.scalePlacement === "left", borderColor: cs.scaleLinesColor || (light ? "#d6dae3" : "#2a2e39"), mode: scaleModeVal(), autoScale: settings.autoScale !== false }, // Section 61/62
+    timeScale: { borderColor: cs.scaleLinesColor || (light ? "#d6dae3" : "#2a2e39"), rightOffset: Math.max(0, parseFloat(cs.marginRight) || 0) }, // Section 62
   });
-  const wm = $("watermark");
-  if (wm) { wm.style.display = cs.watermark ? "" : "none"; wm.style.opacity = ((cs.watermarkOpacity ?? 10) / 100).toFixed(2); wm.style.color = "rgba(130,133,145,0.55)"; }
+  if (typeof updateWatermark62 === "function") { try { updateWatermark62(); } catch(e){} } // Section 62
   const cd = $("cdTimer");
   if (cd) { cd.style.display = cs.countdown ? "" : "none"; if (!cs.countdown) cd.textContent = ""; }
-  if (mainSeries) try { mainSeries.applyOptions({lastValueVisible: settings.lastPrice !== false, priceLineVisible: settings.lastPrice !== false && cs.priceLine !== false}); } catch(e) {}
+  if (mainSeries) try { mainSeries.applyOptions({lastValueVisible: cs.symValue !== false, priceLineVisible: cs.symLine !== false}); } catch(e) {} // Section 61
   $("thDark").classList.toggle("active", !light);
   $("thLight").classList.toggle("active", light);
 }
@@ -1923,35 +2030,46 @@ function buildAll(preserve = true) {
   const vr = preserve && state.candles.length ? chart.timeScale().getVisibleLogicalRange() : null;
   if (mainSeries) { chart.removeSeries(mainSeries); mainSeries = null; }
   if (volumeSeries) { chart.removeSeries(volumeSeries); volumeSeries = null; }
+  [pdcSeries61, hlHighSeries61, hlLowSeries61].forEach(s => { if (s) { try { chart.removeSeries(s); } catch(e){} } }); pdcSeries61 = hlHighSeries61 = hlLowSeries61 = null; // Section 61
   indicatorSeries.forEach(s => chart.removeSeries(s)); indicatorSeries = [];
   if (!state.candles.length) return;
   const c = pal();
   const pf = { type: "price", precision: (settings.cs && settings.cs.precision !== "" && settings.cs.precision != null) ? Math.min(8, Math.max(0, parseInt(settings.cs.precision, 10) || 0)) : Math.min(8, Math.max(2, (fmt(state.candles[state.candles.length-1].close).split(".")[1] || "").length)), minMove: 0.01 };
+  const mSid61 = (csEffective().scalePlacement === "left") ? "left" : "right"; // Section 61
   if (state.chartType === "candles")
-    mainSeries = chart.addCandlestickSeries({upColor:c.up, downColor:c.down, borderVisible:true, borderUpColor:c.upBorder, borderDownColor:c.downBorder, wickUpColor:c.upWick, wickDownColor:c.downWick, priceFormat:pf});
+    mainSeries = chart.addCandlestickSeries({upColor:c.up, downColor:c.down, borderVisible:true, borderUpColor:c.upBorder, borderDownColor:c.downBorder, wickUpColor:c.upWick, wickDownColor:c.downWick, priceScaleId:mSid61, priceFormat:pf});
   else if (state.chartType === "bars")
-    mainSeries = chart.addBarSeries({upColor:c.up, downColor:c.down, openVisible:true, thinBars:true, priceFormat:pf});
+    mainSeries = chart.addBarSeries({upColor:c.up, downColor:c.down, openVisible:true, thinBars:true, priceScaleId:mSid61, priceFormat:pf});
   else if (state.chartType === "hollow")
-    mainSeries = chart.addCandlestickSeries({upColor:hexA(c.up, .06), downColor:c.down, borderVisible:true, borderUpColor:c.upBorder, borderDownColor:c.downBorder, wickUpColor:c.upWick, wickDownColor:c.downWick, priceFormat:pf});
+    mainSeries = chart.addCandlestickSeries({upColor:hexA(c.up, .06), downColor:c.down, borderVisible:true, borderUpColor:c.upBorder, borderDownColor:c.downBorder, wickUpColor:c.upWick, wickDownColor:c.downWick, priceScaleId:mSid61, priceFormat:pf});
   else if (state.chartType === "ha")
-    mainSeries = chart.addCandlestickSeries({upColor:c.up, downColor:c.down, borderVisible:true, borderUpColor:c.upBorder, borderDownColor:c.downBorder, wickUpColor:c.upWick, wickDownColor:c.downWick, priceFormat:pf});
+    mainSeries = chart.addCandlestickSeries({upColor:c.up, downColor:c.down, borderVisible:true, borderUpColor:c.upBorder, borderDownColor:c.downBorder, wickUpColor:c.upWick, wickDownColor:c.downWick, priceScaleId:mSid61, priceFormat:pf});
   else if (state.chartType === "line")
-    mainSeries = chart.addLineSeries({color:"#2962ff", lineWidth:2, priceFormat:pf});
+    mainSeries = chart.addLineSeries({color:"#2962ff", lineWidth:2, priceScaleId:mSid61, priceFormat:pf});
   else
-    mainSeries = chart.addAreaSeries({lineColor:"#2962ff", topColor:"rgba(41,98,255,0.35)", bottomColor:"rgba(41,98,255,0.02)", lineWidth:2, priceFormat:pf});
+    mainSeries = chart.addAreaSeries({lineColor:"#2962ff", topColor:"rgba(41,98,255,0.35)", bottomColor:"rgba(41,98,255,0.02)", lineWidth:2, priceScaleId:mSid61, priceFormat:pf});
   const safeCs = sanitizeCandles(state.candles);
   const mCandles = state.chartType === "ha" ? heikinAshi(safeCs) : safeCs;
   mainSeries.setData(mCandles.map(mainPoint));
-  mainSeries.applyOptions({lastValueVisible: settings.lastPrice !== false, priceLineVisible: settings.lastPrice !== false && csEffective().priceLine !== false});
+  mainSeries.applyOptions({lastValueVisible: csEffective().symValue !== false, priceLineVisible: csEffective().symLine !== false}); // Section 61
 
   if (state.indicators.volume && !indHidden("volume"))
     volumeSeries = chart.addHistogramSeries({priceScaleId:"vol", priceFormat:{type:"volume"}, lastValueVisible:false, priceLineVisible:false});
   if (volumeSeries) volumeSeries.setData(safeCs.map(volPoint));
   addIndicators();
+  buildRefLines61(); // Section 61: previous-day-close + day high/low lines
   updatePaneMargins(); renderIndLegend();
   if (vr) { try { chart.timeScale().setVisibleLogicalRange(vr); } catch(e){} }
   else { const n = state.candles.length; chart.timeScale().setVisibleLogicalRange({from:n-230, to:n+6}); }
-  requestAnimationFrame(() => { drawDrawings(); scheduleDrawingsRedraw(); });
+  if (pendingLeft61 && state.candles.length) { // Section 61: interval badalne par left-edge time preserve
+    const lt61 = pendingLeft61.time, w61 = pendingLeft61.width; pendingLeft61 = null;
+    let lo61 = 0, hi61 = state.candles.length - 1, ans61 = 0;
+    while (lo61 <= hi61) { const mid61 = (lo61 + hi61) >> 1; if (state.candles[mid61].time <= lt61) { ans61 = mid61; lo61 = mid61 + 1; } else hi61 = mid61 - 1; }
+    try { chart.timeScale().setVisibleLogicalRange({from: ans61, to: ans61 + w61}); } catch(e){}
+  }
+  appliedPlacement61 = csEffective().scalePlacement || "auto";
+  if (typeof applyLabelVis61 === "function") { try { applyLabelVis61(); } catch(e){} if (typeof applyScales61 === "function") { try { applyScales61(); } catch(e){} } }
+  requestAnimationFrame(() => { drawDrawings(); scheduleDrawingsRedraw(); if (typeof applyLabelVis61 === "function") { try { applyLabelVis61(); } catch(e){} } });
 }
 
 function updatePaneMargins() {
@@ -1964,7 +2082,7 @@ function updatePaneMargins() {
   let offset = 0.015;
   const assign = {};
   [...panes].reverse().forEach(([id, h]) => { assign[id] = {top: 1-(offset+h), bottom: offset}; offset += h; });
-  try { chart.priceScale("right").applyOptions({scaleMargins:{top:0.07, bottom:offset+0.02}}); } catch(e){}
+  try { const csM62 = csEffective(); chart.priceScale(mainScaleId61()).applyOptions({scaleMargins:{top: Math.max(0, (parseFloat(csM62.marginTop) || 0) / 100), bottom: offset + Math.max(0, (parseFloat(csM62.marginBottom) || 0) / 100)}}); } catch(e){} // Section 62
   for (const id in assign) { try { chart.priceScale(id).applyOptions({scaleMargins:assign[id]}); } catch(e){} }
 }
 
@@ -2067,6 +2185,7 @@ function stochCalc(cs, p=14) {
 }
 
 function addIndicators() {
+  rsiSeries61 = stochSeries61 = atrSeries61 = null; // Section 61
   const vals = closes(); if (!vals.length) return;
   const ind = { ...(state.indicators || {}) }; IND_LEGEND_KEYS.forEach(k => { if (indHidden(k)) ind[k] = false; }); const c = pal();
   const addLine = (data, opts) => { const s = chart.addLineSeries(opts); s.setData(data); indicatorSeries.push(s); return s; };
@@ -2094,7 +2213,7 @@ function addIndicators() {
     addLine(lineData(b.lo), {color:hexA(indCol("bb", c.up),.7), lineWidth:indWid("bb",1), lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
     addLine(lineData(b.mid), {color:"rgba(160,160,170,0.55)", lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
   }
-  if (ind.rsi) { const s = addLine(lineData(rsiCalc(vals, indParam("rsi","period",14))), {color:indCol("rsi","#7e57c2"), lineWidth:indWid("rsi",2), priceScaleId:"rsi", priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:1, minMove:0.1}});
+  if (ind.rsi) { const s = addLine(lineData(rsiCalc(vals, indParam("rsi","period",14))), {color:indCol("rsi","#7e57c2"), lineWidth:indWid("rsi",2), priceScaleId:"rsi", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:1, minMove:0.1}}); rsiSeries61 = s; { const _r61 = rsiCalc(vals, indParam("rsi","period",14)); s._lv61 = _r61.length ? _r61[_r61.length-1].value : null; } // Section 61
     [70,30].forEach(p => s.createPriceLine({price:p, color:"rgba(150,150,160,0.55)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""}));
   }
   if (ind.macd) {
@@ -2111,14 +2230,14 @@ function addIndicators() {
   }
   if (ind.stoch) {
     const stc = stochCalc(state.candles, indParam("stoch","period",14));
-    const ks = addLine(lineData(stc.k), {color:indCol("stoch","#26a69a"), lineWidth:indWid("stoch",2), priceScaleId:"stoch", priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:0, minMove:1}});
+    const ks = addLine(lineData(stc.k), {color:indCol("stoch","#26a69a"), lineWidth:indWid("stoch",2), priceScaleId:"stoch", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:0, minMove:1}}); stochSeries61 = ks; ks._lv61 = stc.k.length ? stc.k[stc.k.length-1].value : null; // Section 61
     addLine(lineData(stc.d), {color:"#ff9800", lineWidth:1, priceScaleId:"stoch", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:0, minMove:1}});
     [80,20].forEach(p => ks.createPriceLine({price:p, color:"rgba(150,150,160,0.55)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""}));
   }
   if (ind.atr) {
     const lp = vals[vals.length-1] || 0;
     const pfa = {type:"price", precision: Math.min(8, Math.max(2, (fmt(lp).split(".")[1] || "").length)), minMove: 0.01};
-    addLine(lineData(atrCalc(state.candles, indParam("atr","period",14))), {color:indCol("atr","#ff9800"), lineWidth:indWid("atr",2), priceScaleId:"atr", priceLineVisible:false, lastValueVisible:true, crosshairMarkerVisible:false, priceFormat:pfa});
+    addLine(lineData(atrCalc(state.candles, indParam("atr","period",14))), {color:indCol("atr","#ff9800"), lineWidth:indWid("atr",2), priceScaleId:"atr", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false, priceFormat:pfa}); atrSeries61 = s; { const _a61 = atrCalc(state.candles, indParam("atr","period",14)); s._lv61 = _a61.length ? _a61[_a61.length-1].value : null; } // Section 61
   }
 }
 function anyIndicatorOn() {
@@ -2148,6 +2267,7 @@ function ciTfSeconds(tf) {
   return n * 2592000;
 }
 function updateCountdown() {
+  if (typeof updateScales61Overlay === "function") { try { updateScales61Overlay(); } catch(e){} } // Section 61
   const el = $("cdTimer"); if (!el) return;
   if (csEffective().countdown === false) { el.textContent = ""; el.style.display = "none"; return; }
   el.style.display = "";
@@ -2181,8 +2301,7 @@ const IND_LEGEND_META = {
   stoch:      {title:"Stochastic", fields:[{name:"period",label:"%K Length",def:14}]},
   atr:        {title:"ATR", fields:[{name:"period",label:"Length",def:14}]},
   ict:        {title:"ICT / SMC", fields:[], styleable:false, paramsText:() => "FVG · OB · BOS/CHoCH · Killzones"},
-  sessions:   {title:"Sessions", fields:[{name:"asiaFrom",label:"Asia from (UTC)",def:0},{name:"asiaTo",label:"Asia to (UTC)",def:5},{name:"londonFrom",label:"London from (UTC)",def:7},{name:"londonTo",label:"London to (UTC)",def:10},{name:"nyFrom",label:"New York from (UTC)",def:12},{name:"nyTo",label:"New York to (UTC)",def:15}],
-               styleable:false, paramsText:() => `${indParam("sessions","asiaFrom",0)}–${indParam("sessions","asiaTo",5)} · ${indParam("sessions","londonFrom",7)}–${indParam("sessions","londonTo",10)} · ${indParam("sessions","nyFrom",12)}–${indParam("sessions","nyTo",15)} UTC`},
+  sessions:   {title:"FX Market Sessions", fields:[], styleable:false, paramsText:() => { const c = fxSessionsCfg(); const names = c.sessions.filter(s => s.on && s.name).map(s => s.name).join(" · "); return (names || "No session on") + ` · hist ${c.hist}`; }},
 };
 let indStyle = {};
 try { indStyle = JSON.parse(localStorage.getItem("tv_ind_style") || "{}"); } catch(e) {}
@@ -2319,6 +2438,7 @@ function renderIndSettingsTab() {
   const m = IND_LEGEND_META[key], st = indStyle[key] || {}, body = $("indSetBody");
   document.querySelectorAll(".indset-tab").forEach(t => t.classList.toggle("active", t.dataset.indtab === indSetTab));
   $("indSetHint").textContent = "Changes turant apply hote hain";
+  if (key === "sessions") { renderFxSessionsPanel(body); return; } // Section 63 FX Market Sessions custom panel
   if (indSetTab === "inputs") {
     if (!m.fields || !m.fields.length) {
       body.innerHTML = `<div class="indset-note">${key === "ict" ? "ICT/SMC overlay ki FVG, Order Block, BOS/CHoCH aur Killzone detection fixed logic hai — inke liye inputs nahi hain. Visibility / remove legend se kar sakte ho." : key === "volume" ? "Volume ke liye koi input parameter nahi hai." : "Is indicator ke liye koi input parameter nahi hai."}</div>`;
@@ -2351,6 +2471,7 @@ document.querySelectorAll(".indset-tab").forEach(t => {
 $("indSettingsModal").addEventListener("change", e => {
   const key = indSetKey; if (!key) return;
   const t = e.target, st = indStyleSet(key);
+  if (key === "sessions" && fxSessionsPanelChange(t)) return; // Section 63
   if (t.dataset.param) {
     if (!st.params) st.params = {};
     const v = parseFloat(t.value);
@@ -2364,8 +2485,22 @@ $("indSettingsModal").addEventListener("change", e => {
     st.hidden = !t.checked; saveIndStyle(); refreshIndByKey(key); renderIndLegend();
   }
 });
+$("indSettingsModal").addEventListener("input", e => { // Section 63: color picker live preview
+  if (indSetKey !== "sessions") return;
+  const t = e.target;
+  if (t.dataset.fxk === "color" && t.dataset.fxs != null) {
+    const cfg = fxSessionsCfg(); const sd = cfg.sessions[parseInt(t.dataset.fxs, 10)];
+    if (sd) { sd.color = t.value; fxSaveCfg(cfg); drawDrawings(); }
+  }
+});
 $("indSetReset").addEventListener("click", () => {
   const key = indSetKey; if (!key) return;
+  if (key === "sessions") { // Section 63
+    try { localStorage.removeItem("tv_fxsessions_v1"); } catch(e) {}
+    fxCfgCache = null;
+    drawDrawings(); renderIndLegend(); renderIndSettingsTab();
+    toast(`${IND_LEGEND_META[key].title} settings reset ho gayin`); return;
+  }
   delete indStyle[key]; saveIndStyle();
   refreshIndByKey(key); renderIndLegend(); renderIndSettingsTab();
   toast(`${IND_LEGEND_META[key].title} settings reset ho gayin`);
@@ -2587,7 +2722,7 @@ async function loadSymbol(symbol, tf) {
   state.symbol = symbol; state.tf = tf || state.tf;
   if (state.tf && !TF_SECONDS[state.tf]) { const _cs = ciTfSeconds(state.tf); if (_cs) TF_SECONDS[state.tf] = _cs; } // Section 40 custom TF
   $("symName").textContent = displaySymbol(symbol);
-  $("watermark").textContent = displaySymbol(symbol);
+  if (typeof updateWatermark62 === "function") { try { updateWatermark62(); } catch(e){} } else $("watermark").textContent = displaySymbol(symbol); // Section 62
   $("symExch").textContent = NAME_MAP[symbol] || "—";
   $("searchInput").value = displaySymbol(symbol);
   document.querySelectorAll("[data-tf]").forEach(b => b.classList.toggle("active", b.dataset.tf === state.tf));
@@ -2732,6 +2867,7 @@ function applyLive(c) {
   }
   updateHeader(c.close, tickChangePct());
   if (!crosshairActive && idx === state.candles.length - 1) setLegend(c);
+  if (typeof updateScales61Overlay === "function") { try { updateScales61Overlay(); } catch(e){} } // Section 61
   const now = Date.now();
   if (now - lastIndRefresh > 5000 && anyIndicatorOn()) {
     lastIndRefresh = now; refreshIndicators();
@@ -2924,7 +3060,7 @@ buildSrTabs();
 
 /* ================= Toolbar controls ================= */
 document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.tf !== state.tf) loadSymbol(state.symbol, b.dataset.tf);
+  if (b.dataset.tf !== state.tf) { if (typeof captureLeftEdge61 === "function") { try { captureLeftEdge61(); } catch(e){} } loadSymbol(state.symbol, b.dataset.tf); } // Section 61
 }));
 $("chartTypeSel").addEventListener("change", e => { state.chartType = e.target.value; buildAll(); });
 const indPanel = $("indPanel"), indBtn = $("indBtn");
@@ -3077,13 +3213,13 @@ function captureChartCanvas() {
   const dl = $("drawLayer");
   if (dl && dl.width) { try { x.drawImage(dl, 0, 0, dl.width, dl.height, 0, 0, out.width, out.height); } catch(e) {} }
   const wm = $("watermark");
-  if (wm && cs.watermark) {
+  if (wm && cs.wmTicker !== false) { // Section 62
     const scale = container.clientHeight ? out.height / container.clientHeight : 1;
     x.save();
     x.font = `800 ${Math.round(44 * scale)}px system-ui, sans-serif`;
     x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillStyle = `rgba(130,133,145,${(0.55 * ((cs.watermarkOpacity ?? 10) / 100)).toFixed(3)})`;
-    x.fillText(wm.textContent || displaySymbol(state.symbol), out.width / 2, out.height * 0.42);
+    x.fillStyle = hexA(cs.watermarkColor || "#82858f", Math.max(0, Math.min(1, (cs.watermarkOpacity ?? 10) / 100))); // Section 62
+    x.fillText(((wm.innerText || "").split("\n")[0]) || displaySymbol(state.symbol), out.width / 2, out.height * 0.42); // Section 62
     x.restore();
   }
   return out;
@@ -3165,7 +3301,7 @@ function syncCsControls(cs) {
   setV("csBgColor", cs.bgColor); setV("csBgColor2", cs.bgColor2);
   setV("csGridVertColor", cs.gridVertColor); setV("csGridHorzColor", cs.gridHorzColor);
   setC("csGridVertChk", cs.gridVert); setC("csGridHorzChk", cs.gridHorz);
-  setC("csWatermarkChk", cs.watermark); setC("csCountdownChk", cs.countdown);
+  setC("csCountdownChk", cs.countdown); // Section 62: watermark ab dropdown se
   setC("csHighLowChk", cs.highLow); setC("csPriceLineChk", cs.priceLine);
   setC("csBodyOnChk", cs.bodyOn !== false); setC("csBorderOnChk", cs.borderOn !== false); setC("csWickOnChk", cs.wickOn !== false);
   setC("csColorPrevChk", cs.colorPrevClose);
@@ -3180,14 +3316,40 @@ function syncCsControls(cs) {
   setC("csAlertSoundChk", cs.alertSound !== false);
   const ps = $("csPrecisionSel"); if (ps) ps.value = (cs.precision == null ? "" : String(cs.precision));
   const setR = (id, vid, v) => { const el = $(id); if (el) el.value = v; const lb = vid ? $(vid) : null; if (lb) lb.textContent = v + "%"; };
-  setR("csGridVertOpacity", "csGridVertOpacityVal", cs.gridVertOpacity ?? 100);
-  setR("csGridHorzOpacity", "csGridHorzOpacityVal", cs.gridHorzOpacity ?? 100);
-  setR("csWatermarkOpacity", "csWatermarkOpacityVal", cs.watermarkOpacity ?? 10);
-  const grad = cs.bgMode === "gradient";
-  const bs = $("csBgSolidBtn"), bg2 = $("csBgGradBtn");
-  if (bs) bs.classList.toggle("active", !grad);
-  if (bg2) bg2.classList.toggle("active", grad);
-  const row2 = $("csBgColor2Row"); if (row2) row2.style.display = grad ? "" : "none";
+  // Section 62: grid/watermark opacity ab color picker ke andar hai (data-opacity-key)
+  const grad = cs.bgMode === "gradient"; // Section 62
+  const bgs62 = $("csBgModeSel"); if (bgs62) bgs62.value = cs.bgMode || "solid";
+  const row2b = $("csBgColor2Wrap"); if (row2b) row2b.style.display = grad ? "" : "none";
+  // Section 61: Scales & Lines controls
+  const setSel61 = (id, v) => { const el = $(id); if (el) el.value = v; };
+  setSel61("csCurrUnitSel", cs.currUnitVis || "always");
+  setSel61("csScaleALSel", cs.scaleALVis || "mouseover");
+  setSel61("csScalePlaceSel", cs.scalePlacement || "auto");
+  setSel61("csSymValModeSel", cs.symValMode || "pricepct");
+  setSel61("csSymLineStyleSel", cs.symLineStyle || "solid");
+  setSel61("csDateFmtSel", cs.dateFmt || "default");
+  setSel61("csHourFmtSel", cs.hourFmt || "24");
+  setC("csLockRatioChk", cs.lockRatio);
+  const lrv61 = $("csLockRatioVal"); if (lrv61) { lrv61.value = cs.lockRatioVal == null ? "" : cs.lockRatioVal; lrv61.disabled = !cs.lockRatio; }
+  setC("csNoOverlapChk", cs.noOverlap !== false);
+  setC("csPlusChk", cs.plusBtn !== false);
+  setC("csDowChk", cs.dowLabels);
+  setC("csSaveLeftChk", cs.saveLeftEdge);
+  setV("csSymColorUp", cs.symColorUp); setV("csSymColorDown", cs.symColorDown);
+  setV("csPdcColor", cs.pdcColor); setV("csHlColor", cs.hlColor);
+  setV("csBidColor", cs.bidColor); setV("csAskColor", cs.askColor);
+  if (typeof syncMulti61 === "function") syncMulti61(cs);
+  // Section 62: Canvas controls
+  setV("csCursorColor", cs.cursorColor); setV("csWatermarkColor", cs.watermarkColor);
+  setV("csScaleTextColor", cs.scaleTextColor); setV("csScaleLinesColor", cs.scaleLinesColor);
+  setSel61("csCursorStyleSel", cs.cursorStyle || "dashed");
+  setSel61("csCursorWidthSel", String(cs.cursorWidth || 1));
+  setSel61("csScaleTextSizeSel", String(cs.scaleTextSize || 12));
+  setSel61("csNavBtnsSel", cs.navBtnsVis || "mouseover");
+  setSel61("csPaneBtnsSel", cs.paneBtnsVis || "mouseover");
+  const mt62 = $("csMarginTopInput"); if (mt62) mt62.value = cs.marginTop ?? 7;
+  const mb62 = $("csMarginBottomInput"); if (mb62) mb62.value = cs.marginBottom ?? 2;
+  const mr62 = $("csMarginRightInput"); if (mr62) mr62.value = cs.marginRight ?? 0;
   syncCsHexLabels();
 }
 function applyCandleColors() {
@@ -3208,6 +3370,11 @@ function previewChartSettings() {
   settings.grid = !!(draftCs.gridVert || draftCs.gridHorz);
   applyTheme();
   applyCandleColors();
+  if (draftCs.scalePlacement !== (appliedPlacement61 || "auto")) buildAll(); // Section 61: main scale side badla -> series dobara banao
+  else if (typeof applyLabelVis61 === "function") { try { applyLabelVis61(); } catch(e){} }
+  if (typeof applyScales61 === "function") { try { applyScales61(); } catch(e){} } // Section 61
+  if (typeof applyLock61 === "function") { try { applyLock61(); } catch(e){} }
+  if (typeof applyButtons62 === "function") { try { applyButtons62(); } catch(e){} } // Section 62
   if (volumeSeries) try { volumeSeries.setData(state.candles.map(volPoint)); } catch(e) {}
   const lgPrev = $("legend"); if (lgPrev) lgPrev.style.display = legendAnyOn60(draftCs) ? "" : "none";
   applyBuySell60(draftCs); // Section 60
@@ -3253,6 +3420,10 @@ function closeChartSettings(commit) {
     syncLegacySettingsControls();
     applyTheme();
     buildAll();
+    if (typeof applyChartTz === "function") { try { applyChartTz(); } catch(e){} } // Section 61: time-format bhi snapshot par wapas
+    if (typeof applyScales61 === "function") { try { applyScales61(); } catch(e){} }
+    if (typeof applyLock61 === "function") { try { applyLock61(); } catch(e){} }
+    if (typeof applyButtons62 === "function") { try { applyButtons62(); } catch(e){} } // Section 62
     if (typeof setLegend === "function" && state.candles && state.candles.length) setLegend(state.candles[state.candles.length - 1]); // Section 60: Cancel par legend content bhi snapshot ke hisab se refresh
   }
   csSnapshot = null;
@@ -3283,6 +3454,10 @@ bindCsColor("csUpBody", "upBody"); bindCsColor("csUpBorder", "upBorder"); bindCs
 bindCsColor("csDownBody", "downBody"); bindCsColor("csDownBorder", "downBorder"); bindCsColor("csDownWick", "downWick");
 bindCsColor("csBgColor", "bgColor", false); bindCsColor("csBgColor2", "bgColor2", false);
 bindCsColor("csGridVertColor", "gridVertColor", false); bindCsColor("csGridHorzColor", "gridHorzColor", false);
+bindCsColor("csCursorColor", "cursorColor"); // Section 62
+bindCsColor("csWatermarkColor", "watermarkColor");
+bindCsColor("csScaleTextColor", "scaleTextColor");
+bindCsColor("csScaleLinesColor", "scaleLinesColor");
 function bindCsCheck(id, key) {
   const el = $(id); if (!el) return;
   el.addEventListener("change", e => { if (!draftCs) return; draftCs[key] = e.target.checked; previewChartSettings(); });
@@ -3330,19 +3505,16 @@ if ($("csNotifBtn")) $("csNotifBtn").addEventListener("click", async () => {
 });
 if (settings.paperQtyDefault != null && $("paperQty")) $("paperQty").value = settings.paperQtyDefault;
 bindCsCheck("csGridVertChk", "gridVert"); bindCsCheck("csGridHorzChk", "gridHorz");
-bindCsCheck("csWatermarkChk", "watermark"); bindCsCheck("csCountdownChk", "countdown");
+bindCsCheck("csCountdownChk", "countdown"); // Section 62
 bindCsCheck("csHighLowChk", "highLow"); bindCsCheck("csPriceLineChk", "priceLine");
 function bindCsRange(id, key, vid) {
   const el = $(id); if (!el) return;
   const h = () => { if (!draftCs) return; draftCs[key] = parseInt(el.value, 10); const lb = vid ? $(vid) : null; if (lb) lb.textContent = el.value + "%"; previewChartSettings(); };
   el.addEventListener("input", h); el.addEventListener("change", h);
 }
-bindCsRange("csGridVertOpacity", "gridVertOpacity", "csGridVertOpacityVal");
-bindCsRange("csGridHorzOpacity", "gridHorzOpacity", "csGridHorzOpacityVal");
-bindCsRange("csWatermarkOpacity", "watermarkOpacity", "csWatermarkOpacityVal");
+// Section 62: opacity sliders gaye — picker ka virtual range (data-opacity-key) dekh o
 function setBgMode(m) { if (!draftCs) return; draftCs.bgMode = m; syncCsControls(draftCs); previewChartSettings(); }
-if ($("csBgSolidBtn")) $("csBgSolidBtn").addEventListener("click", () => setBgMode("solid"));
-if ($("csBgGradBtn")) $("csBgGradBtn").addEventListener("click", () => setBgMode("gradient"));
+// Section 62: bg mode ab select se (csBgModeSel binding §62 block me)
 function setDraftTheme(t) {
   if (!draftCs) return;
   draftTheme = t; settings.theme = t;
@@ -3453,9 +3625,417 @@ document.addEventListener("keydown", e => {
   const m = $("csTemplateMenu");
   if (m && !m.hidden) { e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); toggleTplMenu59(false); }
 }, true);
-$("lastPriceChk").addEventListener("change", e => { settings.lastPrice = e.target.checked; previewChartSettings(); });
-$("scaleSel").addEventListener("change", e => { settings.scaleMode = e.target.value; previewChartSettings(); });
-$("autoScaleChk").addEventListener("change", e => { settings.autoScale = e.target.checked; previewChartSettings(); });
+/* Section 61: lastPriceChk/scaleSel/autoScaleChk pane se hataye — ab ye A/L buttons + Symbol dropdown se hote hain */
+
+/* ================= Section 61: Scales and Lines (TV jaisa) ================= */
+var pdcSeries61 = null, hlHighSeries61 = null, hlLowSeries61 = null, pdcVal61 = null, hlHigh61 = null, hlLow61 = null;
+var rsiSeries61 = null, stochSeries61 = null, atrSeries61 = null;
+var pendingLeft61 = null, appliedPlacement61 = "auto", csHover61 = false, plusPrice61 = null;
+var lastPr61 = null, lastTarget61 = null, lockAdjusting61 = false, lastSymCol61 = null;
+var MULTI61 = [
+  {btn: "csSymBtn", pop: "csSymPop", sum: "csSymSum", items: [
+    {id: "csSymNameChk", label: "Name", get: c => c.symName !== false, set: (c, v) => { c.symName = v; }},
+    {id: "csSymValueChk", label: "Value", get: c => c.symValue !== false, set: (c, v) => { c.symValue = v; }},
+    {id: "csSymLineChk", label: "Line", get: c => c.symLine !== false, set: (c, v) => { c.symLine = v; }}]},
+  {btn: "csPdcBtn", pop: "csPdcPop", sum: "csPdcSum", items: [
+    {id: "csPdcValueChk", label: "Value", get: c => !!c.pdcValue, set: (c, v) => { c.pdcValue = v; }},
+    {id: "csPdcLineChk", label: "Line", get: c => !!c.pdcLine, set: (c, v) => { c.pdcLine = v; }}]},
+  {btn: "csIndFinBtn", pop: "csIndFinPop", sum: "csIndFinSum", items: [
+    {id: "csIndFinNameChk", label: "Name", get: c => c.indTitlesOn !== false, set: (c, v) => { c.indTitlesOn = v; c.indFinName = v; }},
+    {id: "csIndFinValueChk", label: "Value", get: c => c.indFinValue !== false, set: (c, v) => { c.indFinValue = v; }}]},
+  {btn: "csHlBtn", pop: "csHlPop", sum: "csHlSum", items: [
+    {id: "csHlValueChk", label: "Value", get: c => !!c.hlValue, set: (c, v) => { c.hlValue = v; c.highLow = v; }},
+    {id: "csHlLineChk", label: "Line", get: c => !!c.hlLine, set: (c, v) => { c.hlLine = v; }}]},
+  {btn: "csBidAskBtn", pop: "csBidAskPop", sum: "csBidAskSum", items: [
+    {id: "csBidAskValueChk", label: "Value", get: c => !!c.bidAskValue, set: (c, v) => { c.bidAskValue = v; }},
+    {id: "csBidAskLineChk", label: "Line", get: c => !!c.bidAskLine, set: (c, v) => { c.bidAskLine = v; }}]}
+];
+function mainScaleId61() { try { return csEffective().scalePlacement === "left" ? "left" : "right"; } catch(e) { return "right"; } }
+function syncMulti61(cs) {
+  (MULTI61 || []).forEach(g => {
+    const checked = [];
+    g.items.forEach(it => { const el = $(it.id); const v = it.get(cs); if (el) el.checked = !!v; if (v) checked.push(it.label); });
+    const sum = $(g.sum);
+    if (sum) sum.textContent = checked.length ? (checked[0].charAt(0).toUpperCase() + checked[0].slice(1).toLowerCase() + (checked.length > 1 ? ", " + checked.slice(1).map(s => s.toLowerCase()).join(", ") : "")) : "Hidden";
+  });
+}
+function dayKey61(t) { const p = tzParts(currentTz(), t); return p.year + "-" + p.month + "-" + p.day; }
+function buildRefLines61() {
+  [pdcSeries61, hlHighSeries61, hlLowSeries61].forEach(s => { if (s) { try { chart.removeSeries(s); } catch(e){} } });
+  pdcSeries61 = hlHighSeries61 = hlLowSeries61 = null; pdcVal61 = hlHigh61 = hlLow61 = null;
+  if (!chart || !mainSeries || !state.candles || state.candles.length < 2) return;
+  const cs = csEffective();
+  const arr = state.candles, last = arr[arr.length - 1], dk = dayKey61(last.time);
+  let dh = null, dl = null, prevClose = null;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const k = dayKey61(arr[i].time);
+    if (k === dk) { dh = (dh === null ? arr[i].high : Math.max(dh, arr[i].high)); dl = (dl === null ? arr[i].low : Math.min(dl, arr[i].low)); }
+    else { prevClose = arr[i].close; break; }
+  }
+  pdcVal61 = prevClose; hlHigh61 = dh; hlLow61 = dl;
+  let pf61; try { pf61 = mainSeries.options().priceFormat; } catch(e) { pf61 = undefined; }
+  const mk = (val, color, visV, visL) => {
+    if (val == null || !(visV || visL)) return null;
+    const eff = visL ? color : "rgba(0,0,0,0)";
+    const s = chart.addLineSeries({color: eff, lineWidth: 1, priceScaleId: mainScaleId61(), crosshairMarkerVisible: false, lastValueVisible: visV, priceLineVisible: visL, priceFormat: pf61});
+    s.setData([{time: arr[0].time, value: val}, {time: last.time, value: val}]);
+    return s;
+  };
+  pdcSeries61 = mk(pdcVal61, cs.pdcColor || "#787b86", !!cs.pdcValue, !!cs.pdcLine);
+  hlHighSeries61 = mk(hlHigh61, cs.hlColor || "#f5a623", !!cs.hlValue, !!cs.hlLine);
+  hlLowSeries61 = mk(hlLow61, cs.hlColor || "#f5a623", !!cs.hlValue, !!cs.hlLine);
+}
+function applyNoOverlap61() {
+  const cs = csEffective();
+  const last = state.candles && state.candles.length ? state.candles[state.candles.length - 1] : null;
+  const cands = [];
+  const push = (s, val, prio, want) => { if (s && val != null && !isNaN(val)) cands.push({s: s, val: val, prio: prio, want: !!want}); };
+  if (mainSeries && last) push(mainSeries, last.close, 0, cs.symValue !== false);
+  if (pdcSeries61) push(pdcSeries61, pdcVal61, 1, !!cs.pdcValue);
+  if (hlHighSeries61) push(hlHighSeries61, hlHigh61, 1, !!cs.hlValue);
+  if (hlLowSeries61) push(hlLowSeries61, hlLow61, 1, !!cs.hlValue);
+  if (rsiSeries61) push(rsiSeries61, rsiSeries61._lv61, 2, cs.indFinValue !== false);
+  if (stochSeries61) push(stochSeries61, stochSeries61._lv61, 2, cs.indFinValue !== false);
+  if (atrSeries61) push(atrSeries61, atrSeries61._lv61, 2, cs.indFinValue !== false);
+  cands.forEach(c => { try { c.s.applyOptions({lastValueVisible: c.want}); } catch(e){} });
+  if (cs.noOverlap === false) return;
+  const placed = [];
+  cands.filter(c => c.want).sort((a, b) => a.prio - b.prio).forEach(c => {
+    let y = null; try { y = c.s.priceToCoordinate(c.val); } catch(e){}
+    if (y == null || isNaN(y)) return;
+    if (placed.some(py => Math.abs(py - y) < 16)) { try { c.s.applyOptions({lastValueVisible: false}); } catch(e){} }
+    else placed.push(y);
+  });
+}
+function applyLabelVis61() {
+  const cs = csEffective();
+  if (mainSeries) {
+    const LS = (window.LightweightCharts || {}).LineStyle || {};
+    const lsMap = {solid: LS.Solid !== undefined ? LS.Solid : 0, dashed: LS.Dashed !== undefined ? LS.Dashed : 2, dotted: LS.Dotted !== undefined ? LS.Dotted : 1};
+    try { mainSeries.applyOptions({lastValueVisible: cs.symValue !== false, priceLineVisible: cs.symLine !== false, priceLineStyle: lsMap[cs.symLineStyle || "solid"]}); } catch(e){}
+    lastSymCol61 = null;
+  }
+  const iv = cs.indFinValue !== false;
+  [rsiSeries61, stochSeries61, atrSeries61].forEach(s => { if (s) { try { s.applyOptions({lastValueVisible: iv}); } catch(e){} } });
+  const needPdc = !!cs.pdcValue || !!cs.pdcLine, needHl = !!cs.hlValue || !!cs.hlLine;
+  if ((needPdc && !pdcSeries61) || (needHl && (!hlHighSeries61 || !hlLowSeries61)) || (!needPdc && pdcSeries61) || (!needHl && (hlHighSeries61 || hlLowSeries61))) { buildRefLines61(); }
+  else {
+    if (pdcSeries61) { try { pdcSeries61.applyOptions({lastValueVisible: !!cs.pdcValue, priceLineVisible: !!cs.pdcLine, color: cs.pdcLine ? (cs.pdcColor || "#787b86") : "rgba(0,0,0,0)"}); } catch(e){} }
+    [hlHighSeries61, hlLowSeries61].forEach(s => { if (s) { try { s.applyOptions({lastValueVisible: !!cs.hlValue, priceLineVisible: !!cs.hlLine, color: cs.hlLine ? (cs.hlColor || "#f5a623") : "rgba(0,0,0,0)"}); } catch(e){} } });
+  }
+  applyNoOverlap61();
+  updateScales61Overlay();
+}
+function applyScales61() {
+  const cs = csEffective();
+  document.body.classList.toggle("scale-left61", cs.scalePlacement === "left");
+  const cu = $("csCurrUnit61");
+  if (cu) {
+    const cur = state.currency || "";
+    cu.textContent = cur;
+    let show = !!cur && cs.currUnitVis !== "hidden";
+    if (cs.currUnitVis === "mouseover" && !csHover61) show = false;
+    cu.style.display = show ? "" : "none";
+  }
+  const al = $("scaleAL61");
+  if (al) {
+    let show = cs.scaleALVis !== "hidden";
+    if (cs.scaleALVis === "mouseover" && !csHover61) show = false;
+    al.style.display = show ? "flex" : "none";
+    const bA = $("alBtnA"), bL = $("alBtnL");
+    if (bA) bA.classList.toggle("on", settings.autoScale !== false);
+    if (bL) bL.classList.toggle("on", settings.scaleMode === "log");
+  }
+  const tg = $("symNameTag61");
+  if (tg) { tg.textContent = displaySymbol(state.symbol); tg.style.display = cs.symName !== false ? "" : "none"; }
+  const pb = $("plusBtn61");
+  if (pb && cs.plusBtn === false) pb.style.display = "none";
+  updateScales61Overlay();
+}
+function updateScales61Overlay() {
+  const cs = csEffective();
+  const tg = $("symNameTag61");
+  const arr = state.candles || [];
+  const last = arr.length ? arr[arr.length - 1] : null;
+  if (tg) {
+    if (cs.symName === false || !mainSeries || !last) { tg.style.display = "none"; }
+    else {
+      let y = null; try { y = mainSeries.priceToCoordinate(last.close); } catch(e){}
+      if (y == null || isNaN(y)) tg.style.display = "none";
+      else { tg.style.display = ""; tg.style.top = y + "px"; }
+    }
+  }
+  if (mainSeries && last && arr.length >= 2) {
+    const prev = arr[arr.length - 2];
+    const up = last.close >= prev.close;
+    const col = up ? (cs.symColorUp || "#26a69a") : (cs.symColorDown || "#ef5350");
+    if (col !== lastSymCol61) {
+      lastSymCol61 = col;
+      try { mainSeries.applyOptions({priceLineColor: col}); } catch(e){}
+      if (tg) tg.style.background = col;
+    }
+  }
+}
+function lockPriceRange61() {
+  if (!mainSeries) return null;
+  try {
+    const wrap = $("chartWrap"); if (!wrap) return null;
+    const h = wrap.clientHeight - 26; if (h <= 20) return null;
+    const pTop = mainSeries.coordinateToPrice(0);
+    const pBot = mainSeries.coordinateToPrice(h);
+    if (pTop == null || pBot == null || isNaN(pTop) || isNaN(pBot)) return null;
+    return Math.abs(pBot - pTop);
+  } catch(e) { return null; }
+}
+function applyLock61() {
+  const cs = csEffective();
+  if (cs.lockRatio) {
+    if (!(parseFloat(cs.lockRatioVal) > 0)) {
+      const pr = lockPriceRange61();
+      let vr = null; try { vr = chart.timeScale().getVisibleLogicalRange(); } catch(e){}
+      if (pr != null && vr && vr.to > vr.from) {
+        const s = String(parseFloat((pr / (vr.to - vr.from)).toPrecision(7)));
+        if (draftCs) draftCs.lockRatioVal = s;
+        const inp = $("csLockRatioVal");
+        if (inp && !inp.value) inp.value = s;
+      }
+    }
+    lastPr61 = lockPriceRange61();
+    lastTarget61 = parseFloat(csEffective().lockRatioVal) || null;
+  } else { lastPr61 = null; lastTarget61 = null; }
+}
+function enforceLock61() {
+  const cs = csEffective();
+  if (!cs.lockRatio || !mainSeries || !chart) return;
+  const target = parseFloat(cs.lockRatioVal);
+  if (!(target > 0)) return;
+  let dragging = false; try { dragging = !!isDraggingDrawing; } catch(e){}
+  if (dragging) return;
+  const pr = lockPriceRange61(); if (pr == null) return;
+  let vr = null; try { vr = chart.timeScale().getVisibleLogicalRange(); } catch(e){}
+  if (!vr || !(vr.to > vr.from)) return;
+  const bars = vr.to - vr.from;
+  if (lastPr61 == null) { lastPr61 = pr; lastTarget61 = target; return; }
+  const drift = Math.abs(pr - lastPr61) / Math.max(lastPr61, 1e-12);
+  const tgtChanged = (lastTarget61 == null) || Math.abs(target - lastTarget61) / target > 1e-9;
+  if (drift > 0.03 || tgtChanged) {
+    const wantBars = pr / target;
+    if (wantBars > 5 && Math.abs(wantBars - bars) / bars > 0.02) {
+      const c = (vr.from + vr.to) / 2;
+      lockAdjusting61 = true;
+      try { chart.timeScale().setVisibleLogicalRange({from: c - wantBars / 2, to: c + wantBars / 2}); } catch(e){}
+      lockAdjusting61 = false;
+    }
+    lastPr61 = pr;
+  }
+  lastTarget61 = target;
+}
+function captureLeftEdge61() {
+  pendingLeft61 = null;
+  try {
+    if (!csEffective().saveLeftEdge || !state.candles.length || !chart) return;
+    const vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return;
+    const idx = Math.max(0, Math.min(state.candles.length - 1, Math.round(vr.from)));
+    const c = state.candles[idx];
+    if (c) pendingLeft61 = {time: c.time, width: Math.max(5, vr.to - vr.from)};
+  } catch(e){}
+}
+function bindCsSelect61(id, key, after) {
+  const el = $(id); if (!el) return;
+  el.addEventListener("change", () => { if (!draftCs) return; draftCs[key] = el.value; previewChartSettings(); if (after) after(el.value); });
+}
+(function initScales61() {
+  (MULTI61 || []).forEach(g => {
+    const btn = $(g.btn), pop = $(g.pop); if (!btn || !pop) return;
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const willOpen = pop.hidden;
+      document.querySelectorAll(".cs-mpop").forEach(p => { p.hidden = true; });
+      pop.hidden = !willOpen;
+    });
+    g.items.forEach(it => {
+      const el = $(it.id); if (!el) return;
+      el.addEventListener("change", () => {
+        if (!draftCs) return;
+        it.set(draftCs, el.checked);
+        if (it.id === "csIndFinNameChk") { const t = $("csIndTitlesChk"); if (t) t.checked = el.checked; }
+        previewChartSettings();
+        syncMulti61(draftCs);
+      });
+    });
+  });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".cs-mwrap")) document.querySelectorAll(".cs-mpop").forEach(p => { p.hidden = true; }); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".cs-mpop").forEach(p => { p.hidden = true; }); }, true);
+  const itc = $("csIndTitlesChk");
+  if (itc) itc.addEventListener("change", () => { if (draftCs) draftCs.indFinName = itc.checked; try { syncMulti61(csEffective()); } catch(e){} });
+  bindCsCheck("csLockRatioChk", "lockRatio");
+  bindCsCheck("csNoOverlapChk", "noOverlap");
+  bindCsCheck("csPlusChk", "plusBtn");
+  bindCsCheck("csDowChk", "dowLabels");
+  bindCsCheck("csSaveLeftChk", "saveLeftEdge");
+  const lk = $("csLockRatioChk");
+  if (lk) lk.addEventListener("change", () => { const inp = $("csLockRatioVal"); if (inp) inp.disabled = !lk.checked; try { applyLock61(); } catch(e){} });
+  const lrv = $("csLockRatioVal");
+  if (lrv) lrv.addEventListener("change", () => { if (!draftCs) return; draftCs.lockRatioVal = lrv.value.trim(); lastTarget61 = null; previewChartSettings(); });
+  bindCsSelect61("csCurrUnitSel", "currUnitVis");
+  bindCsSelect61("csScaleALSel", "scaleALVis");
+  bindCsSelect61("csScalePlaceSel", "scalePlacement");
+  bindCsSelect61("csSymValModeSel", "symValMode");
+  bindCsSelect61("csSymLineStyleSel", "symLineStyle");
+  bindCsSelect61("csDateFmtSel", "dateFmt", () => { try { applyChartTz(); } catch(e){} });
+  bindCsSelect61("csHourFmtSel", "hourFmt", () => { try { applyChartTz(); } catch(e){} });
+  const dow = $("csDowChk");
+  if (dow) dow.addEventListener("change", () => { try { applyChartTz(); } catch(e){} });
+  bindCsColor("csSymColorUp", "symColorUp");
+  bindCsColor("csSymColorDown", "symColorDown");
+  bindCsColor("csPdcColor", "pdcColor");
+  bindCsColor("csHlColor", "hlColor");
+  bindCsColor("csBidColor", "bidColor");
+  bindCsColor("csAskColor", "askColor");
+  const bA = $("alBtnA"), bL = $("alBtnL");
+  if (bA) bA.addEventListener("click", () => { settings.autoScale = !(settings.autoScale !== false); saveSettings(); applyTheme(); try { applyScales61(); } catch(e){} });
+  if (bL) bL.addEventListener("click", () => { settings.scaleMode = settings.scaleMode === "log" ? "normal" : "log"; saveSettings(); applyTheme(); try { applyScales61(); } catch(e){} });
+  const wrap = $("chartWrap");
+  if (wrap) {
+    wrap.addEventListener("mouseenter", () => { csHover61 = true; wrap.classList.add("cs-hover62"); try { applyScales61(); } catch(e){} try { applyButtons62(); } catch(e){} }); // Section 62
+    wrap.addEventListener("mouseleave", () => {
+      csHover61 = false;
+      wrap.classList.remove("cs-hover62"); // Section 62
+      const pb = $("plusBtn61"); if (pb) pb.style.display = "none";
+      try { applyScales61(); } catch(e){}
+      try { applyButtons62(); } catch(e){}
+    });
+    wrap.addEventListener("mousemove", e => {
+      const cs = csEffective();
+      const pb = $("plusBtn61"); if (!pb) return;
+      if (cs.plusBtn === false || !mainSeries) { pb.style.display = "none"; return; }
+      const r = wrap.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top, W = wrap.clientWidth;
+      const onScale = cs.scalePlacement === "left" ? x < 88 : x > W - 88;
+      let overAL61 = false; // Section 61: A/L buttons ke upar plus mat dikhao (click block hoga)
+      const alEl61 = $("scaleAL61");
+      if (alEl61 && alEl61.style.display !== "none") { const ar61 = alEl61.getBoundingClientRect(); overAL61 = e.clientX >= ar61.left - 2 && e.clientX <= ar61.right + 2 && e.clientY >= ar61.top - 2 && e.clientY <= ar61.bottom + 2; }
+      if (!onScale || overAL61) { pb.style.display = "none"; return; }
+      let p = null; try { p = mainSeries.coordinateToPrice(y); } catch(err){}
+      if (p == null || isNaN(p)) { pb.style.display = "none"; return; }
+      plusPrice61 = p;
+      pb.textContent = fmt(p);
+      pb.title = "Horizontal Line @ " + fmt(p);
+      pb.style.top = y + "px";
+      pb.style.display = "";
+    });
+    const pb = $("plusBtn61");
+    if (pb) pb.addEventListener("click", () => {
+      if (plusPrice61 == null) return;
+      let locked61 = false; try { locked61 = !!drawLock; } catch(e){}
+      if (locked61) { toast("Drawings locked hain — pehle unlock karo"); return; }
+      try {
+        snapshot();
+        const t = state.candles.length ? state.candles[state.candles.length - 1].time : Math.floor(Date.now() / 1000);
+        const d = {type: "hline", p1: {time: t, price: plusPrice61}};
+        drawings.push(d); selectedDrawing = d;
+        saveDrawings(); showDrawProps(); drawDrawings();
+        toast("Horizontal line lag gayi @ " + fmt(plusPrice61), "ok");
+      } catch(err) {}
+    });
+  }
+  try {
+    if (chart) chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+      if (lockAdjusting61) return;
+      const pr = lockPriceRange61(); if (pr != null) lastPr61 = pr;
+    });
+  } catch(e){}
+  setInterval(() => { try { enforceLock61(); } catch(e){} }, 300);
+  try { applyScales61(); applyLock61(); } catch(e){}
+})();
+
+
+/* ================= Section 62: Canvas tab (TV jaisa) ================= */
+function updateWatermark62() {
+  const wm = $("watermark"); if (!wm) return;
+  const cs = csEffective();
+  const lines = [];
+  if (cs.wmTicker !== false) lines.push(displaySymbol(state.symbol));
+  if (cs.wmInterval) lines.push(state.tf);
+  if (cs.wmDescription) { let nm = ""; try { nm = NAME_MAP[state.symbol] || ""; } catch(e){} lines.push(nm || displaySymbol(state.symbol)); }
+  let replayOn62 = false; try { replayOn62 = !!(typeof replay !== "undefined" && replay && replay.on); } catch(e){}
+  if (cs.wmReplay !== false && replayOn62) lines.push("Replay");
+  wm.innerHTML = lines.join("<br>");
+  wm.style.display = lines.length ? "" : "none";
+  wm.style.opacity = "1";
+  wm.style.color = hexA(cs.watermarkColor || "#82858f", Math.max(0, Math.min(1, (cs.watermarkOpacity ?? 10) / 100)));
+}
+function applyButtons62() {
+  const cs = csEffective();
+  document.body.classList.toggle("pane-btns-off62", cs.paneBtnsVis === "hidden");
+  document.body.classList.toggle("pane-btns-mouseover62", cs.paneBtnsVis === "mouseover");
+  const nav = $("navBtns62");
+  if (nav) {
+    let show = cs.navBtnsVis !== "hidden";
+    if (cs.navBtnsVis === "mouseover") { const w = $("chartWrap"); show = !!(w && w.classList.contains("cs-hover62")); }
+    nav.style.display = show ? "flex" : "none";
+  }
+}
+function navScroll62(dir) {
+  try {
+    const vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return;
+    const w = vr.to - vr.from, sh = dir * w * 0.5;
+    chart.timeScale().setVisibleLogicalRange({from: vr.from + sh, to: vr.to + sh});
+  } catch(e){}
+}
+MULTI61.push({btn: "csWmBtn", pop: "csWmPop", sum: "csWmSum", items: [
+  {id: "csWmTickerChk", label: "Ticker", get: c => c.wmTicker !== false, set: (c, v) => { c.wmTicker = v; }},
+  {id: "csWmIntervalChk", label: "Interval", get: c => !!c.wmInterval, set: (c, v) => { c.wmInterval = v; }},
+  {id: "csWmDescriptionChk", label: "Description", get: c => !!c.wmDescription, set: (c, v) => { c.wmDescription = v; }},
+  {id: "csWmReplayChk", label: "Replay mode", get: c => c.wmReplay !== false, set: (c, v) => { c.wmReplay = v; }}]});
+(function initCanvas62() {
+  const g62 = MULTI61[MULTI61.length - 1];
+  const btn62 = $("csWmBtn"), pop62 = $("csWmPop");
+  if (btn62 && pop62) {
+    btn62.addEventListener("click", e => {
+      e.stopPropagation();
+      const willOpen = pop62.hidden;
+      document.querySelectorAll(".cs-mpop").forEach(p => { p.hidden = true; });
+      pop62.hidden = !willOpen;
+    });
+    g62.items.forEach(it => {
+      const el = $(it.id); if (!el) return;
+      el.addEventListener("change", () => {
+        if (!draftCs) return;
+        it.set(draftCs, el.checked);
+        draftCs.watermark = (draftCs.wmTicker !== false) || !!draftCs.wmInterval || !!draftCs.wmDescription;
+        previewChartSettings();
+        syncMulti61(draftCs);
+      });
+    });
+  }
+  bindCsSelect61("csBgModeSel", "bgMode", v => { const w = $("csBgColor2Wrap"); if (w) w.style.display = v === "gradient" ? "" : "none"; });
+  bindCsSelect61("csCursorStyleSel", "cursorStyle");
+  bindCsSelect61("csCursorWidthSel", "cursorWidth");
+  bindCsSelect61("csScaleTextSizeSel", "scaleTextSize");
+  bindCsSelect61("csNavBtnsSel", "navBtnsVis", () => { try { applyButtons62(); } catch(e){} });
+  bindCsSelect61("csPaneBtnsSel", "paneBtnsVis", () => { try { applyButtons62(); } catch(e){} });
+  const bindMargin62 = (id, key, def) => {
+    const el = $(id); if (!el) return;
+    el.addEventListener("change", () => {
+      if (!draftCs) return;
+      const v = parseFloat(el.value);
+      draftCs[key] = isFinite(v) ? v : def;
+      el.value = draftCs[key];
+      previewChartSettings();
+      if (typeof updatePaneMargins === "function") { try { updatePaneMargins(); } catch(e){} }
+    });
+  };
+  bindMargin62("csMarginTopInput", "marginTop", 7);
+  bindMargin62("csMarginBottomInput", "marginBottom", 2);
+  bindMargin62("csMarginRightInput", "marginRight", 0);
+  const nl62 = $("navLeft62"), nr62 = $("navRight62"), nlatest62 = $("navLatest62");
+  if (nl62) nl62.addEventListener("click", () => navScroll62(-1));
+  if (nr62) nr62.addEventListener("click", () => navScroll62(1));
+  if (nlatest62) nlatest62.addEventListener("click", () => { try { chart.timeScale().scrollToRealTime(); } catch(e){} });
+  try { applyButtons62(); } catch(e){}
+})();
+
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
 document.querySelectorAll(".modal-back").forEach(m => m.addEventListener("click", e => { if (e.target === m) { if (m.id === "settingsModal") cancelChartSettings(); else if (m.id === "posModal") cancelPosModal(); else m.classList.remove("open"); } }));
 
@@ -4953,46 +5533,293 @@ function drawOne(d) {
   }
   dctx.restore();
 }
-/* Sessions highlights: UTC bands — Asia 00:00-05:00, London 07:00-10:00, New York 12:00-15:00.
-   Sirf currently loaded candles par bands bante hain, isliye Bar Replay me future session
-   boxes kabhi nahi dikhte (state.candles replay par slice hota hai). */
+/* ================= FX Market Sessions — Section 63 =================
+   Supplied Pine v6 spec ka local JS port (script truncated thi, isliye
+   missing helper spec ke hisaab se clean complete kiya hai):
+   - boitoki/AwesomeColor -> per-session hex colors + global hexA() alpha.
+   - boitoki/Utilities -> pip-size conversion (fxPipSize: JPY 0.01, XAU 0.1,
+     sub-20 quotes 0.0001, baaki 0.01) + safe instance cleanup (overlap /
+     sort / history slice neeche buildInstances jaisi logic me).
+   Rendering existing canvas overlay (drawDrawings chain) par hoti hai;
+   saare boxes/lines/labels market time + price se project hote hain, isliye
+   pan/zoom/timeframe change par candles ke saath chipke rehte hain.
+   state.candles Bar Replay par sliced hoti hai -> future sessions leak nahi.
+   Styles: Box (session H/L rect) / Background (full-height band) /
+   Hamburger (range ke andar horizontal layers) / Sandwich (upar-neeche
+   solid bands, beech halka). Config localStorage tv_fxsessions_v1 me save. */
+const FX_SESSIONS_DEFAULTS = {
+  tzOff: 0, hist: 10, includeCurrent: true, style: "box", border: "solid", bgOpacity: 15,
+  orMins: 15, showTargets: false, fibLabels: true,
+  labPos: "top", labPlace: "inside", labName: true, labDay: true, labPrice: true, labPips: true,
+  sessions: [
+    {on:true,  name:"London",   from:"0800", to:"1700", color:"#66D9EF", label:true, extend:false, orOn:true, fibOn:false},
+    {on:true,  name:"New York", from:"1300", to:"2200", color:"#FD971F", label:true, extend:false, orOn:true, fibOn:false},
+    {on:true,  name:"Tokyo",    from:"0000", to:"0900", color:"#AE81FF", label:true, extend:false, orOn:true, fibOn:false},
+    {on:false, name:"Sydney",   from:"2000", to:"0500", color:"#FB71A3", label:true, extend:false, orOn:true, fibOn:false}
+  ]
+};
+let fxCfgCache = null;
+function fxClampCfg(d) {
+  d.hist = Math.min(200, Math.max(1, parseInt(d.hist, 10) || 10));
+  d.bgOpacity = Math.min(100, Math.max(0, isFinite(+d.bgOpacity) ? +d.bgOpacity : 15));
+  d.orMins = Math.min(480, Math.max(1, parseInt(d.orMins, 10) || 15));
+  d.tzOff = isFinite(+d.tzOff) ? +d.tzOff : 0;
+  d.sessions.forEach((s, i) => { if (!/^#[0-9a-f]{6}$/i.test(s.color || "")) s.color = ["#66D9EF","#FD971F","#AE81FF","#FB71A3"][i] || "#66D9EF"; });
+  return d;
+}
+function fxSessionsCfg() {
+  if (fxCfgCache) return fxCfgCache;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("tv_fxsessions_v1") || "null"); } catch(e) {}
+  const d = JSON.parse(JSON.stringify(FX_SESSIONS_DEFAULTS));
+  if (saved && typeof saved === "object") {
+    Object.keys(d).forEach(k => { if (k !== "sessions" && saved[k] !== undefined) d[k] = saved[k]; });
+    if (Array.isArray(saved.sessions)) saved.sessions.forEach((s, i) => { if (d.sessions[i] && s && typeof s === "object") Object.assign(d.sessions[i], s); });
+  }
+  fxCfgCache = fxClampCfg(d);
+  return fxCfgCache;
+}
+function fxSaveCfg(cfg) {
+  fxCfgCache = fxClampCfg(cfg);
+  try { localStorage.setItem("tv_fxsessions_v1", JSON.stringify(fxCfgCache)); } catch(e) {}
+}
+function fxParseHHMM(s, defMin) {
+  const m = /^(\d{1,2})[:]?(\d{2})$/.exec(String(s == null ? "" : s).trim());
+  if (!m) return defMin;
+  return Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]);
+}
+function fxPipSize() {
+  const sym = String(state.symbol || "").toUpperCase();
+  if (sym.includes("JPY")) return 0.01;
+  if (sym.includes("XAU") || sym.includes("GOLD")) return 0.1;
+  const cs = state.candles;
+  const px = cs && cs.length ? cs[cs.length - 1].close : 0;
+  if (px && px < 20) return 0.0001;
+  return 0.01;
+}
+function fxTzOptions(sel) {
+  let s = "";
+  for (let off = -660; off <= 720; off += 30) {
+    const sign = off < 0 ? "-" : "+";
+    const ah = Math.floor(Math.abs(off) / 60), am = Math.abs(off) % 60;
+    const lab = "GMT" + sign + ah + (am ? ":" + String(am).padStart(2, "0") : "");
+    s += `<option value="${off}"${off === sel ? " selected" : ""}>${lab}</option>`;
+  }
+  return s;
+}
+function fxEscAttr(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+function fxSelOpts(list, cur) { return list.map(s => `<option value="${s[0]}"${cur === s[0] ? " selected" : ""}>${s[1]}</option>`).join(""); }
+function renderFxSessionsPanel(body) {
+  const cfg = fxSessionsCfg();
+  const chk = (attrs, on) => `<input type="checkbox" ${attrs}${on ? " checked" : ""}>`;
+  let h = `<div class="indset-note">FX Market Sessions — timezone, history aur chaaro sessions (London / New York / Tokyo / Sydney) yahin se. Changes turant apply aur save hote hain. Times HHMM format me (selected timezone me), e.g. 0800–1700. Sydney jaisi overnight session ke liye To &lt; From chalega.</div>`;
+  h += `<div class="fx63-sec">Global</div>`;
+  h += `<label class="indset-row"><span>Timezone</span><select data-fxg="tzOff">${fxTzOptions(parseInt(cfg.tzOff, 10) || 0)}</select></label>`;
+  h += `<label class="indset-row"><span>History (sessions)</span><input type="number" min="1" max="200" data-fxg="hist" value="${cfg.hist}"></label>`;
+  h += `<label class="indset-row"><span>Include current session</span>${chk('data-fxg="includeCurrent"', cfg.includeCurrent)}</label>`;
+  h += `<label class="indset-row"><span>Style</span><select data-fxg="style">${fxSelOpts([["box","Box"],["background","Background"],["hamburger","Hamburger"],["sandwich","Sandwich"]], cfg.style)}</select></label>`;
+  h += `<label class="indset-row"><span>Border style</span><select data-fxg="border">${fxSelOpts([["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]], cfg.border)}</select></label>`;
+  h += `<label class="indset-row"><span>Background opacity %</span><input type="number" min="0" max="100" data-fxg="bgOpacity" value="${cfg.bgOpacity}"></label>`;
+  h += `<label class="indset-row"><span>Opening Range (minutes)</span><input type="number" min="1" max="480" data-fxg="orMins" value="${cfg.orMins}"></label>`;
+  h += `<label class="indset-row"><span>OR targets R1/R2/S1/S2</span>${chk('data-fxg="showTargets"', cfg.showTargets)}</label>`;
+  h += `<label class="indset-row"><span>Fib level labels %</span>${chk('data-fxg="fibLabels"', cfg.fibLabels)}</label>`;
+  h += `<div class="fx63-sec">Labels</div>`;
+  h += `<label class="indset-row"><span>Name</span>${chk('data-fxg="labName"', cfg.labName)}</label>`;
+  h += `<label class="indset-row"><span>Day</span>${chk('data-fxg="labDay"', cfg.labDay)}</label>`;
+  h += `<label class="indset-row"><span>Price (High / Low)</span>${chk('data-fxg="labPrice"', cfg.labPrice)}</label>`;
+  h += `<label class="indset-row"><span>Pips (range)</span>${chk('data-fxg="labPips"', cfg.labPips)}</label>`;
+  h += `<label class="indset-row"><span>Label position</span><select data-fxg="labPos">${fxSelOpts([["top","Top"],["bottom","Bottom"]], cfg.labPos)}</select></label>`;
+  h += `<label class="indset-row"><span>Label placement</span><select data-fxg="labPlace">${fxSelOpts([["inside","Inside"],["outside","Outside"]], cfg.labPlace)}</select></label>`;
+  cfg.sessions.forEach((sd, i) => {
+    h += `<div class="fx63-sec">Session ${i + 1}${sd.name ? " — " + fxEscAttr(sd.name) : ""}</div>`;
+    h += `<label class="indset-row"><span>Enable session</span>${chk(`data-fxs="${i}" data-fxk="on"`, sd.on)}</label>`;
+    h += `<label class="indset-row"><span>Name</span><input type="text" data-fxs="${i}" data-fxk="name" value="${fxEscAttr(sd.name)}"></label>`;
+    h += `<label class="indset-row"><span>From (HHMM)</span><input type="text" data-fxs="${i}" data-fxk="from" value="${fxEscAttr(sd.from)}"></label>`;
+    h += `<label class="indset-row"><span>To (HHMM)</span><input type="text" data-fxs="${i}" data-fxk="to" value="${fxEscAttr(sd.to)}"></label>`;
+    h += `<label class="indset-row"><span>Color</span><input type="color" data-fxs="${i}" data-fxk="color" value="${fxEscAttr(sd.color)}"></label>`;
+    h += `<label class="indset-row"><span>Show label</span>${chk(`data-fxs="${i}" data-fxk="label"`, sd.label)}</label>`;
+    h += `<label class="indset-row"><span>Extend right</span>${chk(`data-fxs="${i}" data-fxk="extend"`, sd.extend)}</label>`;
+    h += `<label class="indset-row"><span>Opening Range box</span>${chk(`data-fxs="${i}" data-fxk="orOn"`, sd.orOn)}</label>`;
+    h += `<label class="indset-row"><span>Fibonacci levels</span>${chk(`data-fxs="${i}" data-fxk="fibOn"`, sd.fibOn)}</label>`;
+  });
+  body.innerHTML = h;
+}
+function fxSessionsPanelChange(t) {
+  const cfg = fxSessionsCfg();
+  let changed = false;
+  if (t.dataset.fxg) {
+    const k = t.dataset.fxg;
+    if (t.type === "checkbox") cfg[k] = !!t.checked;
+    else if (k === "hist" || k === "bgOpacity" || k === "orMins" || k === "tzOff") cfg[k] = parseFloat(t.value);
+    else cfg[k] = t.value;
+    changed = true;
+  } else if (t.dataset.fxs != null && t.dataset.fxk) {
+    const sd = cfg.sessions[parseInt(t.dataset.fxs, 10)];
+    if (!sd) return false;
+    const k = t.dataset.fxk;
+    if (t.type === "checkbox") sd[k] = !!t.checked;
+    else sd[k] = t.value;
+    changed = true;
+  }
+  if (!changed) return false;
+  fxSaveCfg(cfg);
+  drawDrawings(); renderIndLegend();
+  return true;
+}
 function drawSessions() {
   const cs = state.candles;
+  window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, instances: []};
   if (!cs || cs.length < 2 || !mainSeries) return;
-  if ((TF_SECONDS[state.tf] || 86400) >= 86400) return; // daily+ par band ka matlab nahi
-  let vr = null;
-  try { vr = chart.timeScale().getVisibleLogicalRange(); } catch(e) {}
-  if (!vr) return;
-  const s = Math.max(0, Math.floor(vr.from) - 2), e2 = Math.min(cs.length - 1, Math.ceil(vr.to) + 2);
-  const X = t => chart.timeScale().timeToCoordinate(t);
-  const zones = [
-    {h0: indParam("sessions","asiaFrom",0), h1: indParam("sessions","asiaTo",5), c: "rgba(88,101,242,0.09)", tc: "rgba(150,162,255,.95)", label: "Asia"},
-    {h0: indParam("sessions","londonFrom",7), h1: indParam("sessions","londonTo",10), c: "rgba(38,166,154,0.09)", tc: "rgba(38,166,154,.95)", label: "London"},
-    {h0: indParam("sessions","nyFrom",12), h1: indParam("sessions","nyTo",15), c: "rgba(255,152,0,0.09)", tc: "rgba(255,152,0,.95)", label: "New York"},
-  ];
-  dctx.save();
-  let band = null;
-  const flush = () => {
-    if (!band) return;
-    const x1 = X(cs[band.from].time), x2 = X(cs[band.last].time);
-    if (x1 != null && x2 != null) {
-      dctx.fillStyle = band.zone.c;
-      dctx.fillRect(x1, 0, Math.max(2, x2 - x1), container.clientHeight);
-      dctx.fillStyle = band.zone.tc; dctx.font = "10px sans-serif";
-      dctx.fillText(band.zone.label, x1 + 4, 14);
+  if ((TF_SECONDS[state.tf] || 86400) >= 86400) return; // daily+ par sessions ka matlab nahi
+  const cfg = fxSessionsCfg();
+  const W = container.clientWidth, H = container.clientHeight;
+  if (!W || !H) return;
+  const offSec = (parseInt(cfg.tzOff, 10) || 0) * 60;
+  const ts = chart.timeScale();
+  const firstT = cs[0].time, lastT = cs[cs.length - 1].time;
+  const X = t => { const x = ts.timeToCoordinate(t); if (x != null) return x; return t <= firstT ? -4 : W + 4; };
+  const Y = p => mainSeries.priceToCoordinate(p);
+  const A = (c, a) => hexA(c, Math.max(0, Math.min(1, a)));
+  const barSec = TF_SECONDS[state.tf] || 60;
+  const dash = cfg.border === "dashed" ? [6, 4] : cfg.border === "dotted" ? [2, 3] : [];
+  const bgA = Math.min(1, Math.max(0, cfg.bgOpacity / 100));
+  const pip = fxPipSize();
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  const lb = t => { let lo = 0, hi = cs.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid].time < t) lo = mid + 1; else hi = mid; } return lo; };
+  cfg.sessions.forEach(sd => {
+    if (!sd.on) return;
+    const fromMin = fxParseHHMM(sd.from, 0), toMin = fxParseHHMM(sd.to, 0);
+    let durMin = toMin - fromMin; if (durMin <= 0) durMin += 1440;
+    if (durMin <= 0 || durMin >= 1440) return;
+    const col = sd.color || "#66D9EF";
+    // --- session instances (Utilities cleanup: overlap filter + sort + dedupe) ---
+    const insts = [];
+    const d0 = Math.floor((firstT + offSec) / 86400) - 1;
+    const d1 = Math.floor((lastT + offSec) / 86400) + 1;
+    for (let d = d0; d <= d1; d++) {
+      const s0 = d * 86400 - offSec + fromMin * 60;
+      const s1 = s0 + durMin * 60;
+      if (s1 <= firstT || s0 > lastT) continue;
+      if (insts.length && insts[insts.length - 1].s0 === s0) continue;
+      insts.push({s0, s1});
     }
-    band = null;
-  };
-  for (let i = s; i <= e2; i++) {
-    const dt = new Date(cs[i].time * 1000), hr = dt.getUTCHours();
-    const z = zones.find(zz => hr >= zz.h0 && hr < zz.h1);
-    const key = z ? z.label + "|" + dt.getUTCFullYear() + "-" + dt.getUTCMonth() + "-" + dt.getUTCDate() : null;
-    if (key !== (band ? band.key : null)) { flush(); if (key) band = {key, zone: z, from: i, last: i}; }
-    else if (band) band.last = i;
-  }
-  flush();
-  dctx.restore();
+    insts.sort((a, b) => a.s0 - b.s0);
+    let list = cfg.includeCurrent ? insts : insts.filter(z => !(z.s0 <= lastT && lastT < z.s1));
+    list = list.slice(-cfg.hist);
+    list.forEach(z => {
+      const i0 = lb(z.s0), i1 = lb(z.s1);
+      if (i1 <= i0) return;
+      let hi = -Infinity, lo = Infinity;
+      for (let i = i0; i < i1; i++) { if (cs[i].high > hi) hi = cs[i].high; if (cs[i].low < lo) lo = cs[i].low; }
+      const x1 = X(z.s0);
+      const x2 = sd.extend ? W : X(z.s1);
+      if (x2 < -50 || x1 > W + 50 || x2 <= x1) return;
+      const yHi = Y(hi), yLo = Y(lo);
+      if (yHi == null || yLo == null) return;
+      window.__fxStats.boxes++;
+      window.__fxStats.instances.push(sd.name);
+      dctx.save();
+      const yT = Math.min(yHi, yLo), yB = Math.max(yHi, yLo);
+      /* --- session body by style --- */
+      if (cfg.style === "background") {
+        dctx.fillStyle = A(col, bgA);
+        dctx.fillRect(x1, 0, x2 - x1, H);
+        dctx.strokeStyle = A(col, 0.55); dctx.lineWidth = 1; dctx.setLineDash(dash);
+        [x1, x2].forEach(xx => { dctx.beginPath(); dctx.moveTo(xx, 0); dctx.lineTo(xx, H); dctx.stroke(); });
+        dctx.setLineDash([]);
+      } else if (cfg.style === "hamburger") {
+        dctx.fillStyle = A(col, bgA * 0.55);
+        dctx.fillRect(x1, yT, x2 - x1, yB - yT);
+        dctx.strokeStyle = A(col, 0.7); dctx.lineWidth = 1; dctx.setLineDash([]);
+        for (let f = 0; f <= 1.0001; f += 0.2) {
+          const yy = yT + (yB - yT) * f;
+          dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke();
+        }
+      } else if (cfg.style === "sandwich") {
+        dctx.fillStyle = A(col, bgA * 0.5);
+        dctx.fillRect(x1, yT, x2 - x1, yB - yT);
+        const bh = (yB - yT) * 0.18;
+        dctx.fillStyle = A(col, Math.min(0.65, bgA * 2.4 + 0.08));
+        dctx.fillRect(x1, yT, x2 - x1, bh);
+        dctx.fillRect(x1, yB - bh, x2 - x1, bh);
+        dctx.strokeStyle = A(col, 0.85); dctx.lineWidth = 1; dctx.setLineDash(dash);
+        dctx.strokeRect(x1, yT, x2 - x1, yB - yT);
+        dctx.setLineDash([]);
+      } else { /* box */
+        dctx.fillStyle = A(col, bgA);
+        dctx.fillRect(x1, yT, x2 - x1, yB - yT);
+        dctx.strokeStyle = A(col, 0.85); dctx.lineWidth = 1; dctx.setLineDash(dash);
+        dctx.strokeRect(x1, yT, x2 - x1, yB - yT);
+        dctx.setLineDash([]);
+      }
+      /* --- Opening Range box --- */
+      let orHi = null, orLo = null;
+      if (sd.orOn) {
+        const oEndT = Math.min(z.s0 + cfg.orMins * 60, z.s1);
+        const j1 = lb(oEndT);
+        if (j1 > i0) {
+          orHi = -Infinity; orLo = Infinity;
+          for (let i = i0; i < j1; i++) { if (cs[i].high > orHi) orHi = cs[i].high; if (cs[i].low < orLo) orLo = cs[i].low; }
+          let orX2 = sd.extend ? x2 : X(oEndT);
+          if (orX2 == null || orX2 <= x1) { const xa = X(cs[j1 - 1].time + barSec); orX2 = x1 + Math.max(10, (xa != null ? xa : x1 + 12) - x1); }
+          const oy1 = Y(orHi), oy2 = Y(orLo);
+          if (oy1 != null && oy2 != null) {
+            const oT = Math.min(oy1, oy2), oB = Math.max(oy1, oy2);
+            dctx.fillStyle = A(col, Math.min(0.5, bgA * 1.6 + 0.04));
+            dctx.fillRect(x1, oT, orX2 - x1, oB - oT);
+            dctx.strokeStyle = A(col, 0.95); dctx.lineWidth = 1.5; dctx.setLineDash([]);
+            dctx.strokeRect(x1, oT, orX2 - x1, oB - oT);
+            window.__fxStats.ors++;
+          }
+        }
+      }
+      /* --- OR targets R1/R2/S1/S2 (OR range based) --- */
+      if (cfg.showTargets && orHi != null && orLo != null && orHi > orLo) {
+        const r = orHi - orLo;
+        [["R2", orHi + 2 * r, "#f23645"], ["R1", orHi + r, "#f23645"], ["S1", orLo - r, "#089981"], ["S2", orLo - 2 * r, "#089981"]].forEach(tg => {
+          const yy = Y(tg[1]); if (yy == null) return;
+          dctx.strokeStyle = A(tg[2], 0.75); dctx.lineWidth = 1; dctx.setLineDash([5, 4]);
+          dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke(); dctx.setLineDash([]);
+          dctx.fillStyle = A(tg[2], 0.95); dctx.font = "10px sans-serif"; dctx.textAlign = "right";
+          dctx.fillText(tg[0], x2 - 4, yy - 3); dctx.textAlign = "left";
+          window.__fxStats.targets++;
+        });
+      }
+      /* --- Fibonacci levels inside session range --- */
+      if (sd.fibOn && hi > lo) {
+        FIB.forEach(f => {
+          const yy = Y(lo + (hi - lo) * f); if (yy == null) return;
+          dctx.strokeStyle = A(col, (f === 0 || f === 1) ? 0.7 : 0.4);
+          dctx.lineWidth = 1; dctx.setLineDash([3, 3]);
+          dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke(); dctx.setLineDash([]);
+          if (cfg.fibLabels) { dctx.fillStyle = A(col, 0.9); dctx.font = "9px sans-serif"; dctx.fillText(Math.round(f * 100) + "%", x1 + 4, yy - 2); }
+          window.__fxStats.fibs++;
+        });
+      }
+      /* --- label --- */
+      if (sd.label) {
+        const parts = [];
+        if (cfg.labName && sd.name) parts.push(sd.name);
+        if (cfg.labDay) parts.push(DAYS[new Date((z.s0 + offSec) * 1000).getUTCDay()]);
+        if (cfg.labPrice) parts.push(fmt(hi) + " / " + fmt(lo));
+        if (cfg.labPips) parts.push(Math.round((hi - lo) / pip) + " pips");
+        if (parts.length) {
+          let ly;
+          if (cfg.style === "background") ly = cfg.labPos === "bottom" ? H - 8 : 14;
+          else if (cfg.labPos === "bottom") ly = cfg.labPlace === "inside" ? yLo - 5 : yLo + 14;
+          else ly = cfg.labPlace === "inside" ? yHi + 13 : yHi - 6;
+          dctx.font = "11px sans-serif";
+          dctx.fillStyle = A(col, 0.95);
+          dctx.fillText(parts.join(" · "), x1 + 5, ly);
+          window.__fxStats.labels++;
+        }
+      }
+      dctx.restore();
+    });
+  });
 }
+
 function drawICT() {
   const cs = state.candles;
   if (!cs || cs.length < 10 || !mainSeries) return;
@@ -5167,6 +5994,7 @@ function drawDrawings() {
   dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   dctx.clearRect(0, 0, w, h);
   if (settings.ict && !indHidden("ict")) drawICT();
+  window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, instances: []}; // Section 63 stats reset (hide par stale na rahe)
   if (settings.sessions && !indHidden("sessions")) drawSessions();
   if (csEffective().highLow) drawHighLowLabels();
   if (!drawHidden) {
@@ -5855,6 +6683,7 @@ function hideReplayBarIfAny() {
 }
 const fmtTf = tf => String(tf).replace("h", "H").replace("d", "D").replace("w", "W");
 function replayLabel() {
+  if (typeof updateWatermark62 === "function") { try { updateWatermark62(); } catch(e){} } // Section 62
   const c = state.candles[state.candles.length-1];
   const rd = $("replayDate"); if (rd) rd.textContent = c ? fmtDateTime(c.time) : "";
   const rt = $("replayTf"); if (rt) rt.textContent = fmtTf(state.tf);
@@ -7456,8 +8285,8 @@ $("sessionsBtn").addEventListener("click", () => {
   settings.sessions = !settings.sessions;
   saveSettings(); syncSessionsBtn(); drawDrawings(); renderIndLegend();
   toast(settings.sessions
-    ? "Sessions ON — Asia (neela, 00-05 UTC), London (teal, 07-10), New York (orange, 12-15) bands dikhenge. Replay me future bands nahi dikhte"
-    : "Sessions OFF");
+    ? "FX Market Sessions ON — London / New York / Tokyo boxes dikhenge. Legend gear (⚙) se sessions, timezone, OR aur Fib customize karo. Replay me future sessions nahi dikhte"
+    : "FX Market Sessions OFF");
 });
 syncSessionsBtn();
 
@@ -8033,6 +8862,11 @@ setInterval(updateCountdown, 500);
   customInp.className = "tv-color-native-hidden";
   document.body.appendChild(customInp);
   let target55 = null, range55 = null;
+  const virtRange55 = document.createElement("input"); // Section 62: jin colors ki opacity cs key me jati hai (data-opacity-key)
+  virtRange55.type = "range"; virtRange55.min = "0"; virtRange55.max = "100"; virtRange55.value = "100";
+  virtRange55.style.display = "none";
+  document.body.appendChild(virtRange55);
+  virtRange55.addEventListener("input", () => { try { const t = target55; if (t && t.dataset.opacityKey && typeof draftCs !== "undefined" && draftCs) { draftCs[t.dataset.opacityKey] = parseFloat(virtRange55.value); previewChartSettings(); } } catch(e){} });
   function hexA55(c, a) {
     const m = /^#?([0-9a-f]{6})$/i.exec(c || "");
     if (!m) return c;
@@ -8063,6 +8897,7 @@ setInterval(updateCountdown, 500);
     const c = String(inp.value || "#000000").toLowerCase();
     let alpha = 1;
     if (L.range) { const mx = parseFloat(L.range.max) || 100; alpha = Math.max(0, Math.min(1, (parseFloat(L.range.value) || 0) / mx)); }
+    else if (inp.dataset.opacityKey) { let src62 = (typeof settings !== "undefined" && settings.cs) || {}; try { if (typeof draftCs !== "undefined" && draftCs) src62 = draftCs; } catch(e){} const v62 = parseFloat(src62[inp.dataset.opacityKey]); if (isFinite(v62)) alpha = Math.max(0, Math.min(1, v62 / 100)); } // Section 62
     L.btn.classList.toggle("checker", alpha < 0.999);
     const fill = L.btn.querySelector(".tv-sw-fill");
     if (fill) fill.style.background = hexA55(c, alpha);
@@ -8099,6 +8934,7 @@ setInterval(updateCountdown, 500);
     target55 = inp;
     const L = link55.get(inp);
     range55 = L ? L.range : null;
+    if (!range55 && inp.dataset.opacityKey) { range55 = virtRange55; let src62 = (typeof settings !== "undefined" && settings.cs) || {}; try { if (typeof draftCs !== "undefined" && draftCs) src62 = draftCs; } catch(e){} const cur62 = parseFloat(src62[inp.dataset.opacityKey]); virtRange55.value = String(isFinite(cur62) ? cur62 : 100); } // Section 62
     if (range55) {
       opRow.style.display = "flex";
       const mx = parseFloat(range55.max) || 100;
@@ -8143,7 +8979,7 @@ setInterval(updateCountdown, 500);
     if (e.target.closest && e.target.closest(".tv-color-swatch")) return;
     closePop55();
   }, true);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) closePop55(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { e.stopImmediatePropagation(); e.preventDefault(); closePop55(); } }, true); // Section 62: pehle picker band ho, settings nahi
   window.addEventListener("resize", () => { if (!pop.hidden) closePop55(); });
   function enhance55(inp) {
     if (!inp || inp.dataset.tvEnhanced) return;
