@@ -701,6 +701,130 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
 #settingsModal .cs-pane .frow>label{white-space:nowrap}
 
 </style>
+<style>
+/* Section 55: TradingView-style color picker (palette + recents + custom + opacity) */
+.tv-color-native-hidden{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px}
+.tv-color-swatch{width:38px;height:30px;border:1px solid #363c4e;border-radius:7px;background:#2a2e39;padding:2px;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.tv-color-swatch:hover{border-color:#787b86}
+.tv-color-swatch:focus-visible{border-color:#2962ff;outline:1px solid #2962ff}
+.tv-color-swatch .tv-sw-fill{display:block;width:100%;height:100%;border-radius:4px;background:#888888}
+.tv-color-swatch.checker{background:conic-gradient(#4a505f 25%,#232732 0 50%,#4a505f 0 75%,#232732 0) 0 0/10px 10px}
+.tv-color-swatch.sm{width:30px;height:26px}
+.tv-color-swatch.dp{width:26px;height:22px;border-radius:5px}
+.tv-color-swatch.fbp{width:22px;height:22px;border-radius:6px;padding:1px}
+#settingsModal .tv-color-swatch{width:38px;height:38px;border-radius:9px;flex:0 0 38px}
+#settingsModal .tv-color-swatch.sm{width:30px;height:30px;flex-basis:30px}
+#settingsModal .tv-color-swatch .tv-sw-fill{border-radius:7px}
+.tv-color-pop{position:fixed;z-index:650;width:300px;background:#1e222d;border:1px solid #363c4e;border-radius:8px;box-shadow:0 14px 36px rgba(0,0,0,.6);padding:10px;box-sizing:border-box}
+.tv-color-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.tv-color-cell{height:24px;border-radius:4px;border:1px solid rgba(255,255,255,.09);cursor:pointer;padding:0;box-sizing:border-box}
+.tv-color-cell:hover{outline:2px solid #ffffff;outline-offset:-2px}
+.tv-color-cell.sel{outline:2px solid #2962ff;outline-offset:1px}
+.tv-color-divider{height:1px;background:#363c4e;margin:10px 0}
+.tv-color-recentrow{display:flex;align-items:center;gap:4px;min-height:24px}
+.tv-color-recents{display:flex;gap:4px;flex-wrap:wrap}
+.tv-color-recents .tv-color-cell{width:24px;flex:0 0 24px}
+.tv-color-add{width:24px;height:24px;border-radius:4px;background:transparent;border:1px solid transparent;color:#d1d4dc;font-size:16px;cursor:pointer;line-height:1;padding:0;flex:0 0 24px}
+.tv-color-add:hover{border-color:#363c4e;background:#2a2e39}
+.tv-color-opacityrow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.tv-color-opacityrow label{font-size:12px;color:#d1d4dc;flex:0 0 auto}
+.tv-color-oprange{flex:1;accent-color:#2962ff;height:4px;cursor:pointer}
+.tv-color-pctwrap{display:flex;align-items:center;gap:2px;background:#2a2e39;border:1px solid #363c4e;border-radius:6px;padding:3px 8px;font-size:12px;color:#d1d4dc;flex:0 0 auto}
+.tv-color-pct{width:30px;background:transparent;border:none;color:#ffffff;font-size:12px;text-align:right;outline:none;padding:0;font-variant-numeric:tabular-nums}
+
+</style>
+
+<style>
+/* ===== Section 57: Settings dialog — screenshot-exact flat look (#131313, white checkboxes, no row dividers, aligned control column) ===== */
+#settingsModal .cs-modal{position:relative;background:#131313;border-color:#2a2a2a;border-radius:12px}
+#settingsModal .cs-head{position:absolute;top:8px;right:10px;padding:0;z-index:6}
+#settingsModal .cs-head h3{display:none}
+#settingsModal .cs-x{color:#9a9a9a;font-size:15px;padding:5px 8px;border-radius:7px}
+#settingsModal .cs-x:hover{color:#fff;background:#222222}
+#settingsModal .cs-side{width:262px;flex:0 0 262px;border-right:none;padding:14px 12px}
+#settingsModal .cs-tab{font-size:16px;font-weight:500;color:#c4c4c4;padding:11px 13px;border-radius:9px;gap:12px}
+#settingsModal .cs-tab svg{width:20px;height:20px;flex:0 0 20px}
+#settingsModal .cs-tab:hover{background:#1e1e1e;color:#fff}
+#settingsModal .cs-tab.active{background:#222222;color:#fff;font-weight:600}
+#settingsModal .cs-main{padding:38px 30px 20px 22px}
+#settingsModal .cs-sec{font-size:12px;font-weight:500;letter-spacing:.07em;color:#8f8f8f;margin:32px 0 30px}
+#settingsModal .cs-sec:first-child{margin-top:4px}
+#settingsModal .frow{justify-content:flex-start;border-top:none;padding:0;margin:0 0 20px;gap:10px}
+#settingsModal .frow>label{width:208px;flex:0 0 208px;font-size:16px;color:#dedede}
+#csPane-symbol .frow>label{flex-basis:118px;width:118px}
+#csPane-symbol .frow{margin-bottom:22px}
+#csPane-symbol .cs-sec + .frow{margin-bottom:36px}
+#csPane-symbol .cs-swlab,#csPane-symbol .cs-note{display:none}
+#settingsModal input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:0 0 20px;margin:0;border:1.5px solid #8f8f8f;border-radius:5px;background:transparent;position:relative;cursor:pointer}
+#settingsModal input[type=checkbox]:checked{background-color:#f2f2f2;border-color:#f2f2f2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 10.8l3.6 3.6L15.5 6.5' fill='none' stroke='%23131313' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:20px 20px}
+#settingsModal input[type=checkbox]:focus-visible{outline:2px solid #2962ff;outline-offset:2px}
+#settingsModal .cs-main .frow input[type=checkbox]{width:20px;height:20px;flex:0 0 20px}
+#settingsModal .tv-color-swatch{width:40px;height:40px;flex-basis:40px;border-radius:10px;border-color:#3d3d3d;background:#131313;padding:4px}
+#settingsModal .tv-color-swatch .tv-sw-fill{border-radius:6px}
+#settingsModal .tv-color-swatch.sm{width:32px;height:32px;flex-basis:32px;padding:3px;border-radius:8px}
+#settingsModal #csPane-symbol select.ctl{width:202px}
+#settingsModal select.ctl{appearance:none;-webkit-appearance:none;width:190px;min-width:0;height:40px;padding:0 34px 0 12px;font-size:14.5px;color:#e8e8e8;background-color:#131313;border:1px solid #2e2e2e;border-radius:9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#settingsModal input[type=text],#settingsModal input[type=number]{background:#131313;border:1px solid #2e2e2e;color:#e8e8e8;border-radius:9px;padding:8px 12px;font-size:14px;height:38px}
+#settingsModal .seg{background:#1a1a1a;border:1px solid #2e2e2e;border-radius:9px}
+#settingsModal .seg button{color:#bdbdbd}
+#settingsModal .seg button.active{background:#2b2b2b;color:#fff}
+#settingsModal input[type=range]{accent-color:#e8e8e8}
+#settingsModal .cs-note{color:#8a8a8a}
+#settingsModal .evt-row{border-bottom-color:#242424}
+#settingsModal .cs-foot{border-top:none;padding:14px 18px}
+#settingsModal .cs-template-sel{width:138px}
+#settingsModal .cs-foot .mbtn{background:transparent;border:1px solid #3d3d3d;color:#f2f2f2;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:600}
+#settingsModal .cs-foot .mbtn:hover{background:#1e1e1e;border-color:#6e6e6e;color:#fff}
+#settingsModal .cs-foot .mbtn.primary{background:#f2f2f2;border-color:#f2f2f2;color:#131313;font-weight:700}
+#settingsModal .cs-foot .mbtn.primary:hover{background:#dcdcdc}
+#settingsModal .cs-foot .mbtn.cs-reset{background:none;border:none;color:#8a8a8a;font-size:13px;font-weight:500;padding:8px 10px}
+#settingsModal .cs-foot .mbtn.cs-reset:hover{color:#fff;background:none}
+</style>
+
+<style>
+/* ===== Section 59: TradingView chart-template button/menu + Save template as dialog ===== */
+.cs-tpl-wrap{position:relative}
+.cs-template-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#131313;border:1px solid #2e2e2e;border-radius:9px;color:#e8e8e8;font-size:14.5px;font-family:inherit;cursor:pointer}
+.cs-template-btn svg{width:14px;height:14px}
+.cs-template-btn:hover{border-color:#6e6e6e}
+.cs-template-btn.open{border-color:#6e6e6e;background:#1e1e1e}
+.cs-tpl-menu{position:absolute;left:0;bottom:calc(100% + 6px);min-width:215px;background:#1e1e1e;border:1px solid #323232;border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.55);padding:6px;z-index:60}
+.cs-tpl-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:none;color:#e8e8e8;font-size:14px;font-family:inherit;padding:9px 12px;border-radius:7px;cursor:pointer;box-sizing:border-box}
+.cs-tpl-item:hover{background:#2b2b2b}
+.cs-tpl-div{height:1px;background:#323232;margin:6px 4px}
+.cs-tpl-del{color:#8a8a8a;font-size:12px;padding:2px 6px;border-radius:5px;flex:0 0 auto}
+.cs-tpl-del:hover{color:#fff;background:#3a3a3a}
+.cs-tplsave-modal{width:min(400px,92vw);background:#1a1a1a;border:1px solid #2e2e2e;border-radius:12px;color:#e8e8e8;padding:20px 22px 18px;position:relative}
+.cs-tplsave-x{position:absolute;top:10px;right:12px;background:none;border:none;color:#9a9a9a;font-size:15px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.cs-tplsave-x:hover{color:#fff;background:#2b2b2b}
+.cs-tplsave-title{font-size:16px;font-weight:600;color:#f0f0f0;margin-bottom:12px}
+.cs-tplsave-label{display:block;font-size:13px;color:#9a9a9a;margin-bottom:7px}
+#csTplNameInput{width:100%;box-sizing:border-box;height:40px;background:#131313;border:1px solid #3d3d3d;border-radius:9px;color:#fff;font-size:14.5px;padding:0 12px;outline:none;font-family:inherit}
+#csTplNameInput:focus{border-color:#2962ff}
+.cs-tplsave-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.cs-tplsave-btns .mbtn{border-radius:9px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.cs-tplsave-cancel{background:transparent;border:1px solid #3d3d3d;color:#f2f2f2}
+.cs-tplsave-cancel:hover{border-color:#6e6e6e}
+.cs-tplsave-save{background:#f2f2f2;border:1px solid #f2f2f2;color:#131313}
+.cs-tplsave-save:hover{background:#dcdcdc}
+#csTplSaveModal{z-index:400}
+</style>
+
+<style>
+/* ===== Section 60: Status line logo/dot + on-chart Buy/Sell buttons + settings desc ===== */
+#legend .lg-logo{display:inline-block;background:#2a2e39;color:#d1d4dc;font-size:10px;font-weight:700;border-radius:4px;padding:2px 5px;margin-right:7px;vertical-align:1px;letter-spacing:.02em}
+#legend .lg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#787b86;margin-right:7px;vertical-align:1px}
+#legend .lg-dot.open{background:#089981}
+#legend .lg-dot.closed{background:#f23645}
+#chartBuySell{position:absolute;top:10px;right:12px;z-index:6;display:flex;gap:6px}
+#chartBuySell[hidden]{display:none}
+.cb-btn{padding:6px 14px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff}
+.cb-btn.buy{background:#089981}
+.cb-btn.sell{background:#f23645}
+.cb-btn:hover{filter:brightness(1.12)}
+#settingsModal .cs-sl-desc{color:#787b86;font-size:12.5px;margin:-6px 0 6px 30px;line-height:1.5}
+#csPane-statusline .frow{margin-bottom:24px}
+</style>
 </head>
 <body>
 
@@ -922,6 +1046,7 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
     <div id="replayShade"></div>
     <div id="replayLine"><div id="replayLineTag">Re:</div></div>
     <div id="legendWrap"><div id="legend"></div><div id="indLegend"></div></div>
+    <div id="chartBuySell" hidden><button type="button" id="cbBuy" class="cb-btn buy">Buy</button><button type="button" id="cbSell" class="cb-btn sell">Sell</button></div>
     <div id="axisCd" aria-hidden="true"></div>
     <div id="floatBar" title="Drawing toolbar — ⋮⋮ grip pakad kar drag karo">
       <span id="fbGrip" title="Drag karke toolbar ko kahin bhi le jao">⋮⋮</span>
@@ -1211,13 +1336,26 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
           <div class="cs-note">Kisi part ka checkbox OFF karne par us part ke colors preset (Template) se aayenge. Changes chart par live preview hote hain — <b>OK</b> dabane par save honge, <b>Cancel</b> dabane par purani settings wapas aa jayengi.</div>
         </section>
 
-        <!-- Status line tab (Section 48 legend controls) -->
+        <!-- Status line tab (Section 60: TradingView Instrument + Indicators layout) -->
         <section class="cs-pane" id="csPane-statusline">
-          <div class="cs-sec">Status Line</div>
-          <div class="frow"><label><input type="checkbox" id="csShowLegendChk" checked> OHLC legend</label><span class="cs-swlab">Symbol + OHLC top-left legend</span></div>
-          <div class="frow"><label><input type="checkbox" id="csIndLegendShowChk" checked> Indicator legend</label><span class="cs-swlab">Har indicator ki status row</span></div>
-          <div class="frow"><label><input type="checkbox" id="csIndLegendValuesChk" checked> Last values</label><span class="cs-swlab">Rows me live last value dikhao</span></div>
-          <div class="cs-note">Indicator rows par hover karne se eye / gear / trash / ••• actions milte hain. Zyada bheed ho to rows ke neeche ⌄ chevron se list collapse kar sakte ho.</div>
+          <div class="cs-sec">Instrument</div>
+          <div class="frow"><label><input type="checkbox" id="csLogoChk" checked> Logo</label></div>
+          <div class="frow"><label><input type="checkbox" id="csTitleChk" checked> Title</label>
+            <select id="csTitleModeSel" class="ctl">
+              <option value="name">Name</option><option value="symbol">Symbol</option><option value="symbolName">Symbol and name</option>
+            </select>
+          </div>
+          <div class="frow"><label><input type="checkbox" id="csMktStatusChk" checked> Open market status</label></div>
+          <div class="frow"><label><input type="checkbox" id="csChartValuesChk" checked> Chart values</label></div>
+          <div class="frow"><label><input type="checkbox" id="csBarChangeChk" checked> Bar change values</label></div>
+          <div class="frow"><label><input type="checkbox" id="csVolumeChk"> Volume</label></div>
+          <div class="frow"><label><input type="checkbox" id="csDayChangeChk"> Last day change values</label></div>
+          <div class="frow"><label><input type="checkbox" id="csBuySellChk" checked> Buy/sell buttons</label></div>
+          <div class="cs-sl-desc">Displays buy and sell buttons directly on the chart</div>
+          <div class="cs-sec">Indicators</div>
+          <div class="frow"><label><input type="checkbox" id="csIndTitlesChk" checked> Titles</label></div>
+          <div class="frow"><label><input type="checkbox" id="csIndArgsChk" checked> Arguments</label></div>
+          <div class="frow"><label><input type="checkbox" id="csIndLegendValuesChk" checked> Values</label></div>
         </section>
 
         <!-- Scales & Lines tab -->
@@ -1291,17 +1429,33 @@ body.light #topbar .tf-btn:not(.active){color:#9aa3b2}
       </div>
     </div>
     <div class="cs-foot">
-      <select id="presetSel" class="ctl cs-template-sel" title="Candle colors template">
-        <option value="tv">Template: TradingView</option>
-        <option value="blue">Blue / Orange</option>
-        <option value="purple">Purple / Pink</option>
-        <option value="teal">Teal / Maroon</option>
-        <option value="custom">Custom</option>
-      </select>
+      <div class="cs-tpl-wrap">
+        <button type="button" id="csTemplateBtn" class="cs-template-btn" title="Chart template">Template <svg viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div class="cs-tpl-menu" id="csTemplateMenu" hidden>
+          <button type="button" class="cs-tpl-item" id="csTplSaveAs">Save as…</button>
+          <button type="button" class="cs-tpl-item" id="csTplDefaults">Apply defaults</button>
+          <div class="cs-tpl-div" id="csTplDiv" hidden></div>
+          <div id="csTplList"></div>
+        </div>
+      </div>
       <button class="mbtn cs-reset" id="csReset">Reset to Defaults</button>
       <span class="cs-foot-sp"></span>
       <button class="mbtn" id="csCancel">Cancel</button>
       <button class="mbtn primary" id="csOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Section 59: Save chart template dialog (TradingView "Save template as") -->
+<div class="modal-back" id="csTplSaveModal">
+  <div class="modal cs-tplsave-modal">
+    <button type="button" class="cs-tplsave-x" id="csTplSaveX" title="Band karo">✕</button>
+    <div class="cs-tplsave-title">Save template as</div>
+    <label class="cs-tplsave-label" for="csTplNameInput">Template name:</label>
+    <input type="text" id="csTplNameInput" maxlength="40" placeholder="My template">
+    <div class="cs-tplsave-btns">
+      <button type="button" class="mbtn cs-tplsave-cancel" id="csTplCancelBtn">Cancel</button>
+      <button type="button" class="mbtn cs-tplsave-save" id="csTplSaveBtn">Save</button>
     </div>
   </div>
 </div>
@@ -1512,18 +1666,58 @@ function csDefaultsFor(theme, preset) {
     watermark: true, watermarkOpacity: 10,
     countdown: true, highLow: false, priceLine: true,
     bodyOn: true, borderOn: true, wickOn: true, colorPrevClose: false, precision: "",
-    showLegend: true, indLegendShow: true, indLegendValues: true, alertSound: true
+    showLegend: true, indLegendShow: true, indLegendValues: true, alertSound: true,
+    logoOn: true, titleOn: true, titleMode: "name", marketStatusOn: true, chartValuesOn: true,
+    barChangeOn: true, volumeOn: false, dayChangeOn: false, buySellOn: true,
+    indTitlesOn: true, indArgsOn: true
   };
 }
 function csEffective() { return Object.assign(csDefaultsFor(draftTheme || settings.theme, draftPreset || settings.preset), settings.cs || {}); }
-/* Chart timezone: UTC (default) / IST / New York / London — DST Intl se auto handle hota hai */
-const TZ_LIST = ["UTC", "Asia/Kolkata", "America/New_York", "Europe/London"];
+/* Section 56: duniya ke SAARE IANA timezones (598) — Settings dropdown offset-order me bharta hai.
+   Topbar 🌐 menu ke 4 buttons quick-presets rahenge; validation yahi list use karta hai. */
+const TZ_LIST = ["Africa/Abidjan", "Africa/Accra", "Africa/Addis_Ababa", "Africa/Algiers", "Africa/Asmara", "Africa/Asmera", "Africa/Bamako", "Africa/Bangui", "Africa/Banjul", "Africa/Bissau", "Africa/Blantyre", "Africa/Brazzaville", "Africa/Bujumbura", "Africa/Cairo", "Africa/Casablanca", "Africa/Ceuta", "Africa/Conakry", "Africa/Dakar", "Africa/Dar_es_Salaam", "Africa/Djibouti", "Africa/Douala", "Africa/El_Aaiun", "Africa/Freetown", "Africa/Gaborone", "Africa/Harare", "Africa/Johannesburg", "Africa/Juba", "Africa/Kampala", "Africa/Khartoum", "Africa/Kigali", "Africa/Kinshasa", "Africa/Lagos", "Africa/Libreville", "Africa/Lome", "Africa/Luanda", "Africa/Lubumbashi", "Africa/Lusaka", "Africa/Malabo", "Africa/Maputo", "Africa/Maseru", "Africa/Mbabane", "Africa/Mogadishu", "Africa/Monrovia", "Africa/Nairobi", "Africa/Ndjamena", "Africa/Niamey", "Africa/Nouakchott", "Africa/Ouagadougou", "Africa/Porto-Novo", "Africa/Sao_Tome", "Africa/Timbuktu", "Africa/Tripoli", "Africa/Tunis", "Africa/Windhoek", "America/Adak", "America/Anchorage", "America/Anguilla", "America/Antigua", "America/Araguaina", "America/Argentina/Buenos_Aires", "America/Argentina/Catamarca", "America/Argentina/ComodRivadavia", "America/Argentina/Cordoba", "America/Argentina/Jujuy", "America/Argentina/La_Rioja", "America/Argentina/Mendoza", "America/Argentina/Rio_Gallegos", "America/Argentina/Salta", "America/Argentina/San_Juan", "America/Argentina/San_Luis", "America/Argentina/Tucuman", "America/Argentina/Ushuaia", "America/Aruba", "America/Asuncion", "America/Atikokan", "America/Atka", "America/Bahia", "America/Bahia_Banderas", "America/Barbados", "America/Belem", "America/Belize", "America/Blanc-Sablon", "America/Boa_Vista", "America/Bogota", "America/Boise", "America/Buenos_Aires", "America/Cambridge_Bay", "America/Campo_Grande", "America/Cancun", "America/Caracas", "America/Catamarca", "America/Cayenne", "America/Cayman", "America/Chicago", "America/Chihuahua", "America/Ciudad_Juarez", "America/Coral_Harbour", "America/Cordoba", "America/Costa_Rica", "America/Coyhaique", "America/Creston", "America/Cuiaba", "America/Curacao", "America/Danmarkshavn", "America/Dawson", "America/Dawson_Creek", "America/Denver", "America/Detroit", "America/Dominica", "America/Edmonton", "America/Eirunepe", "America/El_Salvador", "America/Ensenada", "America/Fort_Nelson", "America/Fort_Wayne", "America/Fortaleza", "America/Glace_Bay", "America/Godthab", "America/Goose_Bay", "America/Grand_Turk", "America/Grenada", "America/Guadeloupe", "America/Guatemala", "America/Guayaquil", "America/Guyana", "America/Halifax", "America/Havana", "America/Hermosillo", "America/Indiana/Indianapolis", "America/Indiana/Knox", "America/Indiana/Marengo", "America/Indiana/Petersburg", "America/Indiana/Tell_City", "America/Indiana/Vevay", "America/Indiana/Vincennes", "America/Indiana/Winamac", "America/Indianapolis", "America/Inuvik", "America/Iqaluit", "America/Jamaica", "America/Jujuy", "America/Juneau", "America/Kentucky/Louisville", "America/Kentucky/Monticello", "America/Knox_IN", "America/Kralendijk", "America/La_Paz", "America/Lima", "America/Los_Angeles", "America/Louisville", "America/Lower_Princes", "America/Maceio", "America/Managua", "America/Manaus", "America/Marigot", "America/Martinique", "America/Matamoros", "America/Mazatlan", "America/Mendoza", "America/Menominee", "America/Merida", "America/Metlakatla", "America/Mexico_City", "America/Miquelon", "America/Moncton", "America/Monterrey", "America/Montevideo", "America/Montreal", "America/Montserrat", "America/Nassau", "America/New_York", "America/Nipigon", "America/Nome", "America/Noronha", "America/North_Dakota/Beulah", "America/North_Dakota/Center", "America/North_Dakota/New_Salem", "America/Nuuk", "America/Ojinaga", "America/Panama", "America/Pangnirtung", "America/Paramaribo", "America/Phoenix", "America/Port-au-Prince", "America/Port_of_Spain", "America/Porto_Acre", "America/Porto_Velho", "America/Puerto_Rico", "America/Punta_Arenas", "America/Rainy_River", "America/Rankin_Inlet", "America/Recife", "America/Regina", "America/Resolute", "America/Rio_Branco", "America/Rosario", "America/Santa_Isabel", "America/Santarem", "America/Santiago", "America/Santo_Domingo", "America/Sao_Paulo", "America/Scoresbysund", "America/Shiprock", "America/Sitka", "America/St_Barthelemy", "America/St_Johns", "America/St_Kitts", "America/St_Lucia", "America/St_Thomas", "America/St_Vincent", "America/Swift_Current", "America/Tegucigalpa", "America/Thule", "America/Thunder_Bay", "America/Tijuana", "America/Toronto", "America/Tortola", "America/Vancouver", "America/Virgin", "America/Whitehorse", "America/Winnipeg", "America/Yakutat", "America/Yellowknife", "Antarctica/Casey", "Antarctica/Davis", "Antarctica/DumontDUrville", "Antarctica/Macquarie", "Antarctica/Mawson", "Antarctica/McMurdo", "Antarctica/Palmer", "Antarctica/Rothera", "Antarctica/South_Pole", "Antarctica/Syowa", "Antarctica/Troll", "Antarctica/Vostok", "Arctic/Longyearbyen", "Asia/Aden", "Asia/Almaty", "Asia/Amman", "Asia/Anadyr", "Asia/Aqtau", "Asia/Aqtobe", "Asia/Ashgabat", "Asia/Ashkhabad", "Asia/Atyrau", "Asia/Baghdad", "Asia/Bahrain", "Asia/Baku", "Asia/Bangkok", "Asia/Barnaul", "Asia/Beirut", "Asia/Bishkek", "Asia/Brunei", "Asia/Calcutta", "Asia/Chita", "Asia/Choibalsan", "Asia/Chongqing", "Asia/Chungking", "Asia/Colombo", "Asia/Dacca", "Asia/Damascus", "Asia/Dhaka", "Asia/Dili", "Asia/Dubai", "Asia/Dushanbe", "Asia/Famagusta", "Asia/Gaza", "Asia/Harbin", "Asia/Hebron", "Asia/Ho_Chi_Minh", "Asia/Hong_Kong", "Asia/Hovd", "Asia/Irkutsk", "Asia/Istanbul", "Asia/Jakarta", "Asia/Jayapura", "Asia/Jerusalem", "Asia/Kabul", "Asia/Kamchatka", "Asia/Karachi", "Asia/Kashgar", "Asia/Kathmandu", "Asia/Katmandu", "Asia/Khandyga", "Asia/Kolkata", "Asia/Krasnoyarsk", "Asia/Kuala_Lumpur", "Asia/Kuching", "Asia/Kuwait", "Asia/Macao", "Asia/Macau", "Asia/Magadan", "Asia/Makassar", "Asia/Manila", "Asia/Muscat", "Asia/Nicosia", "Asia/Novokuznetsk", "Asia/Novosibirsk", "Asia/Omsk", "Asia/Oral", "Asia/Phnom_Penh", "Asia/Pontianak", "Asia/Pyongyang", "Asia/Qatar", "Asia/Qostanay", "Asia/Qyzylorda", "Asia/Rangoon", "Asia/Riyadh", "Asia/Saigon", "Asia/Sakhalin", "Asia/Samarkand", "Asia/Seoul", "Asia/Shanghai", "Asia/Singapore", "Asia/Srednekolymsk", "Asia/Taipei", "Asia/Tashkent", "Asia/Tbilisi", "Asia/Tehran", "Asia/Tel_Aviv", "Asia/Thimbu", "Asia/Thimphu", "Asia/Tokyo", "Asia/Tomsk", "Asia/Ujung_Pandang", "Asia/Ulaanbaatar", "Asia/Ulan_Bator", "Asia/Urumqi", "Asia/Ust-Nera", "Asia/Vientiane", "Asia/Vladivostok", "Asia/Yakutsk", "Asia/Yangon", "Asia/Yekaterinburg", "Asia/Yerevan", "Atlantic/Azores", "Atlantic/Bermuda", "Atlantic/Canary", "Atlantic/Cape_Verde", "Atlantic/Faeroe", "Atlantic/Faroe", "Atlantic/Jan_Mayen", "Atlantic/Madeira", "Atlantic/Reykjavik", "Atlantic/South_Georgia", "Atlantic/St_Helena", "Atlantic/Stanley", "Australia/ACT", "Australia/Adelaide", "Australia/Brisbane", "Australia/Broken_Hill", "Australia/Canberra", "Australia/Currie", "Australia/Darwin", "Australia/Eucla", "Australia/Hobart", "Australia/LHI", "Australia/Lindeman", "Australia/Lord_Howe", "Australia/Melbourne", "Australia/NSW", "Australia/North", "Australia/Perth", "Australia/Queensland", "Australia/South", "Australia/Sydney", "Australia/Tasmania", "Australia/Victoria", "Australia/West", "Australia/Yancowinna", "Brazil/Acre", "Brazil/DeNoronha", "Brazil/East", "Brazil/West", "CET", "CST6CDT", "Canada/Atlantic", "Canada/Central", "Canada/Eastern", "Canada/Mountain", "Canada/Newfoundland", "Canada/Pacific", "Canada/Saskatchewan", "Canada/Yukon", "Chile/Continental", "Chile/EasterIsland", "Cuba", "EET", "EST", "EST5EDT", "Egypt", "Eire", "Etc/GMT", "Etc/GMT+0", "Etc/GMT+1", "Etc/GMT+10", "Etc/GMT+11", "Etc/GMT+12", "Etc/GMT+2", "Etc/GMT+3", "Etc/GMT+4", "Etc/GMT+5", "Etc/GMT+6", "Etc/GMT+7", "Etc/GMT+8", "Etc/GMT+9", "Etc/GMT-0", "Etc/GMT-1", "Etc/GMT-10", "Etc/GMT-11", "Etc/GMT-12", "Etc/GMT-13", "Etc/GMT-14", "Etc/GMT-2", "Etc/GMT-3", "Etc/GMT-4", "Etc/GMT-5", "Etc/GMT-6", "Etc/GMT-7", "Etc/GMT-8", "Etc/GMT-9", "Etc/GMT0", "Etc/Greenwich", "Etc/UCT", "Etc/UTC", "Etc/Universal", "Etc/Zulu", "Europe/Amsterdam", "Europe/Andorra", "Europe/Astrakhan", "Europe/Athens", "Europe/Belfast", "Europe/Belgrade", "Europe/Berlin", "Europe/Bratislava", "Europe/Brussels", "Europe/Bucharest", "Europe/Budapest", "Europe/Busingen", "Europe/Chisinau", "Europe/Copenhagen", "Europe/Dublin", "Europe/Gibraltar", "Europe/Guernsey", "Europe/Helsinki", "Europe/Isle_of_Man", "Europe/Istanbul", "Europe/Jersey", "Europe/Kaliningrad", "Europe/Kiev", "Europe/Kirov", "Europe/Kyiv", "Europe/Lisbon", "Europe/Ljubljana", "Europe/London", "Europe/Luxembourg", "Europe/Madrid", "Europe/Malta", "Europe/Mariehamn", "Europe/Minsk", "Europe/Monaco", "Europe/Moscow", "Europe/Nicosia", "Europe/Oslo", "Europe/Paris", "Europe/Podgorica", "Europe/Prague", "Europe/Riga", "Europe/Rome", "Europe/Samara", "Europe/San_Marino", "Europe/Sarajevo", "Europe/Saratov", "Europe/Simferopol", "Europe/Skopje", "Europe/Sofia", "Europe/Stockholm", "Europe/Tallinn", "Europe/Tirane", "Europe/Tiraspol", "Europe/Ulyanovsk", "Europe/Uzhgorod", "Europe/Vaduz", "Europe/Vatican", "Europe/Vienna", "Europe/Vilnius", "Europe/Volgograd", "Europe/Warsaw", "Europe/Zagreb", "Europe/Zaporozhye", "Europe/Zurich", "GB", "GB-Eire", "GMT", "GMT+0", "GMT-0", "GMT0", "Greenwich", "HST", "Hongkong", "Iceland", "Indian/Antananarivo", "Indian/Chagos", "Indian/Christmas", "Indian/Cocos", "Indian/Comoro", "Indian/Kerguelen", "Indian/Mahe", "Indian/Maldives", "Indian/Mauritius", "Indian/Mayotte", "Indian/Reunion", "Iran", "Israel", "Jamaica", "Japan", "Kwajalein", "Libya", "MET", "MST", "MST7MDT", "Mexico/BajaNorte", "Mexico/BajaSur", "Mexico/General", "NZ", "NZ-CHAT", "Navajo", "PRC", "PST8PDT", "Pacific/Apia", "Pacific/Auckland", "Pacific/Bougainville", "Pacific/Chatham", "Pacific/Chuuk", "Pacific/Easter", "Pacific/Efate", "Pacific/Enderbury", "Pacific/Fakaofo", "Pacific/Fiji", "Pacific/Funafuti", "Pacific/Galapagos", "Pacific/Gambier", "Pacific/Guadalcanal", "Pacific/Guam", "Pacific/Honolulu", "Pacific/Johnston", "Pacific/Kanton", "Pacific/Kiritimati", "Pacific/Kosrae", "Pacific/Kwajalein", "Pacific/Majuro", "Pacific/Marquesas", "Pacific/Midway", "Pacific/Nauru", "Pacific/Niue", "Pacific/Norfolk", "Pacific/Noumea", "Pacific/Pago_Pago", "Pacific/Palau", "Pacific/Pitcairn", "Pacific/Pohnpei", "Pacific/Ponape", "Pacific/Port_Moresby", "Pacific/Rarotonga", "Pacific/Saipan", "Pacific/Samoa", "Pacific/Tahiti", "Pacific/Tarawa", "Pacific/Tongatapu", "Pacific/Truk", "Pacific/Wake", "Pacific/Wallis", "Pacific/Yap", "Poland", "Portugal", "ROC", "ROK", "Singapore", "Turkey", "UCT", "US/Alaska", "US/Aleutian", "US/Arizona", "US/Central", "US/East-Indiana", "US/Eastern", "US/Hawaii", "US/Indiana-Starke", "US/Michigan", "US/Mountain", "US/Pacific", "US/Samoa", "UTC", "Universal", "W-SU", "WET", "Zulu", "localtime"];
 let chartTz = localStorage.getItem("tv_tz") || "UTC";
 if (!TZ_LIST.includes(chartTz)) chartTz = "UTC";
 function currentTz() { return chartTz; }
 function tzShortLabel() {
-  return {"UTC":"UTC", "Asia/Kolkata":"IST", "America/New_York":"New York", "Europe/London":"London"}[chartTz] || chartTz;
+  const special56 = {"UTC":"UTC", "Asia/Kolkata":"IST", "America/New_York":"New York", "Europe/London":"London"};
+  if (special56[chartTz]) return special56[chartTz];
+  return String(chartTz).split("/").pop().replace(/_/g, " "); // Section 56: e.g. Asia/Kathmandu -> Kathmandu
 }
+function tzOffsetMin56(zone) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {timeZone: zone, timeZoneName: "shortOffset"}).formatToParts(new Date());
+    const tzn = (parts.find(pt => pt.type === "timeZoneName") || {}).value || "";
+    const m = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(tzn);
+    if (!m) return zone === "UTC" ? 0 : null;
+    return (m[1] === "-" ? -1 : 1) * (parseInt(m[2], 10) * 60 + (m[3] ? parseInt(m[3], 10) : 0));
+  } catch(e) { return null; }
+}
+function tzLabel56(zone, off) {
+  const city = String(zone).split("/").pop().replace(/_/g, " ");
+  const sign = off < 0 ? "-" : "+";
+  const a = Math.abs(off), hh = Math.floor(a / 60), mm = a % 60;
+  return "(UTC" + sign + hh + (mm ? ":" + String(mm).padStart(2, "0") : "") + ") " + city;
+}
+function populateCsTz56() {
+  const sel = document.getElementById("csTzSel");
+  if (!sel) return;
+  if (sel.options.length > 100) { sel.value = chartTz; return; } // pehle se bhara hai
+  const entries = [];
+  for (const z of TZ_LIST) {
+    if (z === "UTC") continue;
+    const off = tzOffsetMin56(z);
+    if (off == null) continue;
+    entries.push({z, off, label: tzLabel56(z, off)});
+  }
+  entries.sort((a, b) => a.off - b.off || a.label.localeCompare(b.label));
+  sel.innerHTML = "";
+  const add56 = (val, txt) => { const o = document.createElement("option"); o.value = val; o.textContent = txt; sel.appendChild(o); };
+  add56("UTC", "UTC");
+  entries.forEach(e => add56(e.z, e.label));
+  sel.value = chartTz;
+}
+setTimeout(populateCsTz56, 0); // load ke baad idle me, settings pehli baar khulne se pehle taiyaar
 
 const qp = new URLSearchParams(location.search);
 const state = {
@@ -2048,7 +2242,12 @@ const IND_SVG = {
 };
 function renderIndLegend() {
   const el = document.getElementById("indLegend"); if (!el) return;
-  if (settings.cs && settings.cs.indLegendShow === false) { el.innerHTML = ""; el.style.display = "none"; return; }
+  const csI60 = settings.cs || {};
+  const iOn60 = (k, d) => csI60[k] !== undefined ? csI60[k] !== false : d;
+  const showT60 = iOn60("indTitlesOn", csI60.indLegendShow !== false);
+  const showA60 = iOn60("indArgsOn", true);
+  const showV60 = iOn60("indLegendValues", true);
+  if (!showT60 && !showA60 && !showV60) { el.innerHTML = ""; el.style.display = "none"; return; } // Section 60
   el.style.display = "";
   const keys = activeIndKeys();
   if (!keys.length) { el.innerHTML = ""; el.classList.remove("collapsed"); return; }
@@ -2058,9 +2257,9 @@ function renderIndLegend() {
     const m = IND_LEGEND_META[key]; if (!m) return;
     const hid = indHidden(key);
     html += `<div class="ind-lrow${hid ? " hidden-ind" : ""}" data-indkey="${key}">` +
-      `<span class="ind-ltitle" data-act="settings" title="${m.title} — Settings kholo">${m.title}</span>` +
-      (indParamsText(key) ? `<span class="ind-lparams" title="${indParamsText(key)}">${indParamsText(key)}</span>` : "") +
-      ((!settings.cs || settings.cs.indLegendValues !== false) && indValueText(key) ? `<span class="ind-lval">${indValueText(key)}</span>` : "") +
+      (showT60 ? `<span class="ind-ltitle" data-act="settings" title="${m.title} — Settings kholo">${m.title}</span>` : "") +
+      (showA60 && indParamsText(key) ? `<span class="ind-lparams" title="${indParamsText(key)}">${indParamsText(key)}</span>` : "") +
+      (showV60 && indValueText(key) ? `<span class="ind-lval">${indValueText(key)}</span>` : "") +
       `<span class="ind-lacts">` +
       `<button type="button" data-act="eye" title="${hid ? "Show indicator" : "Hide indicator"}">${hid ? IND_SVG.eyeOff : IND_SVG.eye}</button>` +
       `<button type="button" data-act="gear" title="Settings">${IND_SVG.gear}</button>` +
@@ -2235,15 +2434,100 @@ document.addEventListener("click", e => {
   });
 })();
 
+/* ===== Section 60: Status line rendering (Logo / market dot / Title modes / chart+bar+day values / volume) ===== */
+function prevBarClose60(c) {
+  const arr = state.candles; if (!arr || !arr.length || !c) return null;
+  let lo = 0, hi = arr.length - 1, ix = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (arr[mid].time === c.time) { ix = mid; break; } if (arr[mid].time < c.time) lo = mid + 1; else hi = mid - 1; }
+  if (ix >= 0) return ix > 0 ? arr[ix - 1].close : null;
+  let b = null; for (let i = 0; i < arr.length; i++) { if (arr[i].time < c.time) b = arr[i]; else break; }
+  return b ? b.close : null;
+}
+function dayChange60() {
+  const arr = state.candles; if (!arr || arr.length < 2) return null;
+  const last = arr[arr.length - 1];
+  const ds = t => { try { return new Date(t * 1000).toLocaleDateString("en-CA", {timeZone: chartTz}); } catch(e) { return new Date(t * 1000).toDateString(); } };
+  const td = ds(last.time);
+  for (let i = arr.length - 2; i >= 0; i--) { if (ds(arr[i].time) !== td) return {from: arr[i].close, to: last.close}; }
+  return null;
+}
+function marketOpen60() {
+  try {
+    const s = String(state.symbol || "").toUpperCase();
+    if (isCrypto(s)) return true;
+    const now = new Date(), wd = now.getDay();
+    const mins = d => d.getHours() * 60 + d.getMinutes();
+    if (/\.NS$|\.BO$/.test(s) || s.startsWith("^NSE") || s.startsWith("^BSE")) {
+      if (wd === 0 || wd === 6) return false;
+      const m = mins(new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"})));
+      return m >= 555 && m <= 930; // NSE 9:15-15:30 IST
+    }
+    if (s === "XAUUSD" || s === "GC=F" || (s.includes("USD") && !isCrypto(s) && !s.includes("="))) {
+      if (wd === 6) return false;
+      if (wd === 0 && now.getUTCHours() < 21) return false;
+      if (wd === 5 && now.getUTCHours() >= 21) return false;
+      return true;
+    }
+    if (wd === 0 || wd === 6) return false;
+    const m = mins(new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"})));
+    return m >= 570 && m <= 960; // US 9:30-16:00 ET
+  } catch(e) { return true; }
+}
 function setLegend(c) {
   if (!c) { $("legend").innerHTML = ""; return; }
-  const chg = c.open ? (c.close-c.open)/c.open*100 : 0;
+  const csL = settings.cs || {};
+  const lgOn = (k, dflt) => (csL[k] !== undefined ? csL[k] !== false : dflt);
+  const legacyOff = csL.showLegend === false;
+  const logoOn = lgOn("logoOn", !legacyOff), titleOn = lgOn("titleOn", !legacyOff), mktOn = lgOn("marketStatusOn", !legacyOff);
+  const chartValsOn = lgOn("chartValuesOn", !legacyOff), barChgOn = lgOn("barChangeOn", !legacyOff);
+  const volOn = lgOn("volumeOn", false), dayChgOn = lgOn("dayChangeOn", false);
+  const chg = c.open ? (c.close - c.open) / c.open * 100 : 0;
   const cls = chg >= 0 ? "up" : "down";
-  $("legend").innerHTML =
-    `<span class="sym">${displaySymbol(state.symbol)}</span> <span class="ex">· ${state.tf} · ${state.exchange || ""}</span>` +
-    `<span class="badge">${state.source === "Binance" ? "LIVE" : "MARKET"}</span><br>` +
-    `<span class="lab">O</span> <span class="${cls}"><b>${fmt(c.open)}</b></span> &nbsp;<span class="lab">H</span> <span class="${cls}"><b>${fmt(c.high)}</b></span> &nbsp;<span class="lab">L</span> <span class="${cls}"><b>${fmt(c.low)}</b></span> &nbsp;<span class="lab">C</span> <span class="${cls}"><b>${fmt(c.close)}</b></span> &nbsp;<span class="${cls}"><b>${chg>=0?"+":""}${chg.toFixed(2)}%</b></span>` +
-    ` &nbsp;<span class="lab">Vol</span> <b>${fmtCompact(c.volume)}</b> <span id="cdTimer" class="lab"></span>`;
+  let line1 = "";
+  if (logoOn) {
+    const lgTxt = String(state.exchange || state.source || "?").trim().slice(0, 3).toUpperCase() || "?";
+    line1 += `<span class="lg-logo" title="${state.source || state.exchange || ""}">${lgTxt}</span>`;
+  }
+  if (mktOn) {
+    const open60 = marketOpen60();
+    line1 += `<span class="lg-dot ${open60 ? "open" : "closed"}" title="${open60 ? "Market Open" : "Market Closed"}"></span>`;
+  }
+  if (titleOn) {
+    let tTxt = displaySymbol(state.symbol);
+    const nm60 = (typeof NAME_MAP !== "undefined" && NAME_MAP[state.symbol]) || "";
+    const tmode = csL.titleMode || "name";
+    if (nm60 && tmode === "name") tTxt = nm60;
+    else if (nm60 && tmode === "symbolName" && nm60 !== tTxt) tTxt = tTxt + " · " + nm60;
+    if (line1) line1 += " ";
+    line1 += `<span class="sym">${tTxt}</span> <span class="ex">· ${state.tf} · ${state.exchange || ""}</span>`;
+  }
+  if (line1) line1 += ` <span class="badge">${state.source === "Binance" ? "LIVE" : "MARKET"}</span>`;
+  let line2 = "";
+  if (chartValsOn) {
+    line2 += `<span class="lab">O</span> <span class="${cls}"><b>${fmt(c.open)}</b></span> &nbsp;<span class="lab">H</span> <span class="${cls}"><b>${fmt(c.high)}</b></span> &nbsp;<span class="lab">L</span> <span class="${cls}"><b>${fmt(c.low)}</b></span> &nbsp;<span class="lab">C</span> <span class="${cls}"><b>${fmt(c.close)}</b></span>`;
+  }
+  if (barChgOn) {
+    const pc60 = prevBarClose60(c);
+    if (pc60) {
+      const dAbs = c.close - pc60, dPct = pc60 ? dAbs / pc60 * 100 : 0;
+      if (line2) line2 += " &nbsp;";
+      line2 += `<span class="${dAbs >= 0 ? "up" : "down"}"><b>${dAbs >= 0 ? "+" : "-"}${fmt(Math.abs(dAbs))} (${dPct >= 0 ? "+" : "-"}${Math.abs(dPct).toFixed(2)}%)</b></span>`;
+    }
+  }
+  if (volOn) {
+    if (line2) line2 += " &nbsp;";
+    line2 += `<span class="lab">Vol</span> <b>${fmtCompact(c.volume)}</b>`;
+  }
+  if (dayChgOn) {
+    const dc60 = dayChange60();
+    if (dc60 && dc60.from) {
+      const dAbs = dc60.to - dc60.from, dPct = dAbs / dc60.from * 100;
+      if (line2) line2 += " &nbsp;";
+      line2 += `<span class="lab">Day</span> <span class="${dAbs >= 0 ? "up" : "down"}"><b>${dAbs >= 0 ? "+" : "-"}${fmt(Math.abs(dAbs))} (${dPct >= 0 ? "+" : "-"}${Math.abs(dPct).toFixed(2)}%)</b></span>`;
+    }
+  }
+  line2 += ` <span id="cdTimer" class="lab"></span>`;
+  $("legend").innerHTML = (line1 ? line1 + "<br>" : "") + line2;
   updateCountdown();
 }
 let lastHdrPrice = null;
@@ -2873,6 +3157,7 @@ function syncCsHexLabels() {
   });
 }
 function syncCsControls(cs) {
+  populateCsTz56(); // Section 56: poori timezone list ensure karo
   const setV = (id, v) => { const el = $(id); if (el && v) el.value = v; };
   const setC = (id, v) => { const el = $(id); if (el) el.checked = !!v; };
   setV("csUpBody", cs.upBody); setV("csUpBorder", cs.upBorder); setV("csUpWick", cs.upWick);
@@ -2883,8 +3168,15 @@ function syncCsControls(cs) {
   setC("csWatermarkChk", cs.watermark); setC("csCountdownChk", cs.countdown);
   setC("csHighLowChk", cs.highLow); setC("csPriceLineChk", cs.priceLine);
   setC("csBodyOnChk", cs.bodyOn !== false); setC("csBorderOnChk", cs.borderOn !== false); setC("csWickOnChk", cs.wickOn !== false);
-  setC("csColorPrevChk", cs.colorPrevClose); setC("csShowLegendChk", cs.showLegend !== false);
-  setC("csIndLegendShowChk", cs.indLegendShow !== false); setC("csIndLegendValuesChk", cs.indLegendValues !== false);
+  setC("csColorPrevChk", cs.colorPrevClose);
+  setC("csLogoChk", cs.logoOn !== false); setC("csTitleChk", cs.titleOn !== false);
+  setC("csMktStatusChk", cs.marketStatusOn !== false); setC("csChartValuesChk", cs.chartValuesOn !== false);
+  setC("csBarChangeChk", cs.barChangeOn !== false); setC("csVolumeChk", cs.volumeOn === true);
+  setC("csDayChangeChk", cs.dayChangeOn === true); setC("csBuySellChk", cs.buySellOn !== false);
+  setC("csIndTitlesChk", cs.indTitlesOn !== false); setC("csIndArgsChk", cs.indArgsOn !== false);
+  setC("csIndLegendValuesChk", cs.indLegendValues !== false);
+  const tms60 = $("csTitleModeSel"); if (tms60) tms60.value = cs.titleMode || "name";
+  const tch60 = $("csTitleChk"); if (tms60 && tch60) tms60.disabled = !tch60.checked; // Section 60
   setC("csAlertSoundChk", cs.alertSound !== false);
   const ps = $("csPrecisionSel"); if (ps) ps.value = (cs.precision == null ? "" : String(cs.precision));
   const setR = (id, vid, v) => { const el = $(id); if (el) el.value = v; const lb = vid ? $(vid) : null; if (lb) lb.textContent = v + "%"; };
@@ -2917,8 +3209,10 @@ function previewChartSettings() {
   applyTheme();
   applyCandleColors();
   if (volumeSeries) try { volumeSeries.setData(state.candles.map(volPoint)); } catch(e) {}
-  const lgPrev = $("legend"); if (lgPrev) lgPrev.style.display = draftCs.showLegend === false ? "none" : "";
+  const lgPrev = $("legend"); if (lgPrev) lgPrev.style.display = legendAnyOn60(draftCs) ? "" : "none";
+  applyBuySell60(draftCs); // Section 60
   if (typeof renderIndLegend === "function") renderIndLegend();
+  if (typeof setLegend === "function" && state.candles && state.candles.length) setLegend(state.candles[state.candles.length - 1]); // Section 60: toggles ka live effect
   drawDrawings();
 }
 function markCustomPreset() {
@@ -2954,14 +3248,18 @@ function closeChartSettings(commit) {
     if (csSnapshot.tz && csSnapshot.tz !== chartTz) { chartTz = csSnapshot.tz; try { localStorage.setItem("tv_tz", chartTz); } catch(e) {} if (typeof syncTzMenu === "function") syncTzMenu(); if (typeof applyChartTz === "function") applyChartTz(); }
     settings.paperQtyDefault = csSnapshot.paperQtyDefault;
     if ($("paperQty") && csSnapshot.paperQtyDefault != null) $("paperQty").value = csSnapshot.paperQtyDefault;
-    const lgC = $("legend"); if (lgC) lgC.style.display = (settings.cs && settings.cs.showLegend === false) ? "none" : "";
+    const lgC = $("legend"); if (lgC) lgC.style.display = legendAnyOn60(settings.cs) ? "" : "none"; applyBuySell60(settings.cs); // Section 60
     draftCs = null; draftTheme = null; draftPreset = null;
     syncLegacySettingsControls();
     applyTheme();
     buildAll();
+    if (typeof setLegend === "function" && state.candles && state.candles.length) setLegend(state.candles[state.candles.length - 1]); // Section 60: Cancel par legend content bhi snapshot ke hisab se refresh
   }
   csSnapshot = null;
   $("settingsModal").classList.remove("open");
+  const tm59 = $("csTemplateMenu"); if (tm59) tm59.hidden = true;
+  const tb59 = $("csTemplateBtn"); if (tb59) tb59.classList.remove("open");
+  const sd59 = $("csTplSaveModal"); if (sd59) sd59.classList.remove("open"); // Section 59
 }
 function cancelChartSettings() { closeChartSettings(false); }
 $("settingsBtn").addEventListener("click", openChartSettings);
@@ -2998,8 +3296,30 @@ function syncCsNewControls() {
   if (ns) ns.textContent = (window.Notification ? ("Permission: " + Notification.permission) : "Notifications supported nahi");
 }
 bindCsCheck("csBodyOnChk", "bodyOn"); bindCsCheck("csBorderOnChk", "borderOn"); bindCsCheck("csWickOnChk", "wickOn");
-bindCsCheck("csShowLegendChk", "showLegend"); bindCsCheck("csIndLegendShowChk", "indLegendShow");
-bindCsCheck("csIndLegendValuesChk", "indLegendValues"); bindCsCheck("csAlertSoundChk", "alertSound");
+bindCsCheck("csAlertSoundChk", "alertSound");
+/* ===== Section 60: Status line controls (Instrument + Indicators) ===== */
+bindCsCheck("csLogoChk", "logoOn"); bindCsCheck("csTitleChk", "titleOn"); bindCsCheck("csMktStatusChk", "marketStatusOn");
+bindCsCheck("csChartValuesChk", "chartValuesOn"); bindCsCheck("csBarChangeChk", "barChangeOn");
+bindCsCheck("csVolumeChk", "volumeOn"); bindCsCheck("csDayChangeChk", "dayChangeOn"); bindCsCheck("csBuySellChk", "buySellOn");
+bindCsCheck("csIndTitlesChk", "indTitlesOn"); bindCsCheck("csIndArgsChk", "indArgsOn");
+bindCsCheck("csIndLegendValuesChk", "indLegendValues");
+if ($("csTitleChk")) $("csTitleChk").addEventListener("change", e => { const s60 = $("csTitleModeSel"); if (s60) s60.disabled = !e.target.checked; });
+if ($("csTitleModeSel")) $("csTitleModeSel").addEventListener("change", e => { if (!draftCs) return; draftCs.titleMode = e.target.value; previewChartSettings(); });
+function legendAnyOn60(cs) {
+  cs = cs || {};
+  const on = (k, d) => cs[k] !== undefined ? cs[k] !== false : d;
+  return on("logoOn", cs.showLegend !== false) || on("titleOn", cs.showLegend !== false) || on("marketStatusOn", cs.showLegend !== false)
+    || on("chartValuesOn", cs.showLegend !== false) || on("barChangeOn", cs.showLegend !== false)
+    || on("volumeOn", false) || on("dayChangeOn", false);
+}
+function applyBuySell60(cs) {
+  const el = $("chartBuySell"); if (!el) return;
+  el.hidden = !(cs ? (cs.buySellOn !== undefined ? cs.buySellOn !== false : true) : true);
+}
+if ($("cbBuy")) $("cbBuy").addEventListener("click", () => { if (typeof paperTrade === "function") paperTrade(1); });
+if ($("cbSell")) $("cbSell").addEventListener("click", () => { if (typeof paperTrade === "function") paperTrade(-1); });
+applyBuySell60(settings.cs);
+const lgInit60 = $("legend"); if (lgInit60 && !legendAnyOn60(settings.cs)) lgInit60.style.display = "none"; // Section 60
 if ($("csColorPrevChk")) $("csColorPrevChk").addEventListener("change", e => { if (!draftCs) return; draftCs.colorPrevClose = e.target.checked; previewChartSettings(); buildAll(); });
 if ($("csPrecisionSel")) $("csPrecisionSel").addEventListener("change", e => { if (!draftCs) return; draftCs.precision = e.target.value; previewChartSettings(); buildAll(); });
 if ($("csTzSel")) $("csTzSel").addEventListener("change", e => { chartTz = e.target.value; try { localStorage.setItem("tv_tz", chartTz); } catch(err) {} syncTzMenu(); applyChartTz(); });
@@ -3034,13 +3354,105 @@ function setDraftTheme(t) {
 }
 $("thDark").addEventListener("click", () => setDraftTheme("dark"));
 $("thLight").addEventListener("click", () => setDraftTheme("light"));
-const presetEl = $("presetSel");
-if (presetEl) presetEl.addEventListener("change", e => {
-  draftPreset = e.target.value; settings.preset = draftPreset;
-  const p = PRESETS[draftPreset];
-  if (p && draftCs) { draftCs.upBody = p.up; draftCs.upBorder = p.up; draftCs.upWick = p.up; draftCs.downBody = p.down; draftCs.downBorder = p.down; draftCs.downWick = p.down; syncCsControls(draftCs); }
+/* ===== Section 59: TradingView-style chart templates — Template button menu (Save as… / Apply defaults / saved templates) ===== */
+const escHtml59 = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function loadChartTpls59() {
+  try { const a = JSON.parse(localStorage.getItem("tv_chart_templates") || "[]"); return Array.isArray(a) ? a.filter(t => t && t.name) : []; }
+  catch(e) { return []; }
+}
+function saveChartTpls59(list) {
+  try { localStorage.setItem("tv_chart_templates", JSON.stringify(list)); } catch(e) {}
+}
+function renderTplMenu59() {
+  const listEl = $("csTplList"), divEl = $("csTplDiv");
+  if (!listEl) return;
+  const tpl = loadChartTpls59();
+  listEl.innerHTML = "";
+  tpl.forEach((t, i) => {
+    const row = document.createElement("button");
+    row.type = "button"; row.className = "cs-tpl-item cs-tpl-row";
+    const nm = document.createElement("span"); nm.textContent = t.name;
+    const del = document.createElement("span"); del.className = "cs-tpl-del"; del.textContent = "✕"; del.title = "Template delete karo";
+    del.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const l2 = loadChartTpls59(); l2.splice(i, 1); saveChartTpls59(l2); renderTplMenu59();
+      toast(`Template "<b>${escHtml59(t.name)}</b>" delete ho gaya`);
+    });
+    row.appendChild(nm); row.appendChild(del);
+    row.addEventListener("click", () => { applyChartTpl59(t); toggleTplMenu59(false); });
+    listEl.appendChild(row);
+  });
+  if (divEl) divEl.hidden = tpl.length === 0;
+}
+function toggleTplMenu59(force) {
+  const m = $("csTemplateMenu"), b = $("csTemplateBtn");
+  if (!m) return;
+  const show = force !== undefined ? force : m.hidden;
+  if (show) renderTplMenu59();
+  m.hidden = !show;
+  if (b) b.classList.toggle("open", show);
+}
+function applyChartTpl59(t) {
+  if (!draftCs || !t) return;
+  const base = csDefaultsFor(draftTheme || settings.theme, t.preset && PRESETS[t.preset] ? t.preset : "tv");
+  draftCs = Object.assign(base, JSON.parse(JSON.stringify(t.cs || {})));
+  draftPreset = t.preset && PRESETS[t.preset] ? t.preset : "custom";
+  settings.preset = draftPreset;
+  syncCsControls(draftCs);
   previewChartSettings();
-});
+  toast(`Template "<b>${escHtml59(t.name)}</b>" apply ho gaya — OK dabao save karne ke liye`);
+}
+function applyDefaultTpl59() {
+  if (!draftCs) return;
+  const d = csDefaultsFor(draftTheme || settings.theme, "tv");
+  ["upBody","upBorder","upWick","downBody","downBorder","downWick","bgMode","bgColor","bgColor2","gridVertColor","gridHorzColor","bodyOn","borderOn","wickOn"].forEach(k => { draftCs[k] = d[k]; });
+  draftPreset = "tv"; settings.preset = "tv";
+  syncCsControls(draftCs);
+  previewChartSettings();
+  toast("Default template apply ho gaya — OK dabao save karne ke liye");
+}
+function closeSaveTpl59() {
+  const sd = $("csTplSaveModal"); if (sd) sd.classList.remove("open");
+}
+function openSaveTpl59() {
+  const sd = $("csTplSaveModal"), inp = $("csTplNameInput");
+  if (!sd) return;
+  if (inp) inp.value = "";
+  sd.classList.add("open");
+  setTimeout(() => { if (inp) inp.focus(); }, 50);
+}
+function doSaveTpl59() {
+  const inp = $("csTplNameInput");
+  const name = inp ? inp.value.trim() : "";
+  if (!name) { toast("Template ka naam likho pehle", "err"); if (inp) inp.focus(); return; }
+  if (!draftCs) return;
+  const list = loadChartTpls59();
+  const snap = {name: name, preset: draftPreset || settings.preset || "custom", cs: JSON.parse(JSON.stringify(draftCs))};
+  const ix = list.findIndex(t => t.name === name);
+  if (ix >= 0) list[ix] = snap; else list.push(snap);
+  saveChartTpls59(list);
+  closeSaveTpl59();
+  renderTplMenu59();
+  toast(`Template "<b>${escHtml59(name)}</b>" save ho gaya`, "ok");
+}
+if ($("csTemplateBtn")) $("csTemplateBtn").addEventListener("click", e => { e.stopPropagation(); toggleTplMenu59(); });
+if ($("csTplDefaults")) $("csTplDefaults").addEventListener("click", () => { applyDefaultTpl59(); toggleTplMenu59(false); });
+if ($("csTplSaveAs")) $("csTplSaveAs").addEventListener("click", () => { toggleTplMenu59(false); openSaveTpl59(); });
+if ($("csTplSaveBtn")) $("csTplSaveBtn").addEventListener("click", doSaveTpl59);
+if ($("csTplCancelBtn")) $("csTplCancelBtn").addEventListener("click", closeSaveTpl59);
+if ($("csTplSaveX")) $("csTplSaveX").addEventListener("click", closeSaveTpl59);
+if ($("csTplNameInput")) $("csTplNameInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); doSaveTpl59(); } });
+document.addEventListener("pointerdown", e => {
+  const m = $("csTemplateMenu");
+  if (m && !m.hidden && !e.target.closest(".cs-tpl-wrap")) toggleTplMenu59(false);
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const sd = $("csTplSaveModal");
+  if (sd && sd.classList.contains("open")) { e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); closeSaveTpl59(); return; }
+  const m = $("csTemplateMenu");
+  if (m && !m.hidden) { e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); toggleTplMenu59(false); }
+}, true);
 $("lastPriceChk").addEventListener("change", e => { settings.lastPrice = e.target.checked; previewChartSettings(); });
 $("scaleSel").addEventListener("change", e => { settings.scaleMode = e.target.value; previewChartSettings(); });
 $("autoScaleChk").addEventListener("change", e => { settings.autoScale = e.target.checked; previewChartSettings(); });
@@ -7227,7 +7639,7 @@ $("layoutLoad").addEventListener("click", () => {
   if (!d) { toast("Pehle koi layout save karo", "err"); return; }
   Object.assign(settings, d.settings || {});
   saveSettings();
-  $("presetSel").value = PRESETS[settings.preset] ? settings.preset : "custom"; $("lastPriceChk").checked = settings.lastPrice !== false;
+  const ps59 = $("presetSel"); if (ps59) ps59.value = PRESETS[settings.preset] ? settings.preset : "custom"; $("lastPriceChk").checked = settings.lastPrice !== false; // Section 59: select gaya, guard rakha
   draftTheme = settings.theme; draftPreset = settings.preset; draftCs = csEffective(); syncCsControls(draftCs);
   $("scaleSel").value = settings.scaleMode || "normal"; $("autoScaleChk").checked = settings.autoScale !== false;
   applyTheme(); syncIctBtn();
@@ -7582,6 +7994,199 @@ function tickClock() {
 }
 setInterval(tickClock, 1000); tickClock();
 setInterval(updateCountdown, 500);
+
+
+/* ================= Section 55: TradingView-style color picker =================
+   Saare color inputs par swatch button + TV palette popup (80 colors + recent + custom + opacity).
+   Native input hidden rehta hai (value source of truth) — picker value set karke
+   'input'/'change' dispatch karta hai, isliye saare purane handlers waise ke waise chalte hain. */
+(function initTvColorPicker55() {
+  const PALETTE55 = [
+    ["#ffffff","#dbdbdb","#b8b8b8","#9c9c9c","#808080","#636363","#464646","#222222","#000000","#000000"],
+    ["#f23645","#ff9800","#ffeb3b","#4caf50","#089981","#00bcd4","#2962ff","#673ab7","#9c27b0","#e91e63"],
+    ["#fccbcd","#ffe0b2","#fff9c4","#c8e6c9","#ace5dc","#b2ebf2","#bbd9fb","#d1c4e9","#e1bee7","#f8bbd0"],
+    ["#faa1a4","#ffcc80","#fff59d","#a5d6a7","#70ccbd","#80deea","#90bff9","#b39ddb","#ce93d8","#f48fb1"],
+    ["#f77c80","#ffb74d","#fff176","#81c784","#42bda8","#4dd0e1","#5b9cf6","#9575cd","#ba68c8","#f06292"],
+    ["#f7525f","#ffa726","#ffee58","#66bb6a","#22ab94","#26c6da","#3179f5","#7e57c2","#ab47bc","#ec407a"],
+    ["#b22833","#f57c00","#fbc02d","#388e3c","#056656","#0097a7","#1848cc","#512da8","#7b1fa2","#c2185b"],
+    ["#801922","#e65100","#f57f17","#1b5e20","#00332a","#006064","#0c3299","#311b92","#4a148c","#880e4f"]
+  ];
+  const EXCLUDE55 = {"fbColorInput": 1, "fbFillInput": 1, "tvColorCustom55": 1};
+  const link55 = new WeakMap(); // input -> {btn, range}
+  const pop = document.createElement("div");
+  pop.id = "tvColorPop55"; pop.className = "tv-color-pop"; pop.hidden = true;
+  pop.innerHTML = '<div class="tv-color-grid"></div><div class="tv-color-divider"></div>' +
+    '<div class="tv-color-recentrow"><div class="tv-color-recents"></div>' +
+    '<button type="button" class="tv-color-add" title="Custom color">+</button></div>' +
+    '<div class="tv-color-opacityrow"><label>Opacity</label>' +
+    '<input type="range" class="tv-color-oprange" min="0" max="100" step="1" value="100">' +
+    '<span class="tv-color-pctwrap"><input class="tv-color-pct" value="100">%</span></div>';
+  document.body.appendChild(pop);
+  const gridEl = pop.querySelector(".tv-color-grid");
+  const recentsEl = pop.querySelector(".tv-color-recents");
+  const addBtn = pop.querySelector(".tv-color-add");
+  const opRow = pop.querySelector(".tv-color-opacityrow");
+  const opRange = pop.querySelector(".tv-color-oprange");
+  const pctEl = pop.querySelector(".tv-color-pct");
+  const customInp = document.createElement("input");
+  customInp.type = "color"; customInp.id = "tvColorCustom55"; customInp.value = "#2962ff";
+  customInp.className = "tv-color-native-hidden";
+  document.body.appendChild(customInp);
+  let target55 = null, range55 = null;
+  function hexA55(c, a) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(c || "");
+    if (!m) return c;
+    const n = parseInt(m[1], 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function recents55() { try { return JSON.parse(localStorage.getItem("tv_recent_colors") || "[]"); } catch(e) { return []; } }
+  function renderRecents55() {
+    recentsEl.innerHTML = "";
+    recents55().forEach(hex => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tv-color-cell tv-color-recent"; b.dataset.hex = hex;
+      b.style.background = hex; b.title = hex;
+      b.addEventListener("click", () => applyColor55(hex, true));
+      recentsEl.appendChild(b);
+    });
+  }
+  function pushRecent55(hex) {
+    hex = String(hex || "").toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(hex)) return;
+    const r = recents55().filter(c => c !== hex);
+    r.unshift(hex);
+    try { localStorage.setItem("tv_recent_colors", JSON.stringify(r.slice(0, 8))); } catch(e) {}
+    renderRecents55();
+  }
+  function syncBtn55(inp) {
+    const L = link55.get(inp); if (!L) return;
+    const c = String(inp.value || "#000000").toLowerCase();
+    let alpha = 1;
+    if (L.range) { const mx = parseFloat(L.range.max) || 100; alpha = Math.max(0, Math.min(1, (parseFloat(L.range.value) || 0) / mx)); }
+    L.btn.classList.toggle("checker", alpha < 0.999);
+    const fill = L.btn.querySelector(".tv-sw-fill");
+    if (fill) fill.style.background = hexA55(c, alpha);
+    L.btn.dataset.color = c;
+  }
+  function fire55(el) {
+    el.dispatchEvent(new Event("input", {bubbles: true}));
+    el.dispatchEvent(new Event("change", {bubbles: true}));
+  }
+  function setInput55(inp, hex) { inp.value = hex; fire55(inp); syncBtn55(inp); }
+  function markSel55() {
+    const cur = target55 ? String(target55.value || "").toLowerCase() : "";
+    gridEl.querySelectorAll(".tv-color-cell").forEach(b => b.classList.toggle("sel", b.dataset.hex === cur));
+  }
+  function applyColor55(hex, closeAfter) {
+    if (!target55) return;
+    setInput55(target55, hex);
+    pushRecent55(hex);
+    markSel55();
+    if (closeAfter) closePop55();
+  }
+  function setOpacity55(pct) {
+    if (!range55) return;
+    const mx = parseFloat(range55.max) || 100;
+    const v = Math.max(0, Math.min(mx, Math.round(isFinite(pct) ? pct : 0)));
+    range55.value = String(v);
+    fire55(range55);
+    opRange.value = String(v);
+    pctEl.value = String(v);
+    if (target55) syncBtn55(target55);
+  }
+  function closePop55() { pop.hidden = true; target55 = null; range55 = null; }
+  function openPop55(inp, btn) {
+    target55 = inp;
+    const L = link55.get(inp);
+    range55 = L ? L.range : null;
+    if (range55) {
+      opRow.style.display = "flex";
+      const mx = parseFloat(range55.max) || 100;
+      opRange.max = String(mx);
+      opRange.value = String(Math.round(parseFloat(range55.value) || 0));
+      pctEl.value = opRange.value;
+    } else {
+      opRow.style.display = "none";
+    }
+    renderRecents55();
+    markSel55();
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const pw = pop.offsetWidth || 300, ph = pop.offsetHeight || 320;
+    let left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8));
+    let top = r.bottom + 6;
+    if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 6);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+  PALETTE55.forEach(row => row.forEach(hex => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tv-color-cell"; b.dataset.hex = hex;
+    b.style.background = hex; b.title = hex;
+    b.addEventListener("click", () => applyColor55(hex, true));
+    gridEl.appendChild(b);
+  }));
+  addBtn.addEventListener("click", () => { if (!target55) return; customInp.value = target55.value; customInp.click(); });
+  customInp.addEventListener("input", () => { if (target55) { target55.value = customInp.value; target55.dispatchEvent(new Event("input", {bubbles: true})); syncBtn55(target55); } });
+  customInp.addEventListener("change", () => {
+    if (!target55) return;
+    const hex = customInp.value;
+    setInput55(target55, hex);
+    pushRecent55(hex);
+    closePop55();
+  });
+  opRange.addEventListener("input", () => setOpacity55(parseInt(opRange.value, 10) || 0));
+  pctEl.addEventListener("change", () => setOpacity55(parseFloat(pctEl.value) || 0));
+  document.addEventListener("pointerdown", e => {
+    if (pop.hidden) return;
+    if (pop.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".tv-color-swatch")) return;
+    closePop55();
+  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) closePop55(); });
+  window.addEventListener("resize", () => { if (!pop.hidden) closePop55(); });
+  function enhance55(inp) {
+    if (!inp || inp.dataset.tvEnhanced) return;
+    if (EXCLUDE55[inp.id]) return;
+    if (inp.closest && inp.closest("#tvColorPop55")) return;
+    inp.dataset.tvEnhanced = "1";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tv-color-swatch" + (inp.classList.contains("sm") ? " sm" : "") +
+      (inp.id === "dpColorInput" ? " dp" : "") + (inp.id === "fbPopCustom" ? " fbp" : "");
+    btn.title = inp.title || "Color";
+    const fill = document.createElement("span");
+    fill.className = "tv-sw-fill";
+    btn.appendChild(fill);
+    inp.parentNode.insertBefore(btn, inp);
+    inp.classList.add("tv-color-native-hidden");
+    const wrap = (inp.closest && inp.closest(".pos-colorwrap,.cs-gridctl")) || inp.parentElement;
+    const range = wrap ? wrap.querySelector('input[type="range"]') : null;
+    link55.set(inp, {btn, range});
+    btn.addEventListener("click", () => {
+      if (!pop.hidden && target55 === inp) closePop55();
+      else openPop55(inp, btn);
+    });
+    inp.addEventListener("input", () => syncBtn55(inp));
+    inp.addEventListener("change", () => syncBtn55(inp));
+    syncBtn55(inp);
+  }
+  function scan55(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('input[type="color"]').forEach(enhance55);
+  }
+  scan55(document);
+  new MutationObserver(muts => {
+    muts.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.matches && n.matches('input[type="color"]')) enhance55(n);
+      scan55(n);
+    }));
+  }).observe(document.body, {childList: true, subtree: true});
+  setInterval(() => {
+    document.querySelectorAll('input[type="color"][data-tv-enhanced="1"]').forEach(syncBtn55);
+  }, 700);
+})();
 
 applyTheme();
 applyChartTz();
