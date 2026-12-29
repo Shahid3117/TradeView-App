@@ -156,3 +156,1701 @@ Tumhare detailed spec ke hisab se ye sab add kiya gaya (sab kuch localStorage me
 **Deployment files:** `nextjs-api-route.ts` (Next.js App Router catch-all route — Vercel par `/api/klines`, `/api/yahoo`, `/api/tickers` free Binance/Yahoo data ke saath) aur `SETUP.md` (local run + Render/Railway/Vercel free deploy ke exact steps) add kiye gaye.
 
 **Imandari wali baatein (same as before):** Pine Script nahi hai (ready-made visual strategies + kaam ke indicators hain); ICT/SMC calculations simplified visual versions hain (poori institutional logic nahi); free data history limited hai; MCX Gold ₹ feed direct free nahi milta — XAUUSD spot (Binance Tether Gold) + GC=F futures diya gaya hai.
+
+---
+
+## 9. Deep History — 2015–2026 ka Purana Intraday Data (Is Update Me)
+
+Internet chhan kar free (bina API key) archives jode gaye hain taaki **Random Bar / Date... / First available date** chahe 2015 ki baat ho, us samay ka chart khul jaye (server us date ke aas-paas ~800 pehle + ~2200 baad ke candles lata hai):
+
+**HistData.com M1 archive (Gold/Forex):** XAUUSD **2009 se**, Silver (XAGUSD) aur Forex pairs (EURUSD, GBPUSD, USDINR...) **2000 se** — yearly zip (~4MB) fetch karke requested timeframe (1m/3m/5m/15m/30m/1h/2h/4h) me aggregate hota hai. Volume is archive me 0 hota hai, isliye deep window me volume flat dikhega. Timestamps EST (UTC-5) se UTC convert hote hain.
+
+**Bitstamp (Crypto):** BTCUSD **2011 se** available hai — jab Random/Date Binance listing (BTCUSDT Aug 2017) se pehle ki date par jaye, to Bitstamp se asal purana data khulta hai (e.g. BTC 5m June 2015 exact).
+
+**Date... jump upgrade:** Agar date loaded chart ke range se bahar hai (jaise 2018 ki koi date), to app us date ka deep window load karke wahi se replay shuru kar deta hai — pehle sirf loaded candles me jump hota tha.
+
+**First available date upgrade:** Ab ye 2015 ki window load karke sabse pehle available bar se khulta hai (symbol jitna purana available hai utna hi).
+
+**Imandari wali baatein:** Poora 11 saal ka 5-minute data ek saath (~1 million candles) browser me load karna practical nahi hai — TradingView bhi hissa-hissa load karta hai, isliye yahan bhi date ke aas-paas ka window khulta hai. Indian/US stocks (RELIANCE, AAPL...) ka purana **intraday** data kisi free source par nahi milta (Yahoo 60 din tak deta hai) — unpar Daily/Weekly timeframe par 2015 tak ka data khulta hai, intraday par recent data se random hoga aur note dikhega. Dukascopy datafeed is IP se rate-limit (429) ho raha tha, isliye use server me nahi joda — HistData usi kaam ke liye kaafi hai.
+
+---
+
+## 10. Backtest Date Range + Timeframe Switch par Replay Preservation (Is Update Me)
+
+**Backtest From/To date:** Strategy Tester me ab **From date / To date** fields hain. Date loaded chart ke andar ho to usi hisse par backtest chalta hai; purani date (2015–2026) ho to server us range ka data load karke chart bhi usi period par le aata hai (markers dikhne ke liye), phir backtest chalata hai. Range data sources: Gold/Forex intraday HistData M1 archive, Crypto Binance (listing ke baad) / Bitstamp (listing se pehle, BTCUSD 2011 se), Stocks/Indices Daily Yahoo period. Zyada badi range par pehle 60000 candles load hote hain aur note dikhta hai. Dono date khaali chhodne par purani tarah poore loaded chart par backtest hota hai. Date fields symbol/timeframe badalne par bhi nahi badalte (sirf pehli baar loaded range se auto-bharte hain).
+
+**Timeframe switch par replay bacha rehna:** Agar Bar Replay chal raha ho (chart purani date par cut ho) aur user timeframe (jaise 5m → 15m) ya symbol badle, to chart ab LIVE latest data par nahi udta — replay wahi date par restore ho jata hai (agar wo date naye timeframe ke loaded data me hai to seedha wahi se, warna us date ki window load karke). Yehi Backtest ke fetched date-range view par bhi lagu hota hai. **Live** button dabane par replay hamesha ki tarah band hokar live chart par hi jaata hai.
+
+---
+
+## 11. TradingView Layout Replica + Saare Tools Working (Is Update Me)
+
+Screenshot jaisa layout: **default theme light** (naye users ke liye; purane saved preference walo ke liye Settings me Light toggle), light theme me bhi **left drawing toolbar aur neeche wali status bar kaali strips** (screenshot jaisi), right side **kaali icon rail** (Watchlist / Alerts / Objects buttons — click karne par sidebar usi tab par khulta hai), replay bar ke right corner me **✕ close button**.
+
+**Har tool working check karke joda gaya:**
+- **Timeframes:** screenshot wale **45m aur 3h** naye jode (Binance par ye intervals nahi hote — 15m/1h se aggregate hoke aate hain, test pass: BTC 45m gap 2700s, 3h gap 10800s). HistData/Bitstamp/Yahoo paths me bhi 45m/3h support.
+- **Undo/Redo buttons** top bar me (pehle sirf Ctrl+Z/Y tha).
+- **💾 Layout button** — Settings modal seedha khulta hai jahan Layout save/load/delete hai.
+- **Trade button** — Backtest panel ko Paper Trading tab par kholta hai.
+- **Zoom tool** (left toolbar me magnifier icon) — chart par drag karke us hisse ko bada dekho (dashed selection box ke saath).
+- **Range presets** status bar me: **1D 5D 1M 3M 6M YTD 1Y 5Y All** — chart ka visible hissa utne din/saal tak zoom karte hain.
+- Left toolbar ke saare maujuda tools pehle se working hain: Cursor, Trendline, Ray, Horizontal/Vertical line, Rectangle, Parallel Channel, Fibonacci, Text, Measure, Magnet, Lock, Hide (eye), Delete (trash).
+
+**Imandari wali baatein:** Ye TradingView ki pixel-perfect copy nahi hai (apna original code + free data hai) — layout aur tools usi style me kaam karte hain. Brush (freehand) aur Pattern jaise kuch TV drawing tools hamari engine me nahi hain, isliye unke buttons lagaye hi nahi gaye (dead button nahi rakha). "Upgrade" jaisa paid button bhi nahi hai — app poori free hai, saare tools bina payment chalte hain. Bitstamp ke 2h/4h/1w aggregation me ek purana bug (bucket minutes galat the) bhi is update me fix hua.
+
+---
+
+## 12. Select Starting Point Menu — Spec ke Hisab se Final Polish (Is Update Me)
+
+Menu pehle se tha; is update me spec ki har detail match ki gayi:
+- **Bar:** mouse ke saath neeli vertical line (✂ tag ke saath) chalti hai, aur line ke **right side ke candles par halka dim shade** dikhta hai taaki pehle se pata chale kaunsi candles chhupengi. Click par chart usi bar par cut hokar replay shuru hota hai.
+- **Date...:** dark card-style picker (title "Jump to date", ✕ + Cancel + Select buttons) jisme **inline message** live update hota hai — future date par laal warning aur Select ruk jayega; loaded range ke andar ki date par hari ✓ message; loaded range se bahar ki date par "data load hoga, na ho to pehla available bar khulga" wala message. Calender icon me left-arrow bhi add hua.
+- **First available date:** dataset ki sabse pehli candle se replay (aage ke saare candles hidden, replay step-ready).
+- **Random bar:** window me ~800 pehle + ~2200 baad ke candles aate hain isliye dono ends par buffer built-in hai; fallback path me bhi shuru ke ~80 aur aakhri ~40 candles skip hote hain.
+- **Band hona:** menu/picker bahar click se band hota hai, aur **Escape** dabane se bhi (pehle Escape sirf Bar-picking cancel karta tha). Replay me indicators hamesha sirf cut-point tak ke candles par compute hote hain (future leak nahi), aur toolbar ke saare controls (Play/Pause, Step, Speed, Live/✕) har starting-point method ke baad synced rehte hain.
+
+---
+
+## 13. Drawing Tools — TradingView Auto-Deselect Workflow (Is Update Me)
+
+- **Auto-reset (default):** Koi bhi drawing tool (Trendline, Ray, H/V Line, Rectangle, Channel, Fib, Text, Measure) se drawing complete hote hi tool deactivate hokar **Cursor/Pointer mode** active ho jata hai. Nayi bani hui drawing visible aur selected rehti hai (properties panel khula, drag handles ready) — bina extra click ke turant pan/zoom/move ho sakta hai, duplicate drawing nahi banegi.
+- **Stay in Drawing Mode toggle:** Left toolbar ke sabse neeche pencil icon button. ON karne par tool har drawing ke baad active rehta hai (lagatar multiple shapes); OFF (default) par auto-reset hota hai. Toggle ki setting browser me save rehti hai. ON hone par bhi Escape ya dusra tool select karne se mode badal jata hai.
+- **Escape / Right-click cancel:** Drawing mode me Escape dabane ya right-click karne se adhoori drawing cancel hokar Cursor active ho jata hai (right-click par browser ka context menu bhi nahi aata). Right-click Bar-picking (replay) ko bhi cancel karta hai.
+- **Zoom tool repair:** Pichhle update me parallel edits ki race ki wajah se Zoom tool ke kuch hisse (declaration, mousedown/mousemove branches) file me nahi lage the — is update me poora verify karke jode gaye. Ab Zoom drag-select sahi kaam karta hai aur Zoom mode auto-reset nahi hota (lagatar zoom kar sakte ho, Escape se wapas Cursor).
+
+**Imandari wali baat:** Brush/Arrow/Long-Short Position jaise tools hamari drawing engine me nahi hain, isliye unke buttons nahi hain — jo tools hain un sab par upar wala workflow lagu hai.
+
+---
+
+## 14. Bar Replay "Date..." — Go to Date Modal Fix (Is Update Me)
+
+**Bug ki wajah:** Purane chhote picker par ek document-level click handler tha jo Date... button ke usi click par modal ko turant band kar deta tha (click ko "bahar ka click" samajh leta tha). Isliye Date... dabane par kuch khulta hi nahi tha.
+
+**Ab poora TradingView-style modal hai:**
+- **Date... click:** dropdown band hota hai aur screen ke center me dark modal khulta hai — backdrop overlay ke saath, chart canvas ke upar (z-index 500), kabhi peeche nahi chhupta.
+- **Header:** "Select date" + upar-right × button.
+- **Inputs:** alag **Date** (`YYYY-MM-DD`, calendar picker se choose ya type karo) aur **Time** (`HH:mm`, 24-hour) — browser/chart ke local timezone me.
+- **Footer:** Cancel aur neela **Go to** button. Enter dabane par bhi Go to chalta hai.
+- **Nearest-bar snap:** Weekend/holiday/market-close ki date daalo to chart uske baad wali pehli available candle par rukta hai (exact minute na ho tab bhi). Modal me live preview dikhta hai: "✓ Nearest available bar: <date/time>".
+- **Range validation:** Future ya newest candle se aage ki date par modal band nahi hota — andar hi laal message: "⚠ Date is outside available data range: <shuru date> to <aakhri date>". Loaded range se pehle ki purani date (2015–2026) par message batata hai ki Go to dabane par server se us samay ka data load hoga (na mile to pehla available bar) — ye purani deep-history feature barkarar hai.
+- **Valid date par:** modal band, saari future candles hidden (no leak), chart selected bar ko **center** karke rukta hai, Replay ON — Play/Pause/Step turant available.
+- **Band hona:** ×, Cancel, backdrop par click, ya Escape — sab se band. Modal ke andar typing/click chart shortcuts trigger nahi karte (event propagation roki gayi hai).
+- Saath me chhota fix: `TF_SECONDS` me 45m/3h entries jo pehle race me reh gayi thi, jod di gayi.
+
+**Test:** JS syntax OK; served file disk se match; snap logic simulation pass (gap ke andar ki date → agli available bar); window endpoint (BTC 15m, Jun-2019) 2997 bars sahi.
+
+---
+
+## 15. XAUUSD Broker Feeds — OANDA / FOREXCOM / FXCM (5m, 2010–2026) (Is Update Me)
+
+**Imandari wali headline baat:** Teeno brokers ka *exact* 2010–2026 5-minute archive free/bina-login/public publicly uplabdh **nahi** hai — FXCM ka official Historical Data Downloader FXCM account (free practice account = login + API token) maangta hai, OANDA ka archive API token maangta hai, aur FOREX.com ka koi public candle archive nahi mila. TradingView datafeed se OANDA data milta hai lekin sirf rolling ~5000 bars (2010 tak nahi). Isliye spec ke hisab se gaps ke liye **closest verified free archive** use kiya gaya hai aur har feed par label laga hai — koi fake candles nahi banti, archive me jahan gap hai wahan gap hi dikhega.
+
+**Jo source actually use ho raha hai (teeno feeds ke liye, verified):**
+- **Deep history (2010–2026):** HistData.com XAUUSD M1 archive (2009-03 se, bina login). Server saal ka M1 zip fetch karke requested timeframe (5m/15m/1H/4H...) me aggregate karta hai. Sorted, duplicate-free (clean), weekend/holiday gaps natural preserved, koi artificial flat candles nahi. Volume: HistData M1 archive me volume field nahi hota, isliye deep-history candles par volume 0 dikhega.
+- **Recent/live candles:** XAUUSD wala hi path (Binance Tether Gold, fallback Yahoo GC=F) — source label chart par saaf dikhta hai.
+- **Daily+ purana data:** Yahoo GC=F (source label me saaf likha aata hai).
+- Check kiye gaye lekin use nahi kiye: Dukascopy ticks (2003 se free, hourly file verified mili lekin ek window ke liye saikdon requests lagti hain — practical nahi); Kaggle/Hugging Face XAU 5m dataset (2004–2025 maujud hai lekin ek bahut badi JSONL file + broker provenance unknown — Render/browser limits par fit nahi); getdata-finance GitHub sample (sirf recent 2026 data).
+
+**Exact numbers (archive gin kar verify kiye gaye, 2010-01-01 → 2026):**
+
+| Feed | Deep-history source | Pehli 5m candle (UTC) | Aakhri 5m candle (UTC)* | Total 5m candles (2010–2026) |
+|---|---|---|---|---|
+| `OANDA:XAUUSD` | HistData XAUUSD M1 (verified fallback) | 2010-01-03 23:00 | 2026-11-13 21:55 | 11,89,808 |
+| `FOREXCOM:XAUUSD` | HistData XAUUSD M1 (verified fallback) | 2010-01-03 23:00 | 2026-11-13 21:55 | 11,89,808 |
+| `FXCM:XAUUSD` | HistData XAUUSD M1 (verified fallback) | 2010-01-03 23:00 | 2026-11-13 21:55 | 11,89,808 |
+
+*Teeno feeds ek hi verified fallback archive share karte hain, isliye numbers identical hain — ye teeno ke alag broker tapes nahi hain. *Aakhri date archive ki publication lag ki wajah se hai: HistData ka Nov-2026 monthly file 13 Nov tak ka hai aur Dec-2026 file abhi published nahi tha (fetch ke samay). Recent chart Binance proxy se live chalta hai.
+
+**Missing/gap ranges (fake fill nahi kiya gaya):**
+- **2023 Apr–Jul:** HistData 2023 archive me ye mahine partial hain (normal ~5,700–6,300 5m bars/mahina ki jagah Apr 3,804 / May 4,530 / Jun 4,332 / Jul 4,212). Poore 2023 me 61,794 bars (normal saal ~71,000). In mahinon me chart par gaps dikhenge — data invent nahi kiya gaya.
+- Baaki saal (2010–2022, 2024, 2025) lagbhag 70,600–72,000 5m bars/saal, weekend gaps natural.
+
+**Integration:**
+- Symbol Search me teeno feeds added (search "XAUUSD" ya "OANDA" type karo, Gold category me bhi milte hain), Watchlist ticker price bhi chalta hai.
+- Switching broker symbol chart reload karta hai; Bar Replay ke chaaron options (Bar / Date... / First available date / Random bar) window endpoint se kaam karte hain — 2010 aur 2015 centers par test pass (5m gap exactly 300s, 15m/1H/4H aggregation sahi). Backtest From/To range bhi in feeds par chalta hai (Jan-2010 range test pass).
+- Browser freeze nahi hoga: poora 11.9 lakh bars browser me load nahi hota — replay window ek time par ~2,300 5m bars load karta hai, range max 60,000 bars/server chunk me.
+
+**Test summary:** Normal 5m (1000 bars, teeno feeds), window Jun-2015 (2318 bars, teeno), window Jun-2010 (2342 bars), range Jan-2010 (1402 bars), HTF 15m/1H/4H gaps exact (900/3600/14400), daily Jun-2012 (GC=F fallback, label saaf), tickers teeno feeds.
+
+---
+
+## 16. Random Bar — TradingView Blind-Backtest Behaviour (Is Update Me)
+
+- **Timer reset sabse pehle:** "Random bar" dabate hi purana playback timer band (`stopReplayPlay()`) hota hai — naye jump se pehle koi step nahi chalega. Dropdown band hota hai (pehle se tha).
+- **Loaded dataset me pick (replay/window chal raha ho):** `pickRandomIdx()` loaded dataset (active symbol + timeframe, jaise OANDA:XAUUSD 5M) me se random index pick karta hai — **pehle 150 candles skip** (spec ke 100–200 buffer range me) aur **aakhri 75 skip** (50–100 range) taaki peeche structure/POI analyze karne ko mile aur aage play karne ko price action bacha rahe. Dobara Random dabane par pick **hamesha current bar se alag** hoti hai (reroll + last-resort guard).
+- **Fresh live chart par:** sirf haal ke ~1000 bars loaded hote hain, isliye pehle ki tarah server se random-date window load hoti hai (2015–2026; gold/broker feeds par 2010 se) — us window dataset me center se pehle ~985 aur baad ~1779 bars mile (test: OANDA 5M, Sep-2018), yani buffers spec se bade. Window select karte samay aakhri ~120 bars ka back-buffer bhi rakha gaya hai, aur current bar wali date dobara select ho to center khiska diya jata hai.
+- **Blind state:** selected bar ke **baad ki saari candles hidden** — chart aur indicators sirf cut-point tak ke data par chalte hain (enterReplay slice + buildAll purani hi design, hamesha se future-leak-free).
+- **Visual fit:** chart aise scroll hota hai ki selected bar **right side** par ho, right me ~35 bars ka khaali whitespace (TradingView jaisa) — `positionChartRightOfBar()`. Play/Pause/Step/Speed/Live controls turant ready.
+- **Timeframe switch:** replay ke dauran 5M → 15M → 1H karne par chart **wahi timestamp** par restore hota hai (replayAnchor system, pehle se maujud aur broker feeds par bhi kaam karta hai kyunki window endpoint broker symbols ko support karta hai) — future reveal nahi hota.
+- **Chhota dataset edge:** buffers proportionally ghate jate hain — 250 bars par front 50/back 37, 50 bars par 10/7, 5 bars par 1/0 — hamesha valid in-bounds index, middle ke aas-paas pick, crash nahi. Server fail fallback par bhi wahi picker lagta hai.
+- **Test:** picker simulation pass (len 1000 → range exactly 150–924, current bar kabhi pick nahi, len 3000 → 150–2924, tiny lens 1–250 in-bounds + avoid respected); OANDA window buffers verify; JS syntax OK; served file disk se match.
+
+---
+
+## 17. Chart Interaction, Scales & Crosshair — TradingView Feel (Is Update Me)
+
+- **Wheel zoom:** Mouse wheel chart par upar/neeche scroll karne se time-axis cursor ke aas-paas zoom in/out hota hai, hovered candle anchored rehti hai (Lightweight Charts handleScale mouseWheel, ab explicitly on). Drawing mode me bhi wheel zoom chalta hai; chart pan sirf Cursor mode me hai taaki drawing clicks conflict na karein.
+- **Time axis drag:** Bottom time axis ko click-drag karke candles ki horizontal spacing stretch/compress hoti hai (axisPressedMouseMove).
+- **Price axis drag:** Right price axis ko upar/neeche drag karke candles ki height manually scale hoti hai; ye manual scale Auto-Scale ko temporarily band kar deta hai (TV jaisa).
+- **Reset — Alt+R / price-axis double-click:** Dono se Auto-Scale wapas ON (Settings checkbox bhi sync) aur view latest ~230 bars par clean reset. Pehle ye shortcuts the hi nahi; ab `KeyR` code se Alt+R (layout-safe) aur right axis zone me double-click detect hota hai.
+- **Crosshair:** Dashed horizontal + vertical lines (Normal mode — vertical bar-center par snap, horizontal exact price par). Dono axis labels ab **solid neele (#2962ff) pill badges** me — right axis par cursor ke exact price, bottom axis par hovered candle ki exact date/time.
+- **Legend OHLC:** Hovered candle ke O/H/L/C values ab candle direction ke rang me (bullish = teal/green, bearish = red) — pehle sirf % change color tha. Mouse leave par legend ab **latest visible candle** (visible range ke right edge) ki OHLC dikhata hai, aakhri data candle ki nahi — chart peeche scroll karke mouse bahar karo to legend wahi purani visible candle par rukta hai.
+
+**Test:** JS syntax OK; saare markers grep-verified; served file disk se match; health OK. (Wheel/drag feel browser me manually check karna hoga — library ke built-in behaviours explicitly enable kiye gaye hain.)
+
+---
+
+## 18. SMC/ICT Drawing Upgrade — Magnet, Rectangle, Fib, Long/Short + TF Persistence (Is Update Me)
+
+- **Magnet Weak/Strong:** Left toolbar ka magnet button ab Off → Weak → Strong cycle karta hai (setting save rehti hai, button par hover se current mode dikhta hai). **Strong:** har point nearest candle ke time + nearest OHLC (wick/body) par snap. **Weak:** sirf price snap, aur tabhi jab cursor nearest OHLC ke candle-range ke ~18% ke andar ho — warna point bilkul wahan jata hai jahan click kiya. Trendline/Ray/Fib/Rectangle/H-Line sab par lagu (evtTP pipeline).
+- **Rectangle (OB/FVG zones):** Properties panel me naya **Fill opacity slider** (0–70%), pehle se maujud color/border-color/border-style controls barkarar, aur **"Box text"** field — text box ke bilkul center me bold me dikhta hai (jaise "1H OB", "FVG", "LIQ").
+- **Fib Retracement:** Properties panel se **3 presets** — Default (8 levels), **ICT Core (0, 0.5 Equilibrium, 0.618, 0.786, 1)**, Minimal (0, 0.5, 1) — plus alag-alag **Level labels** aur **Price labels** toggles. 0.5 Equilibrium line thodi bold dikhti hai.
+- **Long & Short Position tools (naye):** Toolbar me do naye buttons. Pehla click **Entry**, dusra click **Stop Loss**; TP default **1:2 RR** se auto banta hai (properties panel se RR 1 / 1.5 / 2 / 2.5 / 3). Green profit box + red loss box par live labels: TP/SL prices, points distance, **R:R ratio** — aur **Risk ($)** set karo to **lot size** bhi dikhta hai (gold par 100 oz/lot ke hisab se, dusre symbols par approx label ke saath). TP box par click karke select/move bhi hota hai.
+- **TF persistence (asli bug-fix):** Pehle drawings `symbol_TF` key par save hoti thi — 1H par bana OB 15M par gayab ho jata tha. Ab storage sirf **symbol** par hai, aur har point exact **timestamp + price** me stored hai (pixel/index kabhi nahi). Purani per-TF drawings automatically merge/migrate ho jati hain. TF badalne par agar exact bar-time us TF me na ho (jaise 15M point 1H par ho) to coordinate ke liye nearest candle use hota hai lekin **stored point kabhi nahi badalta** — drawing hamesha exact price/time par anchored. Replay me future-anchored points waise hi hidden rehte hain (no leak).
+
+**Test:** JS syntax OK (beech me ek stray line pakdi aur hatayi, final check pass); posLevels math pass (long 2400/2380 RR2 → TP 2440; short RR2 → TP 2360; risk-0 guard); magnet simulation pass (strong snap time+OHLC, weak sirf paas ho to price-snap, off = free); served file disk se match.
+
+---
+
+## 19. Keyboard Shortcuts, Sessions Highlights & Timezone Selector (Is Update Me)
+
+**Keyboard shortcuts (input/modal focused hone par auto-disabled):**
+- `Space` — Replay Play/Pause toggle.
+- `→` (Right Arrow) — Replay me 1 candle step forward (playback pehle ruk jata hai); `Shift+→` — chal raha ho to pause, ruka ho to 1 step.
+- `Escape` — drawing cancel + Cursor reset, saare modals/menus/dropdowns band (search, indicators panel, timezone menu samait).
+- `Delete`/`Backspace` — selected drawing delete; `Ctrl+Z` / `Cmd+Z` undo; `Ctrl+Y` / `Cmd+Shift+Z` redo; `Alt+R` — Auto-Scale reset (pichhle update se).
+- Modal khula ho to bhi shortcuts band rehte hain (typing guard ke saath).
+
+**Sessions toggle (top toolbar):** "Sessions" button ON karne par chart background par low-opacity UTC bands — **Asia 00:00–05:00** (neela), **London 07:00–10:00** (teal), **New York 12:00–15:00** (orange) — har band par chhota sa label upar. Daily+ timeframes par bands nahi bante (matlab nahi). **Bar Replay me future session boxes nahi dikhte** kyunki bands sirf loaded (sliced) candles par bante hain.
+
+**Timezone selector (chart bottom-right):** Dark pill button live clock ke saath (jaise `🌐 UTC 14:32 ▾`) — click karne par menu: **UTC** (default), **IST (UTC+5:30)**, **New York (EST/EDT)**, **London (GMT/BST)**; DST Intl timezone database se automatically handle hota hai. Badalne par turant update hote hain: bottom time-axis labels, crosshair ka time label, replay neeli line ka tag, legend/replay date strings, aur **Replay "Date..." picker** (uska default + parse bhi selected timezone ki wall-time me hota hai). Candle timestamps (UTC) aur drawings bilkul nahi badalte — sirf display badalta hai. Choice browser me save rehti hai; footer clock bhi selected timezone dikhata hai.
+
+**Saath me ek safai:** file ke end par pehle se maujud ek duplicated tail fragment (doosra `</html>` ke baad) hataya gaya — koi behavior change nahi, file ab saaf single-end hai.
+
+**Test:** JS syntax OK; served file disk se match; TZ conversion simulation pass — IST +5:30, New York EST (17:00Z) vs EDT (16:00Z), London GMT (12:00Z) vs BST (11:00Z), picker roundtrip (13:15Z ↔ 09:15 NY) sahi.
+
+---
+
+## 20. UI Clean-up — Top-Bar Overlap, Unified Theme, Broker Labels, Footer, Watermark/Axis (2026-12-28)
+
+User ke 6 UI/layout bugs fix kiye gaye:
+
+1. **Top-bar overlap fix:** Symbol search ke right me jo duplicate price (`hdrPrice`/`hdrChange`)
+   overlap ho raha tha, woh hata diya gaya — chart ke legend me OHLC pehle se dikhta hai.
+   Top bar me ab sirf symbol naam + exchange bacha hai, aur flex gap badha diya gaya hai.
+   `updateHeader()` ab sirf internal price tracking karta hai (alerts/paper ke liye), DOM par price nahi likhta.
+2. **Theme unify (ek poori theme):** `body.light` me jo kaali strips force hoti thi
+   (left drawing toolbar, bottom statusbar) woh hata di gayi. Right rail ab `var(--panel2)` use karti hai.
+   Ab **Dark mode = poori UI dark** (`#131722` bg, `#1e222d` panels) aur **Light mode = poori UI light**
+   (`#ffffff` panels, `#e0e3eb` borders) — top bar, chart, left toolbar, right rail, bottom bar sab ek saath badalte hain.
+   Light mode me replay bar, Date modal aur timezone menu bhi light surface par aate hain.
+3. **Exchange labels sahi kiye:** Hardcoded `BINANCE` / `Tether` labels hata diye gaye hain.
+   Legend aur top bar me ab selected broker feed ka asli naam dikhta hai —
+   `OANDA`, `FOREX.com`, `FXCM` (server `/api/klines` ke `exchange` field se dynamic).
+   Crypto symbols (BTCUSDT aadi) par Binance naam sahi hi rehta hai kyunki data asal me Binance se aata hai.
+4. **Page bottom par raw JS leak fix:** HTML parser audit se verify kiya — ab page ke bahar (script tag ke
+   bahar) koi JS code text ke roop me render nahi hota; ek hi `</html>`, script tags balance me hain.
+   (Screenshot wala leak deployed purani copy par tha; naya upload isko khatm kar dega.)
+5. **Timeframe buttons sirf Top Bar me:** Bottom bar se duplicate timeframe group (1m…1M) hata diya gaya.
+   Timeframes ab sirf top bar me hain (Symbol Search aur Candle Style dropdown ke beech),
+   aur bottom bar me **sirf date-range presets** bache hain: 1D, 5D, 1M, 3M, 6M, YTD, 1Y, 5Y, All.
+6. **Watermark + axis labels saaf:** Watermark bahut halka kar diya gaya (opacity ~0.055) —
+   chart ke upar naam halka sa dikhta hai, candles par asar nahi.
+   Volume series ka last-price axis label band kar diya gaya (`lastValueVisible:false`),
+   taaki neeche right axis par `60.89` jaisa red label price ticks se overlap na ho.
+   Volume bars apne alag bottom pane me hi rehti hain.
+
+**Verification:** `node --check` OK; HTML-parser leak audit = NONE; `</html>` count = 1;
+footer me `data-tf` buttons = 0, top bar `#tfTop` maujood, `#rangeBtns` footer me maujood;
+API checks — OANDA: exchange `OANDA`, FOREXCOM: `FOREX.com`, FXCM: `FXCM`, BTCUSDT: `Binance`/`BINANCE`;
+disk==served md5 `b5c750812b991c0cef48d195c6473158`; `/health` OK. Server sirf exchange display naam
+badla gaya hai, data routing (HistData fallback) waisi ki waisi hai — 2015 window par bhi
+exchange `FOREX.com` hi dikhta hai.
+
+---
+
+## 21. Left Drawing Toolbar Rebuild — TradingView Flyout Groups + New Tools (2026-12-28)
+
+Poori left drawing toolbar TradingView style me rebuild ki gayi: grouped buttons + flyout sub-menus.
+Har group ka main icon last-used tool dikhata hai; hover (~350ms) ya chhote ▸ arrow par flyout khulta hai,
+selected tool par neela highlight + ✓ checkmark aata hai. Toolbar 48px compact hai, groups ke beech dividers,
+har button par tooltip. Last-used tool per group yaad rehta hai (localStorage).
+
+### Groups (top → bottom)
+
+1. **Cursor** — Crosshair (default), **Dot** (lines band, canvas dot), **Arrow** (lines band, system arrow),
+   **Eraser** (jis drawing par click/drag karo woh delete; Ctrl+Z se wapas).
+2. **Trend Lines flyout** — Trend Line, Ray, **Info Line** (line ke beech me price diff + % + angle label),
+   **Extended Line** (dono taraf extend), Horizontal Line, **Horizontal Ray** (point se right tak),
+   Vertical Line, Parallel Channel.
+3. **Fibonacci & Gann flyout** — Fib Retracement (pehle wale presets/label toggles waise hi),
+   **Trend-Based Fib Extension** (0.618 / 1 / 1.272 / 1.618 / 2.618 levels aage project),
+   **Pitchfork** (3 click — median line + 2 parallel lines).
+4. **Patterns flyout** — **XABCD / Harmonic** (5 click, X-A-B-C-D point labels),
+   **Head & Shoulders** (6 click, LS / Head / RS labels + dashed neckline),
+   **Elliott Impulse Wave** (5 click, circled 1-2-3-4-5 badges).
+5. **Prediction & Measurement flyout** — Long Position, Short Position (Entry/SL/TP boxes, live R:R,
+   points, risk-$ se lot size — pehle jaisa), **Price Range** (2 click — price diff + % box),
+   **Date Range** (2 click — bars count + time duration box).
+6. **Brushes & Shapes flyout** — **Brush** (freehand drag), **Highlighter** (moti translucent stroke),
+   Rectangle (fill opacity + centered text — "1H OB/FVG/LIQ"), **Circle**, **Triangle** (3 click),
+   **Path** (polyline clicks; double-click / Enter / right-click par finish, Escape = cancel).
+7. **Text & Annotation flyout** — Text, **Anchored Note** (pin + note box), **Callout** (leader line ke saath text box),
+   **Price Label** (right axis par pill label us price par).
+8. **Icons / Stickers flyout** — 12 emoji markers (⭐ 🔥 📈 📉 ⬆️ ⬇️ 🚩 💎 ⚡ 🎯 ✅ ❌) — choose karke chart par click lagao.
+9. **Measure (ruler)** — click-drag par price diff / % / bars / time label; **temporary hai** — agle chart click par
+   gayab ho jata hai (TradingView jaisa), drawing save nahi hoti. (Purani saved measure drawings pehle ki tarah dikhti hain.)
+10. **Zoom (magnifier)** — drag box = zoom in; Alt+R ya price-axis double-click = zoom out (pehle jaisa).
+11. **Magnet** — Off / Weak / Strong cycle; ON par points nearest candle ke OHLC par snap (pehle jaisa).
+12. **Stay in Drawing Mode (pencil+lock)** — OFF (default): har drawing ke baad auto-Cursor. ON: tool active rehta hai,
+    lagatar multiple drawings (pehle jaisa).
+13. **Lock All Drawings (padlock)** — global lock: existing drawings drag/resize/edit nahi hongi.
+14. **Hide All Drawings (eye)** — ek click me saari drawings chhupao/dikhao (clean price action ke liye).
+15. **Remove Objects (trash + flyout)** — "Remove drawings" / "Remove indicators" / "Remove drawings + indicators"
+    (indicators wala saare indicator series + ICT/Sessions overlay bhi hata deta hai).
+
+### Technical rules
+
+- Har drawing **exact timestamp + price** me store hoti hai (multi-point tools `pts` array me) — 1H par banaya
+  OB/pattern 15M/5M par bhi wahi anchored dikhta hai. Off-timeframe points nearest candle ke coordinate par render
+  hote hain; stored point kabhi mutate nahi hota. Replay me future-anchored drawings leak nahi hoti.
+- Properties panel: fill opacity + text ab Rectangle ke saath **Circle/Triangle** par bhi; text field
+  **Text/Note/Callout** par bhi live edit hota hai. Color/style/width sab types par kaam karta hai.
+- Undo/Redo (Ctrl+Z / Ctrl+Y), Ctrl+C/V copy-paste, Delete key, Objects tree (eye/delete per drawing),
+  Escape = cancel + Cursor — saare naye types ke saath kaam karte hain. Sirf symbol-wise localStorage me save
+  hota hai, TF key alag nahi (purana persistence model hi hai).
+
+### Verification
+
+- Playwright headless-browser test (25 checks): flyout items 32, group icons injected, arrow-click flyout open,
+  flyout se Ray select + checkmark, 2-click Ray creation, mode auto-reset to Cursor, Dot/Arrow/Cross cursor classes,
+  Brush freehand drag creation, Path clicks + double-click finish, 🔥 sticker placement, Measure temporary +
+  auto-dismiss + **no save**, Pitchfork 3-click, XABCD 5-click, **16 naye types ka render test bina kisi error ke**
+  (infoline/extline/hray/fibext/hs/elliott/pricerange/daterange/circle/triangle/highlighter/note/callout/pricelabel/icon),
+  localStorage persistence, trash flyout, **zero JS page errors** — sab PASS.
+  (Ek check — eraser click test me chart autoscale drift ke karan click line se thoda hat gaya tha;
+  alag se exact midpoint pixels par verify kiya: hitDrawing ne ray pakda aur eraser ne delete kiya ✓.)
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; har naye function ki single
+  definition check; disk==served md5 `35ec19f2f3cb204129dd01a16266a78b`.
+- Is round me server.py me koi change nahi — sirf `static/index.html` badla hai.
+
+---
+
+## 22. Symbol Search Modal — Centered Popup, All Symbols Upfront, Broker Tabs (2026-12-28)
+
+Top-left search ab chhota dropdown nahi hai — TradingView-style **centered Symbol Search modal** hai.
+
+- **Trigger:** top-bar search box par click/focus, ya chart focused ho to **Ctrl+K** / **"/"** shortcut.
+  Modal screen ke center me dim backdrop ke saath khulta hai (z-index 500), search input auto-focus hota hai,
+  placeholder: `Search symbol or broker...`.
+- **Header/Footer:** "Symbol Search" title + × close button; neeche hints — ↑↓ Navigate · Enter Open · Esc Close · Ctrl+K.
+- **Empty search = full list:** modal khulte hi UNIVERSE ke **saare 49 symbols** scrollable list me instantly
+  dikhte hain (blank bilkul nahi) — list app ke configured datasets se dynamically banti hai.
+- **Filter tabs (dynamic):** `All | OANDA | FOREX.com | FXCM` — tabs UNIVERSE me maujood broker feeds (colon wale
+  symbols) se apne aap generate hote hain; koi broker feed add ho to tab bhi aa jayega.
+- **Har row:** Symbol (bold) · Description (muted gray) · Range chip — gold broker feeds par `5M · 2010–2026`,
+  crypto par `1m–1M · Live`, forex par `5M–1D · 2016–2026`, indices/stocks par Yahoo tags — aur **broker badge**
+  right-aligned, color-coded (OANDA neela, FOREX.com teal, FXCM orange).
+- **Live filtering:** typing par turant filter, case-insensitive — symbol, description aur broker name teeno par
+  match hota hai (`oanda`, `fxcm`, `gold`, `xau` sab chalte hain; multiple words bhi).
+- **Selection:** row click, ya ↑/↓ (wrap-around navigation) + Enter. Chart turant load hota hai aur top-bar search
+  box, symbol naam/exchange, OHLC legend aur background watermark — sab chosen feed se sync ho jate hain
+  (loadSymbol ka existing sync path reuse hota hai, koi hardcoded naam nahi). Modal band ho jata hai.
+- **No match:** "No symbols found matching your search" message dikhta hai, uske neeche purani feature wala
+  "Open 'query' as custom symbol" row bhi rehta hai (koi bhi Yahoo ticker seedha khol sakte ho).
+- **Close:** × button, backdrop par click, ya Escape — teeno tareeke kaam karte hain.
+  Modal input `stopPropagation` karta hai, isliye modal ke andar typing (jaise "5" dabana) chart ke shortcuts /
+  timeframe keys kabhi trigger nahi karti.
+- Broker gold entries ki description ab "Gold Spot / U.S. Dollar" hai, isliye topbar/legend me sahi label dikhta
+  hai — jaise `FOREX.com · Gold Spot / U.S. Dollar` (badge broker ka, naam description ka).
+
+### Verification
+
+- Playwright headless-browser test (27 checks): modal open on click, input auto-focus, empty→49 rows,
+  tabs exactly [All, OANDA, FOREX.com, FXCM], filter 'oanda'→1 row, 'gold'→8 rows, row me description +
+  `5M · 2010–2026` chip + OANDA badge, no-match message, FOREX.com tab→sirf FOREXCOM:XAUUSD + badge "FOREX.com",
+  All tab restore, ↑↓ wrap nav + Enter → ETHUSDT load + top input/watermark sync, modal me "5" typing se
+  timeframe unchanged, Escape close, Ctrl+K open, backdrop-click close, row-click → FOREXCOM:XAUUSD load,
+  "/" shortcut open — **sab PASS**. (3 checks pehle test-timing race ki wajah se fail hue the — fetch complete
+  hone se pehle legend padh liya gaya tha; sahi wait ke saath alag se re-verify kiya: symExch =
+  "FOREX.com · Gold Spot / U.S. Dollar", legend/watermark/top-input = FOREXCOM:XAUUSD, 1000 candles loaded,
+  zero JS page errors.)
+- Screenshot se visual confirm: centered modal, dim backdrop, tabs, range chips, color-coded badges — sab sahi.
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; purane dropdown references
+  (sDrop/srList/searchCat) zero; disk==served md5 `bf8926ea4ebc7073fcd2c77cdb20fdcb`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+---
+
+## 23. Floating Drawing Toolbar — Draggable Panel on Selection + Settings Modal (2026-12-28)
+
+Kisi bhi drawing (trendline, rectangle/OB/FVG, fib, text, long/short, patterns, brush — sab) ko select karte hi
+chart ke upar ek compact **floating toolbar** aa jata hai. Purana right-side fixed properties panel ab iska
+**Settings modal** hai.
+
+- **Positioning:** Default chart ke top-center par dikhta hai. **⋮⋮ grip** pakad kar kahin bhi drag karo —
+  position yaad rehti hai (`tv_floatpos`), chart resize par andar clamp ho jata hai. Empty chart par click ya
+  **Escape** → toolbar hide + object deselect.
+- **Color controls:** 8 quick swatches (selected rang par ring highlight) + **LINE** color picker (custom rang).
+  Zone types (Rectangle / Circle / Triangle / Channel / Fib / Price Range / Date Range) par alag **FILL** color
+  picker + **opacity slider** (0–70%) bhi aata hai — fills ab `fillColor` + `fillOpacity` dono respect karti hain
+  (pehle fills sirf line color ka fixed alpha use karti thi).
+- **Line Width & Style:** dropdowns — **1px / 2px / 3px / 4px** aur **Solid / Dashed / Dotted**.
+  Har change turant chart par live dikhta hai aur localStorage me save ho jata hai.
+- **Settings button (sliders icon):** quick settings modal khulta hai — purana properties panel hi hai, ab modal
+  form me: andar ka **text edit** ("1H OB", "FVG" …), fill opacity, **Fib preset + level/price label toggles**,
+  Long/Short ka R:R + risk $, color/style/width, Duplicate/Delete. Neeche **Done** button hai; × ya backdrop se
+  bhi band hota hai — aur modal band karne par **selection bacha rehta hai** (sirf settings band hoti hai).
+- **Per-drawing Lock (padlock):** sirf USI ek drawing ko lock karta hai (`locked` flag) — locked drawing select
+  to hoti hai (floatbar dikhta hai, unlock wahin se hota hai) par drag ya handle-drag bilkul nahi hota.
+  Left toolbar wale global lock se alag hai.
+- **Duplicate (copy icon):** drawing ki thodi offset clone banti hai aur nayi copy turant selected aa jati hai —
+  wahi se drag karke jahan chahiye le jao (copy unlocked aati hai).
+- **Delete (trash):** turant delete; Ctrl+Z se wapas aata hai (pehle jaisa undo stack).
+- **Persistence:** har change exact timestamp+price wali drawing par hi lagta hai aur save hota hai — timeframe
+  switch (15m → 1H → 5M) par bhi colors/width/style/text bilkul waise ke waise rehte hain.
+
+### Verification
+
+- Playwright headless-browser test **33/33 PASS**: floatbar hidden initially → trendline banate hi open +
+  top-center position verified, 8 swatches, fill controls sirf zone types par, width 3 apply+save, dashed style,
+  red swatch + custom `#00c853` color, rect par orange fill + 40% opacity, settings modal open + "1H OB" text +
+  Done (selection bacha), fib ICT preset + panel-× (modal band, selection bacha), lock ON → drag attempt par
+  points bilkul unchanged, unlock, duplicate (offset + reselect), grip drag (225px move) + position persisted,
+  15m→1h switch par drawing JSON identical (timestamps/colors/width/style sab same), re-select par width sync,
+  Escape → deselect+hide, trash delete+hide. **Zero JS page errors.**
+- Screenshots se visual confirm: floatbar (grip, swatches, LINE/FILL, 3px Dashed, icons), settings modal
+  (opacity floatbar se synced 40%), chart par applied styles (green dashed trendline, orange "1H OB" rect).
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; har naye function/id ki
+  single-definition check; disk==served md5 `315276f69c7facd8af13d6dbdc80d0a8`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+---
+
+## 24. Chart Right-Click Context Menu — Price-Aware + Object-Aware (2026-12-28)
+
+Chart canvas par right-click karne se ab TradingView-style sleek context menu khulta hai (browser ka default
+menu band). Menu cursor ki position par khulta hai aur screen edges ke paas **upar/left flip** ho jata hai —
+kabhi overflow nahi hota (viewport 1400×900 par dono directions verified).
+
+- **Reset chart view** (right side `Alt+R` hint) — purana resetChartView, clean zoom/auto-scale reset.
+- **Copy price** — right-click wali jagah ki exact price (jaise `48,742.76`) clipboard me copy + toast
+  confirmation ("Price copy ho gaya"). Secure-context clipboard API, fallback ke saath.
+- **Add horizontal line** (price hint ke saath) — usi price par turant horizontal line drawing banti hai,
+  selected ho jati hai (floatbar aa jata hai), save hoti hai.
+- **Add alert** (price hint ke saath) — alert modal usi price se pre-filled khulta hai; condition (above/below)
+  last close ke hisab se auto-set hoti hai.
+- *(Divider)* **Lock all drawings / Unlock all drawings** — label current global lock state ke hisab se badalta
+  hai; left toolbar wale lock button se hi sync hota hai (ek hi state).
+- **Remove drawings** — saari drawings delete (snapshot + undo support: Ctrl+Z se wapas).
+- *(Divider)* **Settings...** — Chart Settings modal (theme, candle colors, scales aadi) khulta hai.
+
+### Object-aware section
+
+Agar right-click seedha kisi drawn object (trendline/rect/fib/text/…) par pada ho to menu ke sabse upar
+us object ke quick actions aate hain — **Clone**, **Lock/Unlock** (us ek drawing ka per-drawing lock),
+**Delete** (red) — har item ke right me object ka type naam (jaise "Trendline") hint me dikhta hai.
+Object select bhi ho jata hai (floatbar dikhta hai) taaki actions ke baad editing continue kar sako.
+
+### Close behavior
+
+Left-click outside, Escape, item select, chart scroll (wheel), ya window resize — menu band ho jata hai.
+Drawing modes me right-click ka purana behavior waise ka waise hai: adhoori drawing cancel (+ Cursor),
+Path mode me right-click = path finish. Bar Replay picker me right-click = pick cancel.
+
+### Verification
+
+- Playwright headless-browser test **31/31 PASS**: menu open on right-click, core items + numeric price hints,
+  empty area par koi object section nahi, Add-line → hline created + selected + menu closed, Copy price →
+  clipboard me asli price (read-back verified) + toast, Add alert → modal prefilled clicked price se,
+  corner flip (bottom-right se menu viewport ke andar, upar flip), wheel-close, object menu Clone/Lock/Delete
+  + "Trendline" hints, context Lock → drawing locked, dobara right-click → "Unlock", context Delete → object
+  gone, Lock all → `drawLock` true + toolbar button active, menu label "Unlock all" me badla, Settings... →
+  settingsModal open, Reset chart view → latest bars par wapas, left-click outside close, Remove drawings →
+  sab clear + Ctrl+Z undo restore, drawing-mode right-click regression (cancel, menu nahi khulta).
+  Alag se horizontal flip bhi verified (watchlist hide karke right-edge click: menu left flip, viewport ke andar).
+  **Zero JS page errors.** Screenshot se visual confirm (object menu + floatbar + applied hline).
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; disk==served md5
+  `47429baca9580a379adb8e9d41ee2a96`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+---
+
+## 25. Chart Settings Modal — 3 Tabs, Live Preview, Cancel/Revert, localStorage (2026-12-28)
+
+Purane simple settings modal ko TradingView-style **Chart Settings** modal se replace kiya gaya hai — top-right
+toolbar ke **⚙ gear button** se khulta hai (right-click context menu ka "Settings..." aur Layouts 💾 button bhi
+yahi modal kholte hain). Modal hamesha dark-themed (app light theme me ho tab bhi), centered, left sidebar me
+3 tabs: **Symbol**, **Canvas**, **Scales & Lines**. Footer: **Reset to Defaults** (left, red), **Cancel**, **OK**.
+
+- **Live preview + Cancel revert:** Modal khulne par current settings ka snapshot liya jata hai. Koi bhi change
+  chart par turant preview hota hai (candles, background, grid, watermark, countdown, price line sab live) —
+  lekin `localStorage` me kuch save nahi hota. **OK** dabane par hi saari settings `tv_settings.cs` me save hoti
+  hain. **Cancel** (ya ✕, ya backdrop click, ya Escape) dabane par snapshot restore ho jata hai aur chart purane
+  look par wapas — candle colors tak rebuild hokar.
+- **Reset to Defaults:** Draft ko factory defaults par reset karke preview dikhata hai (TV green/red candles,
+  grid on theme colors, watermark on, countdown on, price line on, scale normal). OK dabane par save hota hai,
+  Cancel dabane par purani custom settings bachi rehti hain.
+
+### Symbol tab
+
+- Candle colors preset dropdown (purane presets rakhe hain: TV/Blue/Purple/Teal + nayi **Custom** entry —
+  koi bhi manual color badlo to preset auto "Custom" ho jata hai).
+- **Bullish Candle:** Body, Border, Wick — teeno ke alag color pickers (hex value bhi dikhta hai).
+- **Bearish Candle:** Body, Border, Wick — alag pickers.
+- Apply: candlestick series ke `upColor/downColor`, `borderUpColor/borderDownColor` (+ borderVisible on),
+  `wickUpColor/wickDownColor` live update hote hain. Hollow candles me bullish body halki transparent rehti hai
+  (hollow definition), border/wick picker colors hi use hote hain. Volume bars bhi naye body colors le lete hain.
+
+### Canvas tab
+
+- **Background:** Theme Dark/Light segmented (purana wala, background/grid colors theme ke hisab se set hote
+  hain) + **Solid / Gradient** style toggle. Solid me ek color picker; Gradient me dusra "bottom color" picker
+  bhi aata hai aur chartWrap par `linear-gradient` lagta hai (chart canvas transparent, upar se gradient dikhta hai).
+- **Grid Lines:** Vertical aur Horizontal ke **alag-alag toggles**, alag color pickers aur alag opacity sliders
+  (0–100%) — Lightweight Charts grid options me `visible` + rgba color ke saath apply hote hain.
+- **Watermark:** Symbol naam wale background watermark (`OANDA:XAUUSD` jaisa text) ka ON/OFF toggle + opacity
+  slider (0–100%, default 10% ≈ purani halki look).
+- **Layouts** section (purana layout save/load/delete Canvas tab ke neeche rakha hai taaki functionality lose na ho).
+
+### Scales & Lines tab
+
+- **Countdown to bar close:** Legend me live price ke paas dikhne wala ⏳ countdown — OFF karne par span hide +
+  text clear ho jata hai.
+- **High / Low price labels:** ON karne par visible candles ke sabse unche (H) aur sabse neeche (L) point par
+  chhote pill labels ("H 49,612.40" / "L 48,913.81") bantay hain — bullish wick / bearish wick colors me, dot ke
+  saath. Pan/zoom par bhi sahi rehte hain (har redraw par visible range se recalculate).
+- **Price line:** Current price par horizontal line (series priceLineVisible) ka alag toggle — "Last price label"
+  (axis badge) isse independent hai. Saath me purane Price scale mode (Normal/Log/%) aur Auto scale bhi yahan hain.
+
+### Persistence
+
+Saari nayi settings `settings.cs` object me rehti hain jo pehle se istemal hone wale `tv_settings` localStorage
+key me hi save hoti hai — page refresh/reopen ke baad bhi wahi look aati hai (candles, background, grid, watermark,
+countdown, high/low, price line sab). Purane users (jin ke paas `cs` nahi hai) ke liye defaults current
+theme/preset se derive hote hain, isliye unka chart bilkul nahi badalta.
+
+### Verification
+
+- Playwright headless-browser test **42/42 PASS**: gear se modal open, 3 tabs exact naam, footer buttons,
+  Symbol tab default active, 6 candle pickers; live preview bullish body `#00ff00` aur bearish wick `#ff00ff`
+  alag-alag series options me dikha; Canvas me background `#203040` live apply (chart.options), vertical grid OFF
+  live (`visible: false`), horizontal opacity 40%, watermark hide + opacity 0.5 live, gradient mode me chartWrap
+  par `linear-gradient(rgb(32,48,64),…)` aur solid par wapas clear; Scales me countdown hide+clear, highLow draft
+  flag, priceLine OFF live (`priceLineVisible: false`); **Cancel** → saare colors/bg/grid/watermark/priceLine
+  purane par revert + localStorage untouched; **OK** → `tv_settings.cs` me save, page **reload** ke baad bhi
+  candle color/bg/watermark/priceLine/countdown/highLow sab persisted, modal reopen par picker values saved
+  wali; **Reset to Defaults** preview `#26a69a` + watermark on, Reset+Cancel par custom bacha, Reset+OK par
+  defaults save; **Escape** aur **backdrop click** dono Cancel ki tarah revert; context-menu Settings se bhi
+  naya modal khulta hai. **Zero JS page errors.** Screenshots (`cs_symbol.png`, `cs_canvas.png`) se visual confirm.
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; koi duplicate id nahi
+  (presetSel/thDark/layoutSel sab single); disk==served md5 `de09a322459ee64e7369d44337f02bc1`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+---
+
+## 26. Auto-Save Persistence + Undo/Redo History — Full Coverage (2026-12-28)
+
+### Auto-save (zero lost work)
+
+Har drawing mutation par turant `localStorage` me `tv_drawings_<symbol>` key par save hoti hai — **exact
+`{time, price}` timestamps ke saath**, isliye timeframe switch, symbol switch, page refresh, ya browser band
+karke reopen — drawings hamesha exact jagah par wapas aati hain. Key symbol-wise hai, isliye broker feeds ki
+drawings alag-alag rehti hain: `tv_drawings_OANDA:XAUUSD`, `tv_drawings_FOREXCOM:XAUUSD`,
+`tv_drawings_FXCM:XAUUSD` (verified — ek feed ki drawing dusri feed par kabhi nahi dikhti).
+
+Saath me yeh preferences bhi auto-save/restore hote hain (sab pehle se is round me re-verified):
+
+- **Active symbol/feed** (`tv_symbol`) + **timeframe** (`tv_tf`)
+- **Chart settings** (`tv_settings`, Section 25 wali poori `cs` — candle colors, background/gredient, grid, watermark, countdown, high/low, price line)
+- **Timezone** (`tv_tz`)
+- **Magnet mode** (`tv_magnet` — Off/Weak/Strong, button state bhi restore hota hai)
+- **Stay-in-Drawing-Mode** (`tv_staydraw`, toggle ka active state bhi restore)
+
+### Undo / Redo history stack
+
+- Top toolbar me compact **↩ Undo** aur **↪ Redo** buttons (ab sahi glyphs ke saath). Stack khaali ho to button
+  **`disabled` + dimmed (35% opacity)** ho jata hai — naya `syncUndoBtns()` snapshot/undo/redo/load ke baad har
+  jagah sync karta hai. History cap 80 steps (memory-safe), naya action redo stack clear karta hai.
+- **Shortcuts:** `Ctrl+Z` / `Cmd+Z` = Undo, `Ctrl+Y` / `Cmd+Shift+Z` = Redo. **Typing guard:** jab focus kisi
+  input/textarea/select me ho to shortcuts bilkul trigger nahi hote (browser ka apna text-undo chalta hai) —
+  search bar, watchlist input, settings inputs sab safe hain.
+- **Tracked actions (poora coverage):** drawing add karna (trendline/rect/fib/position/text/icon/brush/path…),
+  move/resize drag, delete (Delete key, trash, eraser, context-menu), remove-all drawings, clone/paste,
+  **style edits** — color (swatches + custom picker), width, line style, fill color/opacity, **text edit**
+  ("1H OB"), **Fib presets/levels/labels**, **Long-Short R:R + risk**, per-drawing lock toggle. Live inputs
+  (color picker drag, opacity slider, text typing) par ek hi "gesture" = ek hi undo step banta hai
+  (`liveSnap()` pehle input par snapshot, `change` par gesture close) — picker ghumane se 50 steps nahi bante.
+- Undo/redo ke baad selection clear ho jati hai (safe state) aur drawings auto-save ho jati hain, toasts
+  ("Undo ho gaya" / "Redo ho gaya") dikhte hain.
+
+### Verification
+
+- Playwright headless-browser test **52/52 PASS**: glyphs + initially disabled/dimmed; trendline add → undo
+  enabled; Ctrl+Z/Ctrl+Y exact points ke saath; Cmd+Shift+Z redo aur Cmd+Z undo (Mac shortcuts dispatched);
+  drag-move undo/redo exact points; FloatBar swatch color, width 4, settings-modal text "1H OB" — teeno edits
+  undo/redo se revert/reapply; Delete + undo restore; **typing guard** — watchlist input me type karke Ctrl+Z
+  dabane par history/drawings bilkul untouched; broker persistence — OANDA:XAUUSD par rect banaya, auto-save
+  key `tv_drawings_OANDA:XAUUSD` me exact ts/price verify, TF 1h save + drawing TF-switch par exact, Magnet
+  Weak, Stay ON, Timezone IST, candle color `#123456` — **page reload** ke baad symbol/TF-1h active/rect exact
+  points/magnet/stay/IST/candle color sab restored, undo stack fresh (button disabled); toolbar button clicks
+  se undo/redo; FOREXCOM:XAUUSD par alag (khaali) drawings aur wapas OANDA par rect intact. **Zero JS page errors.**
+  Screenshot se visual confirm (reload ke baad OANDA 1H chart par rect + trendline, IST clock).
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; `snapshot()` call sites 30;
+  disk==served md5 `1de3628705b2a44d6bf030aed8fd2bc5`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+---
+
+## 27. Fullscreen Mode + Quick Screenshot (Download / Copy) (2026-12-28)
+
+Far top-right corner ke dono icons upgrade kiye gaye hain — camera (📷) aur fullscreen (⛶ expand) ab
+TradingView behavior ke saath kaam karte hain.
+
+### Fullscreen mode
+
+- ⛶ expand icon par click → browser Fullscreen API se **#workspace** (chart + left drawing toolbar) poori
+  screen par khulta hai — top bar aur saari distractions gayab, chart 100% screen bhar leta hai. Drawing
+  toolbar fullscreen me bhi available rehta hai taaki analysis rukey nahi.
+- Icon active hote hi **collapse icon** me swap ho jata hai (+ active highlight, title "Exit fullscreen (Esc)").
+- `fullscreenchange` par icon auto-sync hota hai — **Escape** dabane par browser natively exit karta hai aur
+  icon expand par wapas aa jata hai; dobara ⛶ click se re-enter hota hai.
+- Resize smooth hai: chart ke ResizeObserver + `fitChart()` + redraw enter/exit dono par chalta hai, drawings
+  overlay bhi sahi resize hota hai (koi stretch/blur nahi).
+
+### Quick screenshot (camera 📷 dropdown)
+
+- Camera icon par click → chhota dark dropdown khulta hai (button ke neeche, screen-edge safe positioning):
+  **Download image** aur **Copy image to clipboard**. Bahar click, Escape, ya dubara camera click se band.
+- Capture **composite canvas** hai — sirf chart nahi: candles + price/time axes + grid (chart canvas), upar
+  saari **drawings overlay** (trendlines, OB/FVG boxes, Fib, Long/Short R:R, ICT/SMC, sessions, High/Low labels),
+  background (solid color ya gradient — jo settings me set hai), aur **symbol watermark** (opacity settings ke
+  hisab se). Resolution chart ke native pixels jitni hi crisp rehti hai (DPR-aware).
+- **Download:** PNG file naam format `OANDA_XAUUSD_5M_2026-12-29.png` — symbol ke special characters `_` me
+  badle jate hain, TF uppercase, aaj ki date local format me. Toast: **"Screenshot saved"**.
+- **Copy:** PNG seedha clipboard me (`ClipboardItem`) — trading journal/Discord/thumbnail editor me paste ho
+  jata hai. Toast: **"Image copied"**. Clipboard permission/format fail ho to friendly error toast aata hai jo
+  Download option suggest karta hai.
+
+### Verification
+
+- Playwright headless-browser test **29/29 PASS**: setup OANDA:XAUUSD 5M + rect drawing; camera dropdown open,
+  items exact text ("Download image", "Copy image to clipboard"), outside-click close, toggle close, Escape
+  close; composite canvas dimensions chart `takeScreenshot()` ke barabar (1308×816); filename
+  `OANDA_XAUUSD_5M_2026-12-29.png` (regex + builder dono); real download event capture — file PNG magic bytes,
+  87 KB, 1308×816 dimensions; "Screenshot saved" toast; copy → clipboard me `image/png` read-back verify +
+  "Image copied" toast; fullscreen ON (`fullscreenElement` = workspace), icon collapse swap + active class +
+  title, chart screen-width par fit, drawings FS me bhi present; **Escape** native exit headless CDP me trigger
+  nahi hota (known headless limitation — real browser me Esc browser-level exit karta hai), isliye programmatic
+  `exitFullscreen()` se bhi cleanly exit + icon expand restore verify kiya; re-enter + exit bhi sahi; context-menu
+  regression OK. **Zero JS page errors.** Screenshots (`shot_menu.png`, `fs_active.png`) se visual confirm —
+  dropdown camera ke neeche, fullscreen me topbar gayab aur chart full-screen.
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; disk==served md5
+  `6bff29b4bb78a7ce8966929165a34b23`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+---
+
+## 28. Top Header Toolbar Redesign — Single-Row 44px Dark TradingView Bar (2026-12-28)
+
+Poora top header naye TradingView layout me rebuild kiya gaya hai: **ek hi row, 44px height, hamesha dark
+(#131722)**, groups ke beech **`#2a2e39` thin vertical dividers**, `overflow-x: auto` (chhoti screen par
+horizontal scroll, koi wrapping/overlap nahi), har icon button par hover highlight + tooltip. Left-to-right:
+
+1. **Symbol Search Pill** — rounded dark pill jisme candlestick/search icon + active symbol (jaise
+   `OANDA:XAUUSD`) dikhta hai; click karne par centered Symbol Search modal khulta hai (Ctrl+K / `/` shortcut
+   bhi waise hi kaam karta hai). Uske just baad **compare `+` circle button** hai jo Symbol Search hi kholta hai.
+2. **Timeframe strip** — `1m 3m 5m 15m 30m 45m 1h 2h 3h 4h D W M` labels (D/W/M short labels) inline; active
+   timeframe par **subtle gray pill (`#363c4e`) + white text** highlight. Aakhir me chhota `▾` dropdown jisme
+   **3M / 6M / 12M** hain — yeh monthly candles ko client-side aggregate karke bante hain (verified: AAPL 3M par
+   ~92-day gaps wali quarterly bars bani). TF_SECONDS me bhi entries add hui hain taaki countdown/replay sahi rahe.
+3. **Chart Type selector** — candlestick icon ke saath compact dark dropdown (Candles / Heikin Ashi / Hollow
+   Candles / Bars / Line / Area). **Indicators** button (graph icon + ▾) apna menu kholta hai — usi menu ke
+   andar ab **ICT/SMC overlay** aur **Session highlights** ke toggle rows bhi hain (top bar se hataye gaye
+   alag buttons ki jagah; state sync pehle jaisa hi). **Alert** button (alarm icon) Price Alert modal kholta hai.
+   **Replay** pill (◀◀ rewind icon) ab pehle **"Select Starting Point" menu** kholta hai (Bar / Date... / First
+   available date / Random bar) — koi option choose karne par hi replay enter hota hai; replay ON hone par
+   button blue active highlight hota hai, dobara click se exit. Uske bilkul baad **↩ / ↪** undo/redo (empty
+   stack par dimmed/disabled).
+4. **Right group** — **Layout selector** (`Untitled layout ▾`, active saved layout ka naam dikhta hai) jiska
+   dropdown me: naam likh kar **Save**, saved layouts ki list (**Load**), har layout par **Rename (✎)** aur
+   **Delete (×)**, **Create new layout**, aur purane Layouts section (Chart Settings > Canvas) tak shortcut.
+   Current layout naam `tv_layout_name` me persist hota hai. Phir **gear ⚙** (Chart Settings), **fullscreen ⛶**,
+   **camera 📷** (menu: "Download PNG" / "Copy image to clipboard"), **Trade** pill (Paper Trading tab), aur
+   watchlist toggle. Strategy Tester ka **Backtest** button bhi right group me rakha hai taaki feature visible rahe.
+
+### Saath me mile 2 purane bugs fix
+
+- **Indicators panel clipping:** pehle panel header ke `overflow` se clip hota tha — rows par click hi nahi
+  hota tha (hit-test fail). Ab panel `position: fixed` se button ke neeche sahi khulta hai; ICT/Sessions
+  toggles andar click se kaam karte hain.
+- **Heikin Ashi / Hollow toote hue the:** `mainPoint()` HA/Hollow ke liye galat `{time, value}` shape de raha
+  tha jis se Lightweight Charts "Value is undefined" throw karta tha — chart type switch par blank/error.
+  Fix ke baad saare 6 chart types (Candles/HA/Hollow/Bars/Line/Area) clean verify hue, zero errors.
+
+### Verification
+
+- Playwright headless-browser test **42/42 PASS**: header height 44 dark `#131722`, dividers `#2a2e39`,
+  single-row alignment, undo/redo initially disabled; pill + compare button dono Symbol Search kholte hain;
+  TF labels exact list `D/W/M` ke saath, 45m active pill gray bg + white text; ▾ menu se 3M aggregate
+  (~92-day gaps) + menu item active; chart-type HA↔Candles switches; Indicators panel open + rows clickable
+  (clipping regression) + ICT toggle andar se ON/OFF; Alert modal; Replay ab menu-first (menu open par
+  `replay.on == false`), Bar choose → replay ON + button active, dobara click → OFF + active removed;
+  Layout dropdown: Save ("My Layout 1" localStorage + naam button par), TF badal kar Load se purana TF
+  restore, Rename ("Renamed Layout", purana naam gone, current naam update), Create new (Untitled + input
+  clear), Delete (list khaali), outside-click close; gear regression (Chart Settings khulta hai), camera menu
+  text "Download PNG", fullscreen button, Trade → Paper Trading panel. Alag probe me saare 6 chart types
+  (HA/Hollow/Bars/Line/Area/Candles) zero page errors ke saath verify. **Zero JS page errors** poore test me.
+  Screenshots (`topbar_clip.png`, 1920px wali `topbar_1920.png`) se visual confirm — poora bar ek row me fit.
+- Static: `node --check` OK; HTML-parser leak audit = NONE; `</html>` count 1; saare purane IDs single
+  (searchInput/chartTypeSel/indPanel/replayBtn/layoutBtn sab preserved); disk==served md5
+  `2fa7f6c97a7821b2fc4b3f58f8cde6f0`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai.
+
+## Section 29 — Long/Short Position tools 100% interactive (circular handles, guards, cursors) ✅
+Pehle Long/Short tool sirf generic square handles (Entry point + SL point) se move hota tha, TP
+sirf R:R ratio se derived tha (alag se drag nahi ho sakta tha), width fixed formula thi, koi
+guard nahi tha — SL/TP box ke us paar ja sakte the. Ab poori tool TradingView jaisi hai:
+- **4 circular handles** (hover ya select par dikhte hain, safed bhara + colored ring):
+  1. Top-right corner (teal) = **TP only** — sirf Target price badlega.
+  2. Bottom-right corner (red) = **SL only** — sirf Stop Loss badlega.
+  3. Left-middle dot (Entry line par) = **Entry only** — Entry price TP/SL ke beech clamp rahegi.
+  4. Right-middle dot (blue) = **Width** — box ki right edge (duration/endTime) aage-peeche.
+- **Whole-body drag:** box ke andar click-drag karke poori position time + price dono me move
+  hoti hai (Entry, SL, TP, endTime sab saath shift — purani drawings me bhi, jahan tpPrice/endTime
+  absent hon wahan derived values se).
+- **Independent TP:** TP ab alag `tpPrice` me store hota hai; drag karne par R:R live naya banta
+  hai (labels: TP price + pts, SL price + pts, R:R 1:x, aur Risk $ set ho to Lot Size bhi live).
+  Properties panel ka R:R dropdown (1:1…1:5) ab bhi TP ko ratio par reset kar sakta hai.
+- **Guards (box inversion kabhi nahi):** Long me hamesha **TP > Entry > SL**; Short me
+  **SL > Entry > TP**. koi bhi handle dusri line ko cross nahi kar sakta (epsilon clamp) —
+  drag chahe kitna bhi bada ho, levels hamesha sahi order me rehte hain.
+- **Cursors:** TP/SL/Entry lines + handles par `ns-resize` (upar-neeche), left/right borders par
+  `ew-resize`, body par `grab` (drag ke time `grabbing`), empty area par normal — hover par
+  handle bhi highlight ho jata hai.
+- **Pan auto-disable:** kisi bhi position-handle drag ke dauran chart pan/scroll bandh ho jata
+  hai (drag ke baad khud restore) — drag me chart slide nahi hoga.
+- **Hit zones ~9px:** corners/lines/borders sab 9px tolerance par, priority: TP corner > SL
+  corner > width midpoint > entry-left > lines > sides > body.
+- **Persistence + Undo:** drag mouseup par save — `entry/sl/tpPrice/endTime` exact timestamps +
+  prices ke saath per-symbol localStorage me; refresh aur TF switch ke baad exact waisa hi
+  restore (purani drawings bhi — unke liye TP derived fallback aur width purane formula se
+  migrate hoti hai, phir pehli drag par `endTime` set ho jati hai). Har handle-drag ek undo step
+  hai — Ctrl+Z/Ctrl+Y poori tarah support.
+- Locked positions select to hoti hain lekin drag nahi hoti (cursor bhi normal rehta hai).
+- **Verification:** Playwright `/tmp/test_pos.py` **26/26 PASS**, zero JS errors — handles
+  (TP/SL/Entry/Width/Body har ek real mouse drag se), live R:R + pan-disable mid-drag, teenon
+  guards (SL/TP cross, Entry clamp, min width = 1 TF candle), undo/redo, reload + TF-switch
+  exact persistence, Short ke mirrored guards. Screenshots `/tmp/pos_hover.png`,
+  `/tmp/pos_short.png` se visual confirm — circular handles + live labels dikh rahe hain.
+- Static: `node --check` OK; `</html>` count 1; disk==served md5
+  `0ff65568c62e7bd8e26a032df6d3833b`.
+- Is round me bhi sirf `static/index.html` badla hai — `server.py` same hai. ZIP standing
+  instruction ke hisaab se abhi nahi banaya (batch end par final ZIP).
+
+## Section 30 — BUGFIX: Replay start menu invisible tha (user ne pakda) ✅
+Live site par user ne report kiya ki Replay button "work hi nahi kar raha". Live par Playwright
+se check karne par mila: Replay click par menu ko `open` class mil jata tha (display:block) lekin
+uski rendered size **0×0** thi — menu kahin dikhta hi nahi tha.
+- **Wajah:** Section 28 me `#replayStartMenu` ko `position:fixed` CSS di gayi thi, lekin HTML me
+  wo `#replayBar` ke **andar** reh gaya — aur `#replayBar` replay OFF hone par `display:none`
+  hota hai. `display:none` ancestor ke andar fixed child bhi render nahi hota. (Section 28 ke
+  test ne sirf class/display check kiya tha, rendered size nahi — isliye bug miss ho gaya tha.)
+- **Fix:** `#replayStartMenu` div ko `#replayBar` se bahar nikal kar uske turant baad sibling
+  bana diya (DOM move, koi JS/CSS logic change nahi). Ab menu topbar Replay button ke neeche
+  sahi position par khulta hai, aur in-bar "Select bar" button se bhi theek kaam karta hai.
+- **Verification:** Playwright `/tmp/test_replay_fix.py` **8/8 PASS** — menu ka actual rendered
+  size (274×198) + viewport + hit-test, Bar pick → replay ON, Space step, exit ke baad dobara
+  menu khulna (regression), Date... modal khulna. Screenshot `/tmp/replay_fixed_menu.png` se
+  visual confirm. `node --check` OK; disk==served md5 neeche diya gaya hai.
+- Is round me bhi sirf `static/index.html` badla — `server.py` same. User ko GitHub par sirf
+  `static/index.html` dobara upload karna hai (same-name upload = overwrite).
+
+## Section 31 — Gold (XAU/USD) system upgrade: audit + Standard Bullion/Gold-API backend + EMA100/SMA200 ✅
+User spec: existing website rebuild kiye bina sirf Gold charting upgrade. Pehle poora audit kiya,
+phir sirf necessary additive changes kiye — design/layout/features bilkul same.
+- **Audit findings (pehle se existing, kuch change nahi kiya):**
+  - Chart: Lightweight Charts v4.2.0 (local file) — candlesticks, crosshair, zoom (wheel-cursor),
+    OHLC legend sab pehle se (Sections 17/25). Historical scrolling pehle se hai.
+  - Timeframes: 1m 3m 5m **15m 30m** 45m **1h** 2h 3h **4h D W M** + 3M/6M/12M — spec wale saare TFs maujood.
+  - Historical 2010+: HistData 5M archive **1,189,808 bars (2010-01-03 → 2026-11-13)** pehle se
+    OANDA:XAUUSD / FOREXCOM:XAUUSD / FXCM:XAUUSD par (Section 15). Is round me regression-verified
+    (Jan-2012 week = 1107 bars, source "HistData (verified fallback)" labelled).
+  - Live: Binance Tether Gold (XAUTUSDT) backend se pehle se; Yahoo GC=F bhi maujood.
+  - **Database: koi database hai hi nahi** (server.py + frontend me sqlite/DB nahi) — design hi
+    zero-cost hai: server on-demand fetch karta hai, browser localStorage cache rakhta hai.
+    Render free tier ka filesystem ephemeral hota hai (restart/deploy par reset), isliye server
+    DB banana unsuitable hota — duplicate DB **nahi** banaya.
+  - Indicators pehle se: EMA 20/50/200, SMA 20/50, RSI(14), MACD, Bollinger, VWAP, Supertrend,
+    PSAR, Stoch, ATR. Sirf **EMA 100** aur **SMA 200** missing the.
+- **Naye gold sources integrate kiye (backend-only, server.py):**
+  - **Standard Bullion (primary)** — free live JSON feed, **koi API key nahi chahiye** (key optional
+    sirf limits badhane ke liye). `GET /api/v1/spot-prices` → XAU bid/ask/open (StoneX wholesale,
+    continuously updated) + history API (`range=max`, 1833→now real closes; purane saalon me
+    grain sparse hota hai — 2010 window me monthly point 1205.43 mila, honestly as-is).
+  - **Gold-API (secondary)** — `api.gold-api.com/price/XAU` free, keyless-tested (purana goldapi.io
+    domain key mangta hai, use nahi kiya).
+  - **LBMA: integrate NAHI kiya** — unke historical benchmark tables Nov-2025 se licence ke peeche
+    hain; real-time/historical benchmark data use/redistribute karne ke liye IBA licence required
+    hai (fees USD 8,000+/year). Spec me "where licensing permits" tha — isliye sahi decision skip.
+  - **Naye endpoints:** `GET /api/goldspot` (chain: Standard Bullion → Gold-API → Binance last
+    close fallback; har response me `source` + `attribution` string — UI me jahan dikhayenge wahan
+    "Data by Standard Bullion" credit lagega, license requirement note kar liya) aur
+    `GET /api/goldhist?from=&to=` (SB real closes, timestamp dedup + sort + invalid drop,
+    10-min server cache). **Koi API key kahin use nahi hoti** — isliye frontend me expose karne ka
+    sawal hi nahi; agar kabhi key ki zaroorat padi to sirf server-side env me rahegi.
+  - Frontend/design **bilkul change nahi** — naye endpoints abhi backend-ready hain; SB spot ko
+    header/watchlist me dikhana agla increment hoga jab user bolega.
+- **Indicators upgrade (frontend, additive only):** Indicators panel me **EMA 100** (halka green)
+  aur **SMA 200** (halka blue) rows add ki — apply-code + overlay-check me mirror wiring
+  (ema9 pattern). Existing design/rows same. Persistence (localStorage `tv_ind`) automatic.
+- **Data-quality rules maintained:** duplicate timestamps dedup, invalid rows drop, weekend/market
+  gaps natural rehte hain, **koi fabricated candle nahi** — har source honestly labelled.
+- **Verification:** curl — `/api/goldspot` live SB price 3609.68 (bid 3606.3 / ask 3613.06,
+  attribution sath), `/api/goldhist` 2010 window OK, regression `/api/klines` XAUUSD 15m +
+  `/api/tickers` OK, HistData Jan-2012 OK. Playwright `/tmp/test_gold_upgrade.py` **21/21 PASS**
+  — saare spec TFs (15m/30m/1h/4h/D/W/M) load, panel me saari required indicators, EMA100+
+  SMA200+RSI+MACD+BB ON (screenshot `/tmp/gold_ind.png`), OHLC legend, wheel-zoom, zero JS errors.
+  `node --check` + `py_compile` OK. md5: server.py `138d5bb7f41a63e442844b469729cedf`,
+  index.html `d389b47e22eb2a720d36b0cfe0fef1e2` (disk==served).
+- **ZIP is round me bhi NAHI bheja** (user ki standing instruction: ZIP sirf jab wo khud bole).
+  Agli upload (jab wo bolega) me **dono files** jayengi kyunki server.py bhi badla hai.
+
+## Section 32 — XAU/USD 1m candle anomalies: ROOT-CAUSE fixes (source mixing + phantom aggregation) ✅
+User ne report kiya: 1-minute chart me abnormal price jumps, missing candles, irregular spacing.
+Visual smoothing NAHI ki gayi — pehle poora pipeline inspect kiya (raw API vs server vs rendered),
+phir asal wajah fix ki. 2 real bugs mile, 3 jagah harden kiya; kuch "gaps" genuine market data nikle
+(unhe jaan-bujh kar nahi chhupaya — fabrication mana hai).
+- **RC1 (REAL BUG — source mixing):** Bare `XAUUSD` ka live data Binance **XAUTUSDT** se aata tha,
+  lekin window/range (purani date kholne) par code pehle **HistData**, aur recent dates par **PAXGUSDT**
+  de raha tha — teeno alag instruments! PAXG vs XAUT ka average farak **~$7.14/oz** measured ($9.71 max)
+  — yahi "abnormal jumps" ka hissa tha jab chart live se window me switch hota tha.
+  **FIX:** `get_klines_window` + `get_klines_range` me XAUUSD ka PRIMARY source ab **Binance Tether
+  Gold** hai (live ke saath same source, har TF). Deep archive (HistData intraday / GC=F daily) sirf
+  tab jab range/center Binance listing (Oct-2020) se pehle ki ho — honestly labelled. PAXG mixing khatam.
+- **RC2 (REAL BUG — phantom-candle aggregation pollution):** Binance 1m me zero-volume minutes par
+  **placeholder candle** aata hai (O=H=L=C=pichli traded price, volume 0). Hamara `aggregate()` in
+  phantom candles ke stale price ko bucket ke high/low/open me mila deta tha — proof: 2026-12-28
+  16:10 bucket me phantom 3583.5 (vol 0) manual high bana raha tha, jabki exchange ka native 5m high
+  3582.38 hai. **FIX:** bucket me agar koi traded (volume>0) candle hai to OHLC sirf traded candles
+  se banta hai (exchange-native semantics); bilkul zero-trade bucket (ya HistData jaisi volume=0
+  sentinel feeds) me purana all-constituent tareeka fallback. Koi price invent nahi hoti.
+- **RC3 (hardening):** server `clean()` me OHLC validation add — invalid rows (high<max(O,C),
+  low>min(O,C), zero/NaN prices, negative volume) drop; duplicates keep-last; strictly ascending.
+  Frontend `buildAll` me `sanitizeCandles()` guard (setData se pehle dedup+sort+validate) — koi bhi
+  source aaye, chart hamesha saaf data dekhega.
+- **RC4 (transparency):** API responses me `quality: {missing_intervals, tf}` add kiya (24/7 symbols:
+  XAUUSD/broker gold/crypto; 1w/1M calendar-aligned skip; market-closure spans >6h excluded).
+  Frontend missing>0 par warning toast dikhata hai: "gaps asal missing minutes hain — nakli candle
+  nahi banayi gayi". Binance 1m par missing=0 hota hai (warning nahi aata); HistData deep windows
+  par asal count dikhta hai (2019 test: 82 missing 15m intervals honestly reported).
+- **Jo pehle se sahi tha (verify kiya, change nahi):** Raw Binance XAUT 1m = 1000 bars bilkul
+  contiguous (0 missing minutes, 0 duplicates, exhibit-aligned UTC, OHLC valid) — server output raw
+  se **bilkul identical** (0 close mismatches). Aggregation buckets epoch-aligned the. Live sync
+  (WS/poll `applyLive`/`syncFresh`) replace-vs-push logic sahi tha — polls ke baad bhi dup nahi banti.
+  1w/1M "misalignment" test artifact hai — ye calendar-aligned (Monday/month-start) hote hain, sahi hai.
+- **Genuine gaps jo rahenge (honest):** XAUT patla market hai — dead hours me 1m ke beech $1–2.3 ke
+  open-vs-prev-close jumps asal price discovery hain (raw exchange data me verified), aur zero-volume
+  minutes par exchange khud flat placeholder deta hai. Inhe smooth/chhupana fabrication hota — nahi kiya.
+  Note: Binance par spot "XAUUSD" pair exist hi nahi karta; XAUUSD label Tether Gold (XAUTUSDT,
+  1 token = 1 troy oz) ko represent karta hai — status bar me source label saaf dikhta hai.
+- **Verification:** Python pipeline suite — raw==server 1m (0 mismatches), WINDOW -48h ab Tether Gold
+  source + raw se diff **$0.0000** (pehle PAXG se $7.14 avg), WINDOW 2019 HistData labelled fallback
+  intact (2130 bars valid), RANGE last-7d ab Binance source, aggregation completed-buckets
+  **5m/15m/45m/3h sab 0 mismatches** (pehle 9/2/1 mismatch phantom pollution se), sab TFs
+  (1m…1M) sorted/unique/aligned/valid. Playwright `/tmp/test_candlefix.py` **11/11 PASS** — rendered
+  candles live+window dono me sorted/unique/valid/missing=0, live polls ke baad koi duplicate nahi.
+  `py_compile` + `node --check` OK. md5: server.py `dc65285e1a55d71f1b332aa74c9652c8`,
+  index.html `e58d8ac7cdb743b2da0e4ee56a99ac98` (disk==served).
+- Files modified: `server.py` (clean, aggregate, quality_of/_sym24, XAUUSD window/range routing,
+  klines route quality) + `static/index.html` (sanitizeCandles + 2 quality-warning toasts).
+  Design/features bilkul same. **ZIP nahi bheja** (standing instruction) — jab user bolega tab dunga.
+
+## Section 33 — Production audit (no code changes): all 6 areas verified with evidence ✅
+User instruction: audit only, working implementation mat badlo. **Koi reproducible bug nahi mila —
+is round me ek line bhi change nahi hui.** Saari evidence actual data comparisons se hai.
+- **1) Historical consistency (same XAUT instrument):** Server output vs Binance raw native candles —
+  1m overlap 999 bars **0 mismatches**; 5m native n=999 **0**; 15m n=999 **0**; 1h n=999 **0**;
+  daily completed-days n=278 **0**. Derived-from-1m (traded-only aggregation) vs server:
+  5m n=199 **0**, 15m n=66 **0**, 1h n=15 **0**. Matlab har timeframe ki OHLC underlying Binance
+  trade data se exact match karti hai.
+- **2) Market reopening / zero volume:** Sabse kam-activity wale 60-minute window me 16/60 minutes
+  zero-volume the. Saari 50 zero-volume 1m candles exchange placeholder hain (flat = pichli traded
+  close, **50/50 verified**) — hamari taraf se koi artificial candle nahi. Us window par server 15m
+  == traded-only manual aggregation (0 mismatches). Raw segment contiguous (sirf dt=60). Weekend:
+  Sat 2026-12-26 → Sun window me bhi max dt=900s (contiguous 24/7), daily candles me Sat/Sun maujood —
+  koi false weekend gap nahi (XAUT 24/7 token hai).
+- **3) Live-to-historical transition (browser):** Chart live chhod kar 2+ minutes wait kiya, phir
+  wahi range reload karke compare kiya — rendered completed candles vs reloaded API: overlap 63,
+  **0 mismatches**; completed candles retrospectively kabhi change nahi hoti (drift=0).
+- **4) Fallback labelling / no silent mixing:** Har response me **ek hi source** label hota hai.
+  Evidence: 2026 recent → `Binance · Tether Gold`; 2019-06 / 2020-09 / 2021-06 → `HistData · Gold Spot`
+  (exchange "M1 Archive"). Wajah verified: **XAUTUSDT spot listing 2026-03-26 se hai** (279 daily bars)
+  — usse pehle ki dates par Binance cover hi nahi karta, isliye archive labelled fallback sahi hai.
+  Broker symbol par `HistData (verified fallback)` + broker note + exchange broker name milta hai.
+  Code routing: XAUT window/range pehle try, cover kare tabhi accept; warna labelled archive.
+- **5) Data integrity / warnings:** Live 1m quality missing=0 (koi warning nahi, sahi hai).
+  2019 archive window par quality **82 missing** report hua aur browser me warning toast bhi dikha
+  ("122 1m intervals missing… nakli candle nahi banayi gayi" — 1m window test). Gaps chart par khaali
+  rehte hain (dt>900 spans=26 actual) — koi injected/fabricated candle nahi.
+- **6) Performance:** API — normal 1m 0.68s (105 KB), window 3000 bars 2.03s, range 5m 30d 8640 bars
+  6.2s (909 KB), range 1m 7d 10080 bars 7.1s (1 MB; Binance pagination-bound). Browser — TF switch
+  450–700ms, **10,080 bars ka build sirf 24ms**, scroll **60 fps**, zoom theek. Playwright
+  `/tmp/audit_browser.py` **14/14 PASS**, zero JS errors.
+- **Remaining limitations (honest):** (a) XAUT token vs LBMA spot me kuch $ ka basis antar rehta hai —
+  free sources ki seema (LBMA direct data paid licence hai); (b) Binance XAUT spot history sirf
+  2026-03-26 se — usse pehle HistData archive hi hai (labelled, sparse minutes par warning);
+  (c) 1m dead-hours ke jumps genuine hain (raw data me verified) — chhupaye nahi gaye;
+  (d) Standard Bullion/Gold-API spot endpoints backend-ready hain (Section 31) lekin UI me abhi
+  wired nahi (is audit me UI change nahi kiya); (e) LW Charts v4.2.0 pinned hai (v5 migration deferred);
+  (f) server DB nahi hai by design (Render ephemeral FS unsuitable; on-demand fetch + browser cache).
+- Files changed is round me: **sirf ye report**. ZIP standing instruction ke hisaab se nahi bheja.
+
+## Section 34 — OANDA v20 Practice XAUUSD support (key ho to primary, warna Pax Gold fallback)
+
+**User requirement:** real clean live XAUUSD OANDA Practice se jab `OANDA_API_KEY` configured ho
+(label exchange `OANDA`); deep 2010–2026 replay HistData se hi; bina key ke fallback pehle
+Binance Pax Gold (PAXGUSDT), phir Yahoo GC=F. Key sirf backend env/`.env` me — frontend kabhi nahi.
+
+**Files modified:** `server.py` (routing + env loader), `SETUP.md` (3-line key note), nayi `.env`
+template (blank key). **Frontend (`static/index.html`) bilkul nahi badla** — source/exchange backend
+response se pehle se dynamic aata tha (md5 `e58d8ac7…` unchanged).
+
+**Kya add hua (server.py):**
+- `_load_local_env()` — project folder ki `.env` se sirf missing env vars bharta hai (Render/system env
+  priority rehti hai; key kabhi browser ko nahi jaati).
+- `oanda_configured()` / `oanda_candles()` / `oanda_klines()` / `oanda_range()` / `oanda_window()` —
+  Practice endpoint `https://api-fxpractice.oanda.com/v3/instruments/XAU_USD/candles`, granularity map
+  M1/M5/M15/M30/H1/H4/D (+W/M native; 3m/45m/2h/3h aggregation), nanosecond timestamps parse,
+  `clean()` validation existing pipeline se hi guzarti hai.
+- Routing (live/window/range teeno): **OANDA (key ho to) → Binance Pax Gold → Yahoo GC=F**;
+  purani dates par pehle se labelled **HistData deep archive fallback barkarar** (koi mixing nahi,
+  ek request = ek source). Ticker alias aur goldspot tertiary fallback bhi PAXGUSDT par align.
+- Handler label fix: jab asli source OANDA ho to broker-symbol (`OANDA:/FOREXCOM:/FXCM:XAUUSD`) par
+  bhi label `OANDA` hi rehta hai (broker-badge override + archive-note sirf non-OANDA source par).
+
+**Test results (evidence):**
+- Bina key: live XAUUSD 1m/15m → `Binance · Pax Gold`, 1000 candles, quality missing=0;
+  recent window/range → Pax Gold; 2019 window → `HistData · Gold Spot` labelled (2101 bars,
+  missing honestly report). Broker aliases bina key pehle jaise broker-badge ke saath.
+- `.env` loading unit-verified: blank → `configured: False`; env var set → True; `.env` file set → True.
+- Galat key: OANDA Practice ne sahi 401 (`Insufficient authorization`) diya → app ne Pax Gold par
+  fallback karke HTTP 200 diya (0.9s) — koi crash/500 nahi.
+- Nanosecond parse test: `2026-12-28T16:10:00.123456789Z` → sahi unix ts.
+- Browser smoke: page load, canvas render, koi app JS error nahi (sirf sandbox geo-block Binance
+  WebSocket 451, pehle se maloom; REST polling se chart load hota hai).
+- md5: disk == served (`index.html e58d8ac7…`, `server.py a877fdf2…`).
+
+**Honest notes:** (a) Sandbox me asal OANDA key nahi thi, isliye clean-key success path unit/bogus-key
+evidence se verified hai — asli key lagate hi wahi code live OANDA candles dega.
+(b) PAXG liquidity probe me XAUT se zyada liquid nahi mila (last-1000 1m: PAXG totalVol 1250.8 vs
+XAUT 1591.4, >$1 jumps 47 vs 36) — lekin user ke explicit instruction par no-key fallback PAXGUSDT
+hi rakha gaya hai. (c) OANDA deep history ~5000 candles/request tak seemit hai; range/window me
+pagination hai, aur 2010-era dates par labelled HistData archive hi aayega (honest fallback).
+(d) `.env` file me key daal kar GitHub par upload mat karna — Render par Environment variable use karo.
+ZIP standing instruction ke hisaab se nahi bheja.
+
+## Section 35 — Additive symbols: OANDA_LIVE:XAUUSD (test/compare) + PAXGUSDT in Symbol Search
+
+**User requirement (strictly additive):** existing `XAUUSD`, `OANDA:XAUUSD`, `FOREXCOM:XAUUSD`,
+`FXCM:XAUUSD`, `XAUTUSDT` aur saari existing functionality bilkul untouched. Naya alag symbol
+`OANDA_LIVE:XAUUSD` jo sirf OANDA v20 Practice (`api-fxpractice.oanda.com/v3/instruments/XAU_USD/candles`)
+se clean live 1m candles de — taaki `XAUTUSDT` 1m ki low-liquidity gaps/spikes se compare ho sake.
+Bina `OANDA_API_KEY` ke clear message mile, crash nahi. `PAXGUSDT` bhi Symbol Search me dikhe.
+
+**Files modified:** `server.py` (nayi additive branches), `static/index.html` (search entries +
+no-key toast). Existing routing (Section 34 OANDA→PAXG→GC=F), HistData replay, drawings, UI — sab
+waisa hi, ek line bhi unki logic nahi badli.
+
+**Kya add hua:**
+- Backend: `OANDA_LIVE_GOLD` constant + `_oanda_live_require_key()`. Live/window/range teeno me
+  alag branch: key ho to OANDA pehle (label source `OANDA Live Demo · Gold Spot`, exchange `OANDA`);
+  window/range par OANDA cover na kare to labelled HistData/Yahoo deep archive (PAXG kabhi nahi —
+  ye clean-compare symbol hai, isliye iska data kabhi Binance se mix nahi hoga). Key na ho to
+  `ValueError("Add OANDA_API_KEY to enable live OANDA feed")` → HTTP 502 JSON `{error}` (frontend
+  toast me dikhta hai). Galat key par bhi clear message ("OANDA_API_KEY / connection check karo (401)").
+  Ticker/watchlist price ke liye PAXG alias (display price). `_sym24` me quality reporting bhi on.
+- Frontend: `U_RAW` me do naye entries — `PAXGUSDT` ("Pax Gold (Spot Gold)", BINANCE) aur
+  `OANDA_LIVE:XAUUSD` ("OANDA Live Demo · Gold Spot", OANDA badge). Category list ("gold") aur
+  Random-Bar `goldDeep` (2010 se) me `OANDA_LIVE:XAUUSD` add. `loadSymbol` error path me
+  `OANDA_API_KEY` message par loader+toast me exact helpful text dikhta hai.
+
+**Test results (evidence):**
+- Bina key (API): `OANDA_LIVE:XAUUSD` live 1m / window / range teeno → 502 + exact message
+  `Add OANDA_API_KEY to enable live OANDA feed`.
+- Galat key (`.env` me bogus): live → clear 401 message; window → honest error; **XAUUSD regression
+  unaffected** (Pax Gold 200).
+- Regression (bina key): XAUUSD 1m/15m → `Binance · Pax Gold` 1000 bars missing=0; XAUTUSDT 1m → 1000;
+  PAXGUSDT 1m → 1000; OANDA:/FOREXCOM:/FXCM: aliases pehle jaise; XAUUSD recent window Pax Gold,
+  2019 window HistData labelled — sab pehle jaisa hi.
+- Browser (Playwright, asli mouse clicks): Symbol Search me **PAXG/USDT "Pax Gold (Spot Gold)"**
+  row dikha, click par load hua; **OANDA_LIVE:XAUUSD "OANDA Live Demo · Gold Spot"** row dikha,
+  click par toast aaya: *"Add OANDA_API_KEY to enable live OANDA feed — server ki .env file (ya Render
+  Environment) me key daal kar server restart karo"* aur loader me bhi wahi text; chart/crash koi
+  nahi, XAUTUSDT wapas load karke verified. App JS errors: **NONE** (sirf sandbox Binance WS 451,
+  pehle se maloom).
+- `node --check` JS syntax OK; md5 disk==served (`server.py 9546234f…`, `index.html 08f2fd58…`).
+
+**Kaise use hoga (user ke liye):** `.env` me asli `OANDA_API_KEY` daal kar server restart karo
+(Render: Environment variable). Phir Symbol Search me teeno alag kholo — `XAUTUSDT` 1m,
+`PAXG/USDT` 1m, `OANDA_LIVE:XAUUSD` 1m — aur side-by-side compare karo. Wahi ek key Section 34
+wale XAUUSD-OANDA routing ko bhi enable karti hai. ZIP standing instruction se nahi bheja.
+
+## Section 36 — Free live XAUUSD feed research + naya additive symbol OKX:XAUUSDT
+
+**User requirement (additive only):** free, public, no-login/no-key live XAUUSD 1m feeds test karo
+jinki liquidity Binance `XAUTUSDT` se behtar ho (kam gaps/spikes), sabse clean verified source ko
+**naye alag symbol** ke roop me Symbol Search me add karo. Existing symbols/sources/UI bilkul
+untouched.
+
+### Live test results (sandbox se, 2026-12-29 ~09:09 UTC — last 100 COMPLETED 1m candles)
+
+| Source | Missing min | Zero-vol | Flat (O=H=L=C) | Jumps >$1 | Max jump | Volume last-100 |
+|---|---|---|---|---|---|---|
+| **Binance XAUTUSDT (baseline)** | 0 | **3** | **10** | 25 | $3.20 | 258.9 token (median 0.95/min) |
+| Binance PAXGUSDT | 0 | 1 | 9 | 30 | $3.23 | 160.3 token |
+| **OKX XAU-USDT-SWAP (PERP)** | 0 | **0** | **0** | 31 | $3.30 | ~43 lakh contracts (median ~21,270/min) |
+| Gate XAU_USDT futures | 0 | 0 | 0 | 35 | $3.26 | ~6.5 crore contracts |
+| OKX PAXG-USDT spot | 0 | 51 | 71 | 19 | $2.50 | 13.2 — bahut thin, reject |
+| Gate PAXG_USDT spot | 0 | 82 | 12 | 31 | $2.93 | 4.1 — reject |
+| Kraken PAXGUSD | 0 | 67 | 83 | 15 | $5.79 | 8.4 — reject (trade hi nahi hota) |
+| Yahoo GC=F 1m | futures halt gap by design | 2 | 1 | 31 | $3.00 | 6536 lots — existing `GC=F` symbol pehle se hai |
+
+**Jumps>$1 har venue par ~25-35 isliye kyunki us time gold khud ~$3/minute chal raha tha (real
+market move, venue noise nahi). Venue ki cleanliness ka asli fark zero-volume/flat/missing minutes
+me dikhta hai — wahan XAUTUSDT (3 zero / 10 flat, median <1 token/min) perps se peeche hai.**
+
+### Baaki candidates — honest verdicts
+
+- **Dukascopy (real spot OTC ticks):** native M1 file Dec-28 ki mili aur decode ki (LZMA,
+  24B big-endian records, price×1000 int32) — last-100 me 40 zero-vol/flat aaye kyunki wo spot
+  market-hours ke band hone ke baad ka hissa tha (23:20 UTC+). Aaj (Dec-29) ki M1 file **404**
+  (files agle din publish hoti hain → live nahi), tick-file host sandbox se SSL-fail, aur Dukascopy
+  IP rate-limit (429) mashhoor hai. **Spot ke liye sabse asli, par is app ke liye live feed ke
+  roop me reliable nahi — add nahi kiya.**
+- **Swissquote bboquotes:** public endpoint live mila (bid/ask snapshot, koi key nahi) — lekin ye
+  sirf **quote snapshot** hai, candle history nahi deta. Snapshot-polling se khud candles banana
+  is stateless server par restart/gap-par fragile hota — **add nahi kiya.**
+- **Bybit (spot PAXGUSDT + perp XAUUSDT):** dono **403 geo-block** (CloudFront country restriction)
+  is test network se — **verify hi nahi ho paye**, isliye honestly add nahi kiye (unverified ≠ bad,
+  bas yahan se testable nahi).
+- **TradingView unofficial WebSocket:** koi public/stable API nahi, session-based fragile handshake,
+  aur TradingView ToS automated/indirect data access mana karta hai — **legally/technically stable
+  nahi, reject.**
+
+### Kya add hua — `OKX:XAUUSDT` (Section 36, additive)
+
+- **Backend (`server.py`):** OKX v5 public REST (`api/v5/market/history-candles`, instId
+  `XAU-USDT-SWAP`, koi key nahi) — live/window/range teeno ke liye alag branch; bars: 1m/3m/5m/15m/
+  30m/1H/2H/4H native, 45m (15m×3) aur 3h (1H×3) aggregate, 1d=`1Dutc`, 1w=`1Wutc`, 1M=`1Mutc`
+  (sab UTC-aligned). Source label `OKX · XAUUSDT Perp`, exchange `OKX`. Watchlist ticker bhi OKX
+  public ticker se (perp ka asal price). Window/range par OKX cover na kare to labelled HistData/
+  Yahoo archive fallback (OANDA_LIVE wala hi honest pattern; koi source mixing nahi).
+- **Frontend (`index.html`):** Symbol Search me `OKX:XAUUSDT` — "Gold Perp · XAU-USDT-SWAP", badge
+  OKX; gold category + Random-Bar deep (2010) list me add. Existing entries/listings ek line bhi
+  nahi badli.
+- **Kyoon ye sabse clean hai:** last-100 1m par **0 zero-volume, 0 flat, 0 missing** (XAUT: 3/10/0,
+  PAXG: 1/9/0); har minute ~21 hazar contracts trade (XAUT median <1 token/minute); 24/7 contiguous;
+  ek external project ne bhi 259,200 OKX 1m bars par **0 missing minutes** verify kiya hai
+  (May–Nov 2026). Gate futures bhi 0/0 tha par OKX API zyada saaf hai (native 3m/1Wutc/1Mutc bars,
+  ticker me open24h) — isliye OKX chuna.
+
+### Honest caveats (chhupaya nahi gaya)
+
+- **Ye PERPETUAL hai, spot nahi:** test time OKX perp ~$3,622–3,623 tha jabki Binance XAUT ~$3,605,
+  PAXG ~$3,597, Yahoo GC=F ~$3,629. Matlab perp spot se ~$17–25 **premium** par trade hota hai
+  (funding/retail flow). **Continuity/gap compare karne ke liye best hai; exact spot price level ke
+  liye nahi** — label me "Perp" isiliye saaf likha hai.
+- OKX perp history ~Mar 2024 se (630 daily bars test time); usse purani dates par labelled HistData
+  archive aayega.
+- Volumes venue-wise alag units me hote hain (contracts vs tokens) — table me jaise mile waise diye.
+
+### Test results (add hone ke baad)
+
+- API: `OKX:XAUUSDT` saare 13 TFs (1m–1M) HTTP 200, source `OKX · XAUUSDT Perp`, 1000 bars
+  (1d: 630, 1w: 91, 1M: 21 — retention ke hisaab se), last-100 zero-vol **0 har TF par**, quality
+  missing=0. Window recent 1m → OKX (860 bars); window 2019 → `HistData · Gold Spot` labelled;
+  range 3d/15m → 288 bars exact, range 1d/1m → 1441 bars. Ticker OKX 3623.5 (perp premium visible,
+  honest).
+- Browser (Playwright asli clicks): Symbol Search me `OKX:XAUUSDT` row ("Gold Perp · XAU-USDT-SWAP",
+  badge OKX) mila, click par chart load hua — legend `OKX · XAUUSDT Perp · OKX`, name
+  `OKX · Gold Perp · XAU-USDT-SWAP`; XAUTUSDT wapas load karke UI regression confirm. JS errors NONE.
+- Regression: XAUUSD → Pax Gold, XAUTUSDT/PAXGUSDT/BTC → Binance, `OANDA:XAUUSD` badge, aur
+  `OANDA_LIVE:XAUUSD` bina-key message — sab pehle jaisa hi ✔. `node --check` OK; md5 disk==served
+  (`server.py 55bde4c5…`, `index.html 64474018…`). ZIP standing instruction se nahi bheja.
+
+## Section 37 — Aur free feeds test + GATE / BITGET / MEXC perp symbols ADD (additive)
+
+**User rule is round me:** jo source actually free + working + XAUTUSDT se clean mile, **sab add
+karo** alag labeled symbols ke roop me; dead/paid/auth-walled/worse sources skip karo exact reason
+ke saath. Existing `XAUUSD`, `OANDA:XAUUSD`, `FOREXCOM:XAUUSD`, `FXCM:XAUUSD`, `XAUTUSDT`,
+`OANDA_LIVE:XAUUSD` (§35), `OKX:XAUUSDT` (§36), `PAXGUSDT` search entry (§35) — sab untouched.
+
+### Metrics (live test, 2026-12-29 ~09:15 UTC — last 100 completed 1m candles)
+
+| Source | Missing | Zero-vol | Flat | Jumps >$1 | Verdict |
+|---|---|---|---|---|---|
+| Binance XAUTUSDT (baseline) | 0 | 3 | 9 | 23 | — |
+| Binance PAXGUSDT | 0 | 1 | 9 | 30 | existing, search me hai (§35) |
+| OKX XAU-USDT-SWAP perp | 0 | 0 | 0 | 30 | **Added §36** |
+| **Gate XAU_USDT futures** | 0 | **0** | **0** | 34 | **ADDED §37** |
+| **Bitget XAUUSDT perp** | 0 | **0** | **0** | 35 | **ADDED §37** |
+| **MEXC XAU_USDT perp** | 0 | **0** | **0** | 36 | **ADDED §37** |
+| Hyperliquid PAXG | 0 | 47 | 74 | 26 | worse than XAUT → skip |
+| Dukascopy ticks (Dec-28 14:00 UTC hour, 33,807 ticks) | 0 | 0 | 0 | 30 (60 bars) | clean par LIVE NAHI (neeche) → skip |
+
+### TESTED vs ADDED vs SKIPPED (exact reasons)
+
+**ADDED is round me (public REST, no key/login):**
+- `GATE:XAUUSDT` — "Gold Perp · XAU_USDT Futures" (badge GATE). Gate futures candlesticks +
+  ticker. 1m/3m/5m/15m/30m/1h/4h native, 45m/2h/3h aggregate, 1d native, 1w daily se aggregate,
+  1M native 30d (calendar-month aligned mila). Retention ~350 daily bars.
+- `BITGET:XAUUSDT` — "Gold Perp (XAUUSDT)" (badge BITGET). Mix candles (granularity 1m–1M native
+  plants ke saath; 45m/2h/3h aggregate) + ticker. Retention chhoti hai (daily ~90 bars) — honest
+  availability, purani dates par labelled HistData fallback.
+- `MEXC:XAUUSDT` — "Gold Perp (XAU_USDT)" (badge MEXC). Contract kline (Min1/Min15/Min30/Min60/
+  Hour4/Day1/Week1/Month1; Min3 MEXC par nahi → 3m/5m Min1 se aggregate) + ticker.
+  Retention ~216 daily bars.
+
+**Pehle se added (is round me re-verified, untouched):** `OKX:XAUUSDT` (§36), `OANDA_LIVE:XAUUSD`
+(§35, user ki "OANDA_DEMO" wali hi cheez — naam purana stable rakha), `PAXGUSDT` Symbol Search (§35).
+
+**SKIPPED — exact reasons:**
+- **Bybit** (spot PAXGUSDT + perp XAUUSDT): `api.bybit.com` aur `api.bytick.com` dono se **403
+  CloudFront geo-block** is network par — verify nahi ho paye.
+- **Capital.com Demo API:** bina credentials `{"errorCode":"error.null.client.token"}` (HTTP 400) —
+  demo account + API key chahiye (session login flow); yahan se testable nahi.
+- **Pepperstone / IC Markets cTrader Open API:** authenticated app access-token chahiye hota hai;
+  koi public unauthenticated quote/candle endpoint nahi — auth wall.
+- **Twelve Data:** demo key par XAU/USD → **401** ("demo key sirf familiarity ke liye"); apni free
+  key lagegi — bina key verify nahi ho paya.
+- **Finnhub:** bina key **401** "Please use an API key".
+- **KuCoin futures:** contract `XAUUSDTM` **exist hi nahi karta** (404000) — gold perp listed nahi.
+- **Hyperliquid:** `XAU` coin HTTP 500 (instrument nahi); `PAXG` coin mila par last-100 me
+  **47 zero-volume / 74 flat** — XAUTUSDT (3/9) se **worse** → rule ke hisaab se skip.
+- **Kraken PAXGUSD / OKX PAXG spot / Gate PAXG spot:** §36 me tested — 67/51/82 zero-vol, XAUT se
+  worse → skip (dobara add nahi kiye).
+- **Swissquote:** bboquotes snapshot dobara live mila (bid/ask ~3613.8/3614.5), lekin saare
+  historical/candles URL patterns **404** — ye sirf quote snapshot hai, candle feed nahi; isiliye
+  `SWISSQUOTE:XAUUSD` candle symbol nahi banaya (snapshot-polling se candles banana is stateless
+  server par restart-par-gap wala fragile hota).
+- **Dukascopy:** ticks Dec-28 14h hour par **0 zero / 0 flat** (XAUT same hour: 0/2) — spot ke liye
+  sabse saaf. LEKIN live-proof: 09:17 UTC par **current hour (09h) file 404**, pichla complete hour
+  (08h) mila → data **15–75 minute delayed** hota hai, live 1m feed nahi banti. Isiliye skip —
+  jhootha "live" label nahi lagaya. (Native M1 file bhi agle din publish hoti hai, §36.)
+- **TradingView unofficial WS (tvDatafeed/tradingview-ta style):** `data.tradingview.com` wss
+  handshake is network se **fail** ("did not receive a valid HTTP response"; curl upgrade par bhi
+  koi response nahi) — libraries isi endpoint par chalti hain, yahan se verify hi nahi ho paya;
+  upar se §36 wali ToS/stability concerns. Skip.
+
+### Backend/Frontend changes (sirf additive)
+
+- `server.py`: `gate_fetch/bitget_fetch/mexc_fetch` + `gate_klines/bitget_klines/mexc_klines` +
+  shared `_newperp_window/_newperp_range` (venue pehle; cover na kare to labelled HistData/Yahoo
+  archive — koi mixing nahi). Live/window/range/ticker teeno me alag branches; `_sym24` quality me
+  teeno. Do API quirks handle ki gayi (test me mili): Gate ek page me ~100 bars deta hai (isliye
+  `to`-cursor pagination, aur future `to` clamp), MEXC ek response me limited bars deta hai
+  (isliye 200-bar windows + last-timestamp cursor).
+- `static/index.html`: U_RAW me 3 entries (`GATE:XAUUSDT`, `BITGET:XAUUSDT`, `MEXC:XAUUSDT`),
+  gold category + Random-Bar deep list me add, badge colors. Existing koi entry/UI line nahi badli.
+
+### Test results
+
+- API: teeno naye symbols live 1m → HTTP 200, 1000 bars, **last-100 zero-vol 0** (XAUT isi time 3);
+  saare TFs spot-check OK (Gate 1M n=12 calendar, Bitget 1M n=4 short retention honest, MEXC 1M n=8);
+  window recent → venue (860 bars), window 2019 → `HistData · Gold Spot` labelled; range 3d/15m →
+  288 bars exact teenon par. Tickers: GATE 3620.0 / BITGET 3618.3 / MEXC 3619.0 (OKX 3618.8,
+  XAUUSD spot-proxy 3593.8 — perp premium ~$25 sab par consistent).
+- Browser (Playwright asli clicks): search "XAUUSDT" me GATE/BITGET/MEXC/OKX chaaron rows dikhe;
+  MEXC row click → `MEXC · XAUUSDT Perp · MEXC` load; XAUTUSDT wapas load confirm; JS errors NONE.
+- Regression: XAUUSD→Pax Gold, XAUTUSDT→Binance, OKX §36 intact, `OANDA_LIVE` bina-key message
+  intact, health OK. `node --check` OK; md5 disk==served (`server.py 27c07ec1…`,
+  `index.html 7d09d211…`).
+
+### UI me switch kaise karein (compare karne ke liye)
+
+1. Top-left symbol box par click karo (ya search box) → Symbol Search khulega.
+2. `GATE` / `BITGET` / `MEXC` / `OKX` / `XAUT` / `PAXG` type karo → row par click → chart usi feed
+   par switch ho jayega (timeframe jo chal raha hai wahi rahega — 1m select karke compare karo).
+3. Fast switching ke liye watchlist me teeno add kar lo (right sidebar + button), phir ek click me
+   feed badlegi. Har feed ka asal source label chart legend ke neeche **srcLabel** me dikhta hai
+   (e.g. `Gate.io · XAUUSDT Futures · GATE · 1m`).
+4. Dhyaan rahe: chaaron perps (~$3,618–3,622) spot-tokens (XAUT ~$3,605 / PAXG ~$3,594) se ~$20–25
+   premium par hain — **smoothness compare karo, price level nahi**. Spot level chahiye to XAUT/PAXG
+   ya key ke saath OANDA_LIVE hi sahi rahega.
+
+ZIP standing instruction se nahi bheja.
+
+## Section 38 — Symbol Search rows me `+` Add-to-Watchlist button (additive, frontend only)
+
+**User requirement:** Symbol Search modal ki **har row** ke right side (broker badge ke next to)
+compact `+` button (`aria-label="Add to watchlist"`). Row-click behavior bilkul waisa hi rahe
+(chart load + modal close). `+` click modal band na kare, chart switch na kare — symbol existing
+watchlist path se add ho, localStorage persist ho, toast aaye, sidebar live refresh ho. Pehle se
+watchlist me ho to `✓` checked state. Keyboard accessible, row-open accidental trigger nahi.
+Existing symbols/search/watchlist/UI untouched. **Sirf `static/index.html` badla; `server.py`
+bilkul nahi.**
+
+**Kya add hua:**
+- CSS: `.sr-add` (24px compact button, border-radius 6px) + hover + `.in` (checked: teal) states.
+- Row render (`srAddBtn()` helper): har normal row aur custom-ticker row ke badge ke baad
+  `<button class="sr-add" data-add="<SYMBOL>" aria-label="Add to watchlist" title="...">+</button>`;
+  watchlist me pehle se ho to `✓` + class `in` + title "In Watchlist — click to remove".
+- Events (container #srModalList): **capture-phase mousedown** par `.sr-add` par stopPropagation
+  (row ka mousedown chart-load handler kabhi fire nahi hota); **click** par stopPropagation +
+  `toggleWatchlistSr()` — existing primitives hi use hote hain (`watchlist` array +
+  `saveWatchlist()` localStorage + `renderWatchlist()` sidebar + `refreshTickers()` live prices;
+  remove par sidebar wale `×` jaisa `delete tickData[s]`). Toast: `Added <SYMBOL> to Watchlist`
+  / `<SYMBOL> Watchlist se hataya gaya`. Dusra click = remove (toggle) + button state in-place
+  update (modal band nahi hota, list re-render nahi hoti).
+- Keyboard: button asli `<button>` hai (Tab-focusable, Enter/Space native activate); container
+  capture keydown/keyup guard Enter/Space par propagation rokta hai taaki row-select/shortcuts
+  accidental fire na hon — focused `+` par Enter dabane se sirf add/remove hota hai.
+
+**Test results (Playwright, asli mouse/keyboard — 19/21 pehli run + follow-up):**
+- OANDA:XAUUSD row: `+` click → modal open hi raha, chart nahi badla (BTC/USDT hi raha), toast
+  "Added OANDA:XAUUSD to Watchlist", localStorage + sidebar me add, button `✓`; dusra click →
+  remove toast + localStorage saaf + button wapas `+`, modal phir bhi open.
+- Focused `+` par keyboard **Enter** → add hua, modal/chart unchanged (row-open nahi hua).
+- Custom ticker `ZZTEST123` (koi match nahi → CUSTOM row): `+` se add hua, modal open raha.
+- Row **body** click regression: GC=F row click → modal band + chart load (purana behavior intact);
+  Escape close bhi intact.
+- GC=F (`=` wala symbol): pehli run me 2 "FAIL" aaye jo **test-artifact** nikle — GC=F app ki
+  default watchlist me pehle se hota hai aur startup par force-add hota hai (purana code:
+  `["XAUUSD","GC=F"]...unshift`), isliye button pehle se `✓` tha aur mera click sahi tareeke se
+  **remove** kar gaya. Follow-up mini-test me confirm kiya: remove ke baad dusra click →
+  "Added GC=F to Watchlist" toast + localStorage + `✓`, modal open. Reload ke baad bhi state
+  persist + `✓` sahi dikha.
+- JS errors NONE; `node --check` OK; md5 disk==served (`index.html 9ffda564…`).
+- Broken kuch nahi: search filter, broker tabs, keyboard ↑↓/Enter selection, custom-symbol open —
+  sab pehle jaisa.
+
+ZIP standing instruction se nahi bheja. Deploy ke liye sirf `static/index.html` upload hoga
+(server.py is round me unchanged hai, par purane sections ke saath deploy karte waqt dono latest
+lena sahi rahega).
+
+## Section 39 — Favorite Drawing Tools (star + floating Favorites Toolbar, additive)
+
+**User requirement:** har drawing tool ke flyout row par right-side star (☆/★, hover-par visible,
+favorited par filled), click se favorite toggle + localStorage persist; ≥1 favorite par chart ke
+upar draggable floating Favorites Toolbar (⋮⋮ grip, x/y persist, horizontal/vertical toggle);
+icon click = existing activation path (Stay/Escape/auto-reset rules intact). Existing tools,
+flyouts, shortcuts, UI untouched. **Sirf `static/index.html` badla.**
+
+**Kya add hua:**
+- **Star:** `buildFlyouts()` template me har `.fly-item` ke right side `<button class="fav-star">`
+  (name ke baad, ✓ se pehle). CSS: hover par opacity 1, plain star ka halka muted rang;
+  favorited par hamesha visible + gold ★ (`.on`). Click capture-phase handler se rukta hai
+  (mousedown + click dono) — flyout band nahi hota, tool switch nahi hota, sirf toggle hota hai.
+  Favorites `localStorage["tv_fav_tools"]` (array of tool ids) me persist.
+- **Floating bar (#favBar):** chartWrap ke andar JS-created; 0 favs par hidden, ≥1 par open.
+  Grip `⋮⋮` (pointerdown drag, floatBar wala proven pattern + clamped to chart area; position
+  `tv_fav_bar {x,y,vert}` me mouseup par save; resize par re-clamp). Orientation: ⇄/⇅ button
+  **aur** bar par right-click dono toggle karte hain, persist hota hai. Icons `TOOL_ICONS` se,
+  tooltip = tool name. Click → `activateGroupTool(group, id)` (wahi existing path — Stay toggle,
+  auto-reset, Escape/right-click cancel sab same rahenge). Active highlight `setMode()` hook se
+  har mode-change par sync (`syncFavBarActive()`) — cursor-group (cross/dot/arrow), eraser, aur
+  baaki modes ke liye sahi tool highlight hota hai.
+- **Drag safety:** drag start par chart pan/scale temporarily OFF (`handleScroll/handleScale:
+  false`), mouseup par purani options restore. **Test me bug mila aur fix hua:** `chart.options()`
+  ka returned object reference hota hai jo `applyOptions` se mutate ho jata hai — isliye snapshot
+  ab **JSON deep-copy** se liya jata hai (bina iske restore disabled-state hi wapas lagata tha).
+
+**z-index decision (test evidence ke saath):** pehle bar `z-index:150` rakha (flyouts se upar,
+spec-wording ke hisaab se) — lekin test me bar ke parked hone par wo flyout rows ke star buttons
+ko **physically block** kar raha tha (Playwright click intercepted timeout). Isliye final z-index
+**65** hai: canvas + purane floatBar (60) se upar, left-drawbar stacking-context wale flyouts
+(120) se neeche taaki stars hamesha clickable rahen, aur modals (`.modal-back` 300, Symbol Search
+500) se neeche taaki modals kabhi block na hon. Existing floatBar (z60) bhi isi layering par hai —
+consistent rakha hai.
+
+**Test results (Playwright, asli mouse/keyboard/drag):**
+- 0 favs par bar hidden (`display:none`) ✓; trend flyout hover-open, star ☆ present,
+  row-hover par opacity 1, favorited star hamesha visible (plain star sirf hover par) ✓.
+- Star click: flyout **open hi raha**, mode **nahi badla**, bar dikha, `tv_fav_tools` me "trend",
+  star ★ gold ✓. Dusra tool (fib) add → bar me 2 icons ✓.
+- Fav-bar icon click: mode=trend, button `.active`, flyout band (existing rule) ✓; Escape →
+  cursor + active cleared ✓ (setMode hook). Fav-bar se trend draw karke auto-reset cursor
+  (Stay OFF default) verified ✓.
+- Grip drag: bar move hua, drag ke dauran `handleScroll.pressedMouseMove=false`, mouseup par
+  **restore** (deep-copy fix ke baad PASS, pehle FAIL mila tha — upar dekho), position
+  `tv_fav_bar` me saved ✓. Orientation button → vertical, bar right-click → wapas horizontal ✓.
+- Persistence: reload ke baad bar (2 tools) + filled stars wapas mile ✓; dono unfavorite →
+  bar hidden ✓.
+- Regression: normal fly-item click (ray) → activate + flyout close ✓; Escape ✓; Symbol Search
+  modal favbar ke upar (center-point hit = modal) ✓. JS errors NONE; `node --check` OK;
+  md5 disk==served (`index.html 344a4facc…`).
+
+ZIP standing instruction se nahi bheja. Deploy ke liye is round me bhi sirf `static/index.html`
+upload hoga (server.py unchanged is round me).
+
+## Section 40 — Quick Change Interval popup (digit key, additive)
+- **Trigger:** chart focused ho aur digit `0–9` press ho (Ctrl/Alt/Meta ke bina) to centered dark
+  **Change interval** popup turant khulta hai — digit pehle se input me, focus input par, cursor end par.
+  Popup existing `.modal-back` + `.goto-card` pattern reuse karta hai (z-index 500), lekin card hamesha
+  dark rehta hai (light theme me bhi `#ciModal` ID-specificity se dark `#171b26` background force hai —
+  test me computed `rgb(23,27,38)` verified).
+- **Guards (existing global keydown flow reuse):** typing INPUT/TEXTAREA/SELECT ho, koi bhi
+  `.modal-back.open` ho (Symbol Search, Settings, Go-to-Date picker `replayJumpPop` — sab band hote hain),
+  ya `contenteditable` focused ho, ya bar-picking chal rahi ho — popup nahi khulta. Saare protected
+  shortcuts pehle jaise hi hain aur popup branch se pehle handle hote hain: `Ctrl+K`, `Alt+R`, `Space`,
+  `ArrowRight`, `Delete`, `Ctrl+Z`, `Escape`.
+- **Shortcut note:** pehle `1–9` keys seedha preset TF switch karti thi. Ab TradingView style me digit
+  popup kholta hai; preset bhi ek Enter se wahi existing `loadSymbol` path leke apply hota hai (+ button
+  highlight). Baaki saare shortcuts bilkul untouched.
+- **Parser (`parseCiValue`):** bare number = minutes (`1`→`1m`, `50`→`50m`, `90`→`90m`); suffix
+  `m`=minutes, `h/H`=hours, `d/D`=days, `w/W`=weeks, `M`=months (sirf `1M/3M/6M/12M` valid). Live helper
+  label input ke neeche banta hai (`50` → `50m — 50 minutes`, `90m` → `90 minutes`, `5h` → `5 hours`).
+  Minutes jo seedha preset bante hain wo preset label par normalize hote hain (`60`→`1h`, `1440`→`1d`,
+  `10080`→`1w`) taaki existing button highlight mile. Invalid (`0`, negative, `1.5`, galat suffix,
+  khaali, >525600 minutes) par popup ke andar inline laal warning dikhti hai, popup khula rehta hai,
+  chart bilkul nahi badalta.
+- **Close:** `Enter` (apply ke baad), `Escape`, Cancel/× button, ya bahar backdrop click. Input ke andar
+  `Escape` sirf popup band karta hai (global drawing-cancel nahi chalta).
+- **Backend custom aggregation (`_custom_tf_bucket`):** preset TFs kabhi is path par nahi aate.
+  Custom TF → (nearest smaller base preset, TOTAL minutes) map hota hai: `<60m` → `1m` base;
+  ghante-divisible → `1h` base; din-divisible → `1d` base; baaki `1m`/`1h` (jaise `90m` → `1m` base,
+  `50m`/`7m`/`10m` → `1m`). `aggregate()` ko hamesha total minutes milte hain.
+  - Live (`get_klines`): pehle base-TF range se ~120–1000 custom candles lene ki koshish (base bars
+    ≈12k tak cap, taaki perp venues par bhi paginated fetch slow na ho), kam pade to live base
+    aggregate fallback. Source label wahi rehta hai jo base fetch ka hai — koi mixing nahi.
+  - Window (`get_klines_window`) aur Range (`get_klines_range`): base-preset window/range lekar
+    aggregate — saare existing source rules (perp venue pehle, labelled deep archive fallback) jaise ke taise.
+    `quality_of` custom TF ke liye bhi total-minutes se missing-interval count deta hai. Bare API
+    `interval=50` bhi minutes ki tarah chalta hai.
+- **Replay preservation:** `loadSymbol` ka existing `replayAnchor` flow hi use hota hai — replay on ho
+  to cut-point timestamp yaad rehta hai; custom data me anchor us bucket me map hota hai (bucket start
+  ≤ anchor < bucket end), anchor live-range se bahar ho to window fetch se wahi purani date par replay
+  wapas khulta hai. Future candles replay logic pehle jaisi hi chhupata hai — koi leak nahi.
+- **Legend/badge:** top-left OHLC legend aur neeche source badge (`srcLabel`) dono custom TF dikhate
+  hain (`BTC/USDT · 50m · BINANCE`, `· 50m`). Custom TF par koi preset button active nahi hota (sahi hai);
+  preset par wapas jaane par button highlight wapas aa jata hai. `TF_SECONDS` me custom TF inject hota
+  hai (startup-restore par bhi) isliye replay-step/range-preset jaise saare hisaab sahi rehte hain.
+
+**Test results:**
+- API (XAUUSD): `50m` n=241 missing 0, `90m` n=134, `7m` n=1001, `10m` n=1001, `5h` n=1001, `24h` n=1000,
+  `60m` n=1000 — sab Pax Gold, bucket diffs exact (3000/5400/420…). `3d` n=985 / `2w` n=688 labelled
+  Yahoo GC=F par gaye (Pax listing chhoti hai — honest labelled fallback, note ke saath).
+  BTCUSDT `50m` n=241; MEXC perp `50m` n=241 venue source se hi. Window `50m` n=61, 10-day range n=289.
+- Browser (Playwright, asli keyboard): digit `5` → popup open, value `5`, focused, cursor end ✓;
+  `0` type → helper `50m — 50 minutes` ✓; Enter → `50m` applied (n=241, diff 3000s, legend + badge
+  `50m`, loader band) ✓ (`/tmp/ci_50m_done.png`); invalid `0` → inline warning, popup open, TF/chart
+  intact ✓ (`/tmp/ci_invalid.png`); Escape close ✓; outside-click close ✓; Symbol Search guard ✓;
+  preset `15` → button highlight ✓; `90m` ✓; `7m` ✓.
+- Replay: 7m par replay ON (anchor time note ki gayi) → popup se `50m` switch → replay ON hi raha,
+  naya cut-point anchor wale bucket me hi mila ✓ (`/tmp/ci_replay50m.png`). Reload par `50m` restore ✓.
+- Shortcut smoke (Alt+R, ArrowRight, Delete, Ctrl+Z) — koi page error nahi. Pehle full run ke 2 FAIL
+  test artifacts nikle: ek check loader band hone se pehle snapshot liya gaya tha (follow-up proper-wait
+  run me PASS), dusra sandbox me Binance WS handshake 451 (geo-block, baseline 15m par bhi aata hai;
+  REST poll fallback se live update chalta hai). `node --check` OK, `py_compile` OK,
+  md5 disk==served (`index.html a4626625…`, `server.py dbd91820…`). Popup dark computed-style verified.
+- Process note: is round me ek baar `server.py` ke tail par duplicate fragment mila tha (same-file
+  parallel-edit race ka artifact) — wapas clean karke `py_compile` + full tests phir se PASS kiye gaye.
+
+ZIP standing instruction se nahi bheja. Deploy ke liye is round me **dono** files upload hongi
+(`server.py` root par + `static/index.html`).
+
+## Section 41 — Right-axis candle countdown badge (additive, legend timer untouched)
+- **Badge (#axisCd):** `#chartWrap` me naya lightweight HTML div (absolute, `pointer-events:none`,
+  z-index 8, height 17px, neeche wale corner halke rounded). Right price axis ke upar float karta hai,
+  theek live price label (pill) ke neeche chipka hua — upar wala pill Lightweight Charts ka built-in
+  last-price label hai, neeche wala humara countdown pill, dono milke ek pill jaise dikhte hain.
+- **Position (dynamic):** Y = `mainSeries.priceToCoordinate(lastClose)` + 11px (price pill ke bottom
+  par chipka); X = `chart.paneSize().width` (pane ke right edge = axis ki shuruaat); width =
+  `mainSeries.priceScale().width()` (axis ki chaudai, price digits badalne par bhi sahi). Heikin-Ashi
+  chart type par transformed close (avg) coordinate use hota hai.
+- **Color:** last candle ke direction par wahi palette jo series use karta hai (`pal()`):
+  close ≥ open → up color (green `#26a69a`), warna down color (red `#ef5350`). Line/Area chart par
+  label wala blue `#2962ff`. Chart Settings me candle colors badlo to badge bhi saath badlega.
+- **Text/format:** `left = (lastCandle.time + tfSeconds) − now` (floor seconds), format timeframe par:
+  intraday `MM:SS`, 1h+ `HH:MM:SS`, daily+ `DD:HH`. Top-left legend wala `⏳` timer bilkul untouched
+  hai (same `updateCountdown`), dono ek hi last-candle se bante hain isliye sync rehte hain.
+- **Smooth sync:** `requestAnimationFrame` loop har frame position+text refresh karta hai (scroll/zoom/
+  resize/new tick sab par chipka rehta hai), plus `subscribeVisibleLogicalRangeChange` aur
+  `subscribeSizeChange` subscriptions. Text asli seconds par har second badalta hai.
+- **Auto-hide:** Bar Replay ON ho ya historical `windowView` ho (replay historical hai), last-price
+  label setting OFF ho, Chart Settings countdown toggle OFF ho (legend bhi isi se band hota hai), ya
+  price visible vertical range se bahar chala jaye (`y < 0` ya badge pane ke neeche nikal jaye), ya
+  candle stale ho (`left` 0..tfSec ke bahar — market band/weekend) — badge `display:none` ho jata hai.
+
+**Test results (Playwright, 15/15 PASS):**
+- Load par badge visible, text `MM:SS` (15m par exact seconds expected se match), background candle
+  direction ke barabar (green tick par verified) ✓. Y = priceToCoordinate+11, X = pane width,
+  right edge = chartWrap right edge (axis ke andar) ✓. Legend `⏳` timer present ✓ (`/tmp/axis_cd.png`).
+- Horizontal scroll ke baad bhi aligned ✓; purane bars visible karke price ko vertical range se bahar
+  bhejne par badge hide, `resetChartView()` par wapas visible ✓.
+- Bar Replay ON → badge hidden (screenshot `/tmp/axis_cd_replay.png`), exit replay → visible wapas ✓.
+- `1h` par `HH:MM:SS` format, `1d` par `DD:HH` format (red candle par laal badge, `/tmp/axis_cd_daily.png`) ✓.
+- Viewport resize (1400→1050) ke baad bhi right-edge alignment sahi ✓. Page errors NONE.
+- Regression: Section 40 follow-up (50m popup flow) dobara PASS — koi interference nahi.
+  `node --check` OK; md5 disk==served (`index.html d50ab360…`, `server.py dbd91820…` unchanged).
+
+ZIP standing instruction se nahi bheja. Is round me sirf `static/index.html` badla hai (server.py
+§40 wala hi hai — agar §40 abhi deploy nahi hai to deploy time dono files upload hongi).
+
+---
+
+## Section 42 — Long/Short Position: full TradingView parity (additive only)
+
+Purane saare drawing tools, Bar Replay logic, HistData archive, data sources aur UI features
+bilkul untouched — sirf Long Position aur Short Position tools upgrade/add hue.
+
+**3-click placement (TradingView jaisa):**
+- **Long:** click 1 = Entry price/start time, click 2 = Target/TP (Entry ke upar), click 3 = Stop/SL (Entry ke neeche).
+- **Short:** click 1 = Entry, click 2 = Target/TP (Entry ke neeche), click 3 = Stop/SL (Entry ke upar).
+- Double-click / Enter se early-finish — default R:R (default 1:2) se missing level auto-fill.
+  Guards hamesha `TP > Entry > SL` (Long) / `SL > Entry > TP` (Short) rakhte hain, boxes kabhi invert nahi hote.
+
+**Interactive handles + chart lock:** hover/selection par 6 circular handles — TP edge (`ns-resize`),
+SL edge (`ns-resize`), Entry line (`ns-resize`, sirf Entry badalta hai), right edge (`ew-resize`, duration/endTime),
+interior (`grab`/`grabbing`, poora position time+price me move). Handle/box par mousedown → chart pan/zoom-scroll
+disable, mouseup par clean restore.
+
+**Live labels (TV format):**
+- `Target: <price> (+<pts> pts, +$<money>, +<pct>%)` — profit zone ke andar top-left.
+- `Stop: <price> (+<pts> pts, +$<money>, +<pct>%)` — loss zone ke andar bottom-left.
+- Entry line ke middle me dark **R:R badge** (`R:R 1:2.00`).
+- Box chhota ho to auto-compact/hide mode (measured text width + zone height check) — text kabhi overlap/overflow nahi karta.
+
+**Position Settings modal (gear icon ya double-click se khulta hai) — 3 tabs:**
+- **Style:** Target fill color+opacity, Stop fill color+opacity, Entry/Target/Stop line colors + widths, borders show/hide.
+- **Inputs:** Account Size, Risk mode (`%` / Money) + value, Entry/Stop/Target price **ya** pips/points me edit,
+  computed Position Size/Units + Risk $ live, live R:R readout.
+- **Text:** price labels, pips/points, money/account % show/hide, compact labels toggle, font size (9–16).
+- **Save as Defaults** button — settings `tv_pos_defaults` (localStorage) me save, naye positions par auto-apply.
+- Per-object overrides bhi `localStorage` me persist; **Cancel = full revert, OK = ek hi Undo entry**
+  (`Ctrl+Z`/`Ctrl+Y` Undo/Redo poori tarah kaam karta hai).
+
+**Data-model upgrade (backwards-compatible):** naya `posV=2` model — p1=Entry, p2=TP, p3=SL.
+Purane saved drawings (p1=Entry, p2=SL + `tpPrice`/`rr` fields) geometry bilkul same rakhte hue
+auto-migrate hote hain jab drag/modal/RR-change ho. Lot calc: gold/GC contract size 100, baaki symbols par units (labelled approx).
+
+**Test results (Playwright, 26/26 PASS — `/tmp/test_pos42.py`):**
+- Long/Short 3-click creation sahi levels + R:R 2.0 ✓; double-click early-finish default-RR fallback ✓.
+- TP/SL/Entry/right-edge/body drags — har handle sirf apna level badalta hai, pan lock ON/OFF sahi ✓.
+- Gear + double-click se modal khulta hai; Inputs calculator `0.4991 units · Risk $400.00` sahi ✓;
+  pips mode se Stop apply ✓; Save as Defaults persist ✓; Cancel revert ✓; Undo/Redo ✓; Escape close ✓.
+- Legacy (Section 29 wala) drawing migration — TP/Entry/SL values bilkul same ✓.
+- Compact mode flag + draw ✓; trend-line 2-click aur Section 40 digit-popup regression PASS ✓; page errors NONE.
+- `node --check` OK; md5 disk==served (`index.html 551f615e…`, `server.py dbd91820…` unchanged).
+  Screenshots: `/tmp/pos_long.png`, `/tmp/pos_modal.png`, `/tmp/pos_compact.png`, `/tmp/pos_handles.png`.
+
+ZIP standing instruction se nahi bheja — jab user maangega tab banega. Is round me sirf
+`static/index.html` badla hai (server.py §40 wala hi hai).
+
+---
+
+## Section 43 — Rectangle/box tools: future-space dragging (TradingView parity)
+
+Purane saare drawing tools, Bar Replay logic, HistData archive, data sources aur UI features
+bilkul untouched — sirf coordinate conversion + Rectangle (aur box-based) drag behaviour fix hua.
+
+**Root cause:** Lightweight Charts ka `coordinateToTime(x)` last candle ke right whitespace me
+`null` deta hai, aur `timeToCoordinate(t)` data-range ke bahar ke times par `null` — isiliye
+right-side drags last candle par clamp/snap ho jate the. Strong magnet bhi future time ko
+nearest (last) candle par snap kar deta tha.
+
+**Future-safe mapping (naye helpers):**
+- `barIntervalSec()` — last candles ke diffs ka median (data se actual interval; fallback TF seconds).
+- `barSpacingPx()` — is vendored LW build me public `barSpacing()` getter nahi hai, isliye spacing
+  adjacent candles ke coordinate-difference se exact current value me milta hai.
+- `xToTimeSafe(x)` — pehle native `coordinateToTime`; `null` ho to barSpacing extrapolation:
+  future ke liye `t = lastBarTime + round((x - lastX)/spacing) * interval`, past ke liye first-bar
+  anchor se symmetric. Price-axis area par click ab bhi ignore (purana behaviour).
+- `drawX(t)` — data-range ke bahar ab `null` ki jagah bar-spacing linear extrapolation deta hai
+  (in-range nearest-candle anchoring bilkul same). `eventTP` ab `xToTimeSafe` use karta hai,
+  isiliye creation clicks, previews, generic handle/move drags aur Long/Short drags — sab
+  future whitespace me kaam karte hain. `snapTP` whitespace me time/price snap nahi karta.
+
+**Rectangle handles (additive):** selected Rectangle par ab 4 edge-mid handles bhi draw hote hain
+(right/left/top/bottom) — right-mid sirf endTime/time badalta hai, price untouched. Handles ke
+cursors TradingView jaise: right/left edges `ew-resize`, top/bottom `ns-resize`, corners
+`nesw-resize`/`nwse-resize`, body `grab`. Whole-box body drag dono points ko equally past/future
+me move karta hai — mouseup par koi snap-back nahi.
+
+**Right-offset auto-scroll guard:** rect/circle/triangle drag ya Long/Short width/body drag ke
+dawran mouse pane ke right edge (26px) ke paas ho to viewport gently right expand hota hai
+(`scrollToPosition(+1)`, throttled 70ms) — box smooth future me extend hota rehta hai.
+
+**Persistence:** exact future `endTime`/points `localStorage` me save hote hain; reload, timeframe
+switch (15m→5m test me verified) aur Undo/Redo (`Ctrl+Z`/`Ctrl+Y`) ke baad bhi exact values intact.
+
+**Test results (Playwright, 21/21 PASS — `/tmp/test_rect43.py`):**
+- Rectangle 2nd click future whitespace me — p2.time > lastBarTime, drawX round-trip exact ✓
+  (screenshot `/tmp/rect_future.png` — right edge last candle se aage, edge-mid handles visible).
+- Right-mid handle: `handleHit==2`, hover cursor `ew-resize`, top-right corner `nesw-resize` ✓;
+  drag se sirf right point ka time aage badha, price + dusra point untouched ✓.
+- Corner-handle drag aur whole-box body drag future me — dono points equal delta, prices same ✓.
+- Reload persistence exact ✓; TF switch 15m→5m par future end intact + drawX non-null ✓
+  (`/tmp/rect_future_5m.png`); Undo/Redo exact values ✓.
+- Long Position width-handle drag future me — endTime > lastBarTime ✓ (`/tmp/pos_future.png`).
+- Units: `xToTimeSafe == last + 5×interval` exact; strong magnet future time snap nahi karta;
+  axis-area click ignored ✓. Trend 2-click + §41 countdown badge regression PASS; page errors NONE.
+- Section 42 regression suite dobara run: sab PASS, 0 fails ✓.
+- `node --check` OK; md5 disk==served (`index.html 8e5e5d32…`, `server.py dbd91820…` unchanged).
+
+ZIP standing instruction se nahi bheja — jab user maangega tab banega. Is round me sirf
+`static/index.html` badla hai (server.py §40 wala hi hai).
+
+---
+
+## Section 44 — Long/Short Position icons: TradingView-style SVGs
+
+Koi drawing tool, flyout, settings modal ya chart feature remove/delete/replace nahi hua —
+team sirf `TOOL_ICONS.long` aur `TOOL_ICONS.short` ki SVG definitions badli hain. `TOOL_ICONS`
+hi single source hai: left toolbar group slot, Forecasting/Prediction flyout rows aur Favorites
+bar (§39) teeno yahi se icon lete hain, isliye teeno jagah ek saath update ho gaya.
+
+**Naya design (reference screenshot jaisa):** do horizontal parallel lines (top y=6.5, bottom
+y=17.5), har line ke left end par chhota hollow circle (r=2.1, line circle ke right edge se
+emanate hoti hai), aur beech me centered capital letter — Long par `L`, Short par `S`
+(`<text>`, font-size 8.5, weight 600, `dominant-baseline=central` — 18–24px par crisp,
+dark/light dono themes me `currentColor` se).
+
+**Styling spec:** `viewBox="0 0 24 24"`, `stroke="currentColor"`, `fill="none"`,
+`strokeLinecap/strokeLinejoin="round"`, aur har shape par `stroke-width="1.6"`
+(shared `svgWrap` ka 1.8 per-element override). Active/hover/favorite states sab
+`currentColor` se auto-inherit hote hain — koi hardcoded color nahi.
+
+**Test results (Playwright, 10/10 PASS — `/tmp/test_icons44.py`):**
+- Dono icons: viewBox/stroke/fill spec, 2 hollow circles, centered `L`/`S` text
+  (`fill=currentColor`), saari shapes par stroke-width 1.6 ✓.
+- Toolbar Prediction group slot me naya `L` icon ✓; flyout khulne par Long/Short Position rows
+  naye icons ke saath (`/tmp/icons_flyout.png`, reference se match) ✓.
+- Long tool active karne par svg `stroke` == `color` == rgb(41,98,255) — currentColor inheritance
+  active state me verified ✓ (`/tmp/icons_active.png`).
+- Favorites star se Long add karne par `#favBar` me wahi naya icon ✓ (`/tmp/icons_fav.png`).
+- Icon swap ke baad Long Position tool functionality intact (3-click creation PASS) ✓;
+  page errors NONE. `node --check` OK; md5 disk==served (`index.html 40a43b7b…`,
+  `server.py dbd91820…` unchanged).
+
+ZIP standing instruction se nahi bheja — jab user maangega tab banega. Is round me sirf
+`static/index.html` badla hai (server.py §40 wala hi hai).
+
+
+---
+
+## Section 45 — Floating drawing toolbar: TradingView-style popovers (additive upgrade)
+
+Koi drawing tool, Bar Replay logic, HistData archive, data source ya UI feature remove/replace
+nahi hua — sirf existing `#floatBar` (jo selection par aata tha) reference screenshot jaisa
+upgrade hua. Saare purane handlers/behaviour andar se wahi hain (hidden selects/inputs ke
+through), isliye settings modal, Position Settings, lock/clone/delete sab pehle jaisa kaam karte hain.
+
+**Bar (reference order):** hamesha-dark pill (`#141518`, 12px radius, subtle border, soft shadow,
+dono themes me) + `⋮⋮` drag grip (kahin bhi drag karo, position clamp ke saath):
+1. Template button (grid-plus) — style save/apply popover.
+2. Border color (pencil + colored underline bar).
+3. Fill color (bucket + checkerboard underline) — sirf fill types par.
+4. Text color (`T` + underline) — text wale drawings par (rect/text/note/callout).
+5. Width button — line preview + `2px` + chevron.
+6. Line style button — current style preview (solid/dashed/dotted).
+7. Gear settings — full drawing settings modal (Long/Short par Position Settings, §42 intact).
+8. Timer-plus alert — drawing ke anchor/Entry price par real price alert (existing alert system).
+9. Lock toggle, 10. Trash delete, 11. `•••` More menu — Clone / Bring to front / Send to back / Hide labels.
+
+**Popovers (ek hi `#fbPop`, viewport-clamped, flip-up support):**
+- **Width:** vertical menu `1px`–`4px`, har row me line-thickness preview, active par `✓`.
+- **Style:** Solid / Dashed / Dotted rows with previews + `✓`.
+- **Colors:** swatch grid (Red, Orange, Yellow, Green, Teal, Blue, Purple, Magenta, White,
+  Near-Black, Grey) + rainbow custom-color input + Opacity slider
+  (line ke liye naya `lineOpacity` — 100% par field removed; fill ke liye existing fillOpacity).
+- **Template:** naam dekar current style `localStorage` (`tv_draw_templates`) me save, row click
+  se apply, `✕` se delete.
+- Popovers par `mousedown`/`click` propagation stop hai — chart pan nahi hota, accidentally band
+  nahi hote; bahar click ya Escape se band. Bar par bhi mousedown stop-propagation.
+
+**Live sync:** har change turant canvas par (underlines, width label/preview, style preview bhi
+sync), `localStorage` persist, Undo/Redo (`snapshot`/`liveSnap` pattern) sab par kaam karta hai.
+`hideLabels` flag rect text, fib labels, Long/Short labels+R:R badge, price-range/date-range labels
+par honoured hai. Selection handles pehle jaise hi blue-bordered squares hain (§43, unchanged).
+
+**Test results (Playwright, 29/29 PASS — `/tmp/test_float45.py`):**
+- Dark pill computed `rgb(20,21,24)` + 12px radius ✓; width popover `1,2✓,3,4`, 3px apply +
+  label sync ✓ (`/tmp/fb_width.png`); style popover + dotted preview sync ✓.
+- Color popover: 11 swatches + custom + opacity ✓; purple apply + underline rgb match ✓
+  (`/tmp/fb_color.png`); Ctrl+Z/Y exact ✓; lineOpacity 0.5 live + localStorage persisted,
+  100% par field removed ✓; Escape close ✓.
+- Fill teal + opacity 0.28 ✓; text button visibility + apply ✓; template save (`MyStyle`,
+  saari props) + apply-restore ✓ (`/tmp/fb_template.png`).
+- Alert button ne real alert lagayi (rect p1 price, `BTCUSDT`, cond above) ✓; lock toggle ✓.
+- More menu: bring-to-front/send-to-back indices exact, hide-labels on/off, clone count+1 ✓;
+  gear modal open/close ✓; popover bottom-right par bhi viewport-clamped ✓ (`/tmp/fb_clamp.png`).
+- Trendline par fill button hidden + width apply ✓; Long par gear → Position Settings (§42 route
+  intact) ✓; delete ✓; page errors NONE.
+- Section 42 regression suite dobara run: sab PASS, 0 fails ✓.
+  `node --check` OK; md5 disk==served (`index.html bf0d5357…`, `server.py dbd91820…` unchanged).
+
+ZIP standing instruction se nahi bheja — jab user maangega tab banega. Is round me sirf
+`static/index.html` badla hai (server.py §40 wala hi hai).
+
+---
+
+## Section 46 — Long/Short Position: TV pill badges + anchored coordinate locking
+
+Koi drawing tool, Bar Replay logic, HistData archive, data source ya UI feature remove/replace
+nahi hua — sirf Long/Short Position rendering upgraded hai. Saare §42 behaviours (3-click,
+handles, settings modal, defaults, undo) bilkul intact hain; `Ctrl+K`/`Alt+R`/replay guards untouched.
+
+**Visual parity (reference screenshot):**
+- Long: upar soft teal/green Target zone, neeche soft red/rose Stop zone, Entry par crisp divider
+  line. Short: ulta — upar red Stop zone, neeche teal Target zone.
+- **Top pill badge** (box ke upar, left-aligned, solid TV colors `#089981`/`#f23645`):
+  `Target: <pts> (<%>) <units>, Amount: <rewardAmt>` — Long par teal, Short par Stop badge red me upar.
+- **Bottom pill badge** (box ke neeche): `Stop: <pts> (<%>) <units>, Amount: <riskAmt>` —
+  Short par yahan Target badge teal me hota hai.
+- **Centre pill** Entry line par (2 lines): `Open PnL: <val>, Qty: <qty>` /
+  `Risk/reward ratio: <ratio>` — pill ka color PnL sign se (profit teal, loss red).
+  Open PnL live last-close se har tick update hota hai; Qty = lots (gold) ya units.
+- Numbers §42 Inputs settings se aate hain (Account/Risk mode) — `posCalc` units/riskAmt/rewardAmt.
+  Text-tab toggles badges ko bhi respect karte hain: showMoney off → `Target: <pts>` sirf +
+  centre par `Qty:` line; showPips off → pts segment gayab; compact mode me purane inside-text
+  labels + mini R:R badge (chhote boxes par overlap kabhi nahi); `hideLabels` (§45) sab hide kar deta hai.
+- Selection handles pehle jaise blue-bordered squares/circles left/right edges + anchors par (§42/§43).
+
+**Anchored coordinate locking:**
+- Drawings strictly market coordinates me store hote hain (p1 Entry/p2 TP/p3 SL time+price,
+  `endTime`) — screen pixels kabhi freeze nahi hote. Har render par `x = drawX(time)`
+  (native `timeToCoordinate` + future-whitespace extrapolation, §43) aur
+  `y = priceToCoordinate(price)` recompute hota hai.
+- Naya RAF view-signature loop (`chartViewSig`, §41 axisCd loop ke saath): logical range /
+  scrollPosition / size / price-range / last-close badle to Long/Short boxes turant re-render —
+  zoom, pan, rightOffset, resize aur live ticks par zero drift, aur Open PnL har tick live.
+- Floating toolbar ka Lock button (§45) per-drawing anchor lock hai: locked position drag nahi
+  hota lekin zoom/TF-switch par perfectly anchored rehta hai.
+
+**Test results (Playwright, 18/18 PASS — `/tmp/test_pos46.py`):**
+- Canvas `fillText` recording se badge strings deterministic verify: Long top
+  `Target: 579.33 (1.193%) 0.3766, Amount: 218`, bottom `Stop: 265.53 (0.547%) 0.3766, Amount: 100`,
+  centre `Open PnL: -68.34, Qty: 0.3766` (expected PnL se exact match <0.02) +
+  `Risk/reward ratio: 2.18` ✓ (`/tmp/pos46_long.png` — reference jaisa layout).
+- Short badges swapped (top Stop red, bottom Target teal), PnL sign direction-aware ✓
+  (`/tmp/pos46_short.png`).
+- showMoney-off / compact / hideLabels badge modes ✓.
+- Anchoring: zoom-in par saare market coordinates bit-exact invariant, `xL` == `drawX(p1.time)`
+  exactly (1520.679px, koi freeze nahi); pan (rightOffset) invariant; 15m→5m TF switch par anchored
+  + drawX valid; 3.5s live ticks par zero drift ✓.
+- Locked drag attempt → points unchanged ✓; reload persistence exact ✓; TP drag + Ctrl+Z exact
+  restore ✓; page errors NONE.
+- Section 42 regression suite dobara run: sab PASS, 0 fails ✓.
+  `node --check` OK; md5 disk==served (`index.html f9bfc127…`, `server.py dbd91820…` unchanged).
+
+ZIP standing instruction se nahi bheja — jab user maangega tab banega. Is round me sirf
+`static/index.html` badla hai (server.py §40 wala hi hai).
+
+
+## §47 — TradingView-style Right-Click Chart Context Menu (additive upgrade)
+
+Existing context menu ko TradingView jaisa group-structured menu banaya — koi existing shortcut, Bar Replay logic, HistData archive, data source ya drawing tool remove/replace nahi kiya. Sirf `static/index.html` change hua (`server.py` untouched).
+
+**Menu structure (hovered price + active symbol capture karke):**
+- `Reset chart view` (Alt+R)
+- `Copy price <price>` — clipboard + toast; `Paste` (Ctrl+V) — clipboard drawing paste
+- `Add alert on <SYMBOL> at <price>...` (Alt+A) — existing alert modal prefilled (price + above/below auto)
+- `Sell 1 <SYMBOL> @ <price> limit` (Alt+Shift+S), `Buy 1 <SYMBOL> @ <price> stop` — paper pending orders
+- `Add order on <SYMBOL> at <price>...` (Shift+T) — order modal (side/type/qty/price prefilled)
+- `Lock vertical cursor line by time` — snapped bar time par dashed vertical line + time label, `localStorage tv_cursorlock`, menu me ✓ state
+- `Table view` — visible bars ki OHLCV table modal; `Object tree` — side tab activate; `Chart template ›` submenu — Save (indicators+settings snapshot, `tv_chart_templates`) / Apply hover-submenu
+- Dynamic `Remove <N> drawings` / `Remove <M> indicators` — sirf count > 0 par dikhte hain, existing `trashAction`/`removeAllIndicators` + Ctrl+Z undo wiring
+- `Settings...` (gear) — existing chart settings modal
+- Purane ctxHit actions (Clone/Lock/Delete drawing par right-click) aur `Add horizontal line` bhi barkarar
+
+**Paper orders:** `paper.orders` pending list — limit/stop prices cross hote hi fill (opposite position flip-close logic ke saath), Paper panel me pending rows + cancel (✕). Live ticks par `checkPaperOrders()` hook; Replay me blocked (guard barkarar). Global shortcuts bhi add: Alt+A, Alt+Shift+S (market sell at last price), Shift+T.
+
+**Safety:** menu viewport me clamp (bottom/right flip), Escape / outside-click / action ke baad close, menu clicks `stopPropagation` — chart pan/draw kabhi trigger nahi hota. Saath me chhota fix: `#toasts` container `pointer-events:none` (toasts chart right-click block na karein) aur menu z-index 450 (toasts ke upar).
+
+**Verification (Playwright, `/tmp/test_ctx47.py`):** menu structure/dynamic-counts, copy→clipboard exact price, paste, reset view, alert modal prefill, sell-limit/buy-stop pending + cross par fill/flip (qty 1+2), order modal qty2, cursor lock toggle+render+persist, table view (230 rows), object tree tab, template save/apply (sma50 restore), remove drawings+Ctrl+Z undo, remove indicators, settings modal, viewport clamp (right 1392≤1400, bottom 842≤850), Escape/outside-close, menu-drag no-pan, Alt+A/Shift+T/Alt+Shift+S shortcuts — **TOTAL FAILS: 0**, page errors NONE. Final md5: `index.html 796e2d14c4327a4fdac3f9725c1c6624`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified.
+
+## §48 — TradingView-style Indicator Legend (Status Line)
+
+Top-left OHLC legend ke bilkul neeche stacked indicator status lines add ki — koi existing indicator, Bar Replay logic, HistData archive, data source ya UI feature remove/replace nahi kiya. Sirf `static/index.html` change (`server.py` untouched).
+
+**Rows:** har active indicator ki ek compact row — short title (bold), muted-grey input params (ellipsis truncate), live last value (SMA/EMA/VWAP/PSAR/BB/ST upper fmt, RSI/Stoch 1-decimal, MACD, Supertrend ▲/▼, Volume compact). Neeche chhota `⌄` chevron — saari rows collapse/expand, state `tv_ind_legend_collapsed` me persist. Cover karta hai: Volume, SMA 20/50/200, EMA 20/50/100/9/200, VWAP, Supertrend, Parabolic SAR, Bollinger Bands, RSI, MACD, Stochastic, ATR, ICT/SMC, Sessions.
+
+**Hover/tap actions (har row par):** 👁 eye — show/hide bina remove kiye (hidden row dim + line-through nahi, sirf dim; chart se series gayab), ⚙ gear — per-indicator Settings modal, 🗑 trash — turant remove (panel checkbox bhi sync), ••• — quick menu (Move up / Move down / Reset settings / Remove). Title par click (ya double-click) bhi Settings modal kholta hai. Touch devices par actions hamesha visible (`pointer:coarse`).
+
+**Settings modal (naya, per-indicator):** Inputs / Style / Visibility tabs — Inputs me asal params editable (MA lengths, RSI/ATR/Stoch period, MACD fast/slow/signal, BB period+StdDev, Supertrend ATR+mult, PSAR step/max, Sessions 6 time fields) jo turant recompute hote hain; Style me line color + width (har `addLine` ab `indCol/indWid` se); Visibility me show/hide checkbox. Reset defaults button. Sab `tv_ind_style` (hidden/color/width/params) + `tv_ind_order` me persist — reload ke baad bhi barkarar (test me verify).
+
+**Safety:** `#indLegend` wrapper `pointer-events:none`, sirf rows/buttons auto; `mousedown` propagation stop — legend par drag se chart pan ya drawing kabhi trigger nahi hota (test-verified). Trash ke baad Ctrl+Z se indicator wapas (drawings undo stack khaali ho to fallback; drawings stack priority barkarar). Eye/volume/ict/sessions hidden state `addIndicators` effective-copy, `buildAll` volume gate, `drawDrawings` ICT/Sessions gates se respect hoti hai.
+
+**Verification (Playwright, `/tmp/test_indleg48.py`):** 6 rows structure/params/values, hover opacity=1, eye hide series 3→2 + dim + persist, title→modal, length 20→30 + reload persist, style color/width + reset, visibility tab hide/show, trash RSI + Ctrl+Z restore, ••• move up/down, more-menu reset, chevron collapse+persist, volume eye, ICT eye, sessions param 0–6, row-drag no-pan/no-draw — **TOTAL FAILS: 0** (33 checks), §47 regression bhi **0 fails**. Final md5: `index.html b689960832b857accb02b3aeb4840ebf`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified.
+
+## §49 — Settings Dialog TradingView Dark Layout (screenshot parity)
+
+Settings modal ko user ke reference screenshot jaisa banaya — dark dialog, left icon rail (Symbol / Status line / Scales and lines / Canvas / Trading / Alerts / Events), section-caps headings, bottom-left Template select, bottom-right Cancel/OK. Koi existing setting/control remove nahi hua — saare purane controls (candle preset, bg/grid/watermark, layouts, countdown, high-low, price line, last price, scale mode, auto scale) apni IDs ke saath naye layout me barkarar hain. Sirf `static/index.html` change (`server.py` untouched).
+
+**Symbol tab (screenshot-exact):** "Color bars based on previous close" checkbox (ON = candle color open ki bajaye prev close se decide hota hai — `mainPoint` me open=prevClose, default OFF), Body/Borders/Wick rows (checkbox + Up/Down color squares ek row me; checkbox OFF = us part ke colors Template preset se), DATA MODIFICATION — Precision select (Default/0–6, `buildAll` price format) + Timezone select (UTC/Kolkata/New York/London, existing `chartTz` system se sync, Cancel par restore).
+
+**Status line tab (naya):** OHLC legend show/hide, Indicator legend (§48 rows) show/hide, Last values show/hide — teeno live preview + OK commit/Cancel restore ke saath.
+
+**Trading tab (naya):** Default paper quantity — panel Buy/Sell ki starting qty, `settings.paperQtyDefault` me persist (reload par bhi). **Alerts tab (naya):** Sound on alert toggle (`checkAlerts` beep gate) + browser-notification permission button/state. **Events tab:** keyboard shortcuts reference (economic calendar abhi nahi hai — note me saaf likha hai).
+
+**Footer:** Template select (purana candle-colors preset ab footer me, screenshot ki tarah) + Reset to Defaults + Cancel / OK (white). Preview/Cancel/OK semantics purane snapshot system se hi chalte hain — naye fields (`cs` keys, tz, paperQtyDefault) bhi snapshot me shamil.
+
+**Verification (Playwright, `/tmp/test_settings49.py`):** 7 tabs exact labels, dark bg `rgb(23,26,34)`, har pane show, body/wick OFF→preset color + ON→custom, prev-close (series open == prev close), precision 4 via `options().priceFormat` + Default auto, tz preview + Cancel restore, legend/indicator/values toggles preview, Cancel discard (magenta + legend restore), paper qty 2.5 OK+reload persist, alert sound commit/sync, template preview + Cancel preset restore, canvas theme/layout regression, OK wick-color commit + reopen sync — **TOTAL FAILS: 0**, page errors NONE. Final md5: `index.html bb1d2702fd6ac40ddf5dd2dd349fe45a`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified.
+
+## §50 — Long/Short Position default 1:1 (Risk:Reward)
+
+User ke kehne par: Long/Short lagate hi position **1:1** par banti hai, phir handles drag karke apne hisab se adjust kar sakte ho. Sirf `static/index.html` change.
+
+**Kya badla:**
+- `POS_DEF_BASE.defaultRR` 2 → **1** (saare `|| 2` fallbacks bhi `|| 1`: posLevels preview, normalize, early-finish, pos-modal apply, save-defaults).
+- `finalizePosCreation` (ekmatra creation chokepoint — 3-click aur early-finish dono) me: normalize ke baad stop auto-mirror — `sl = entry − dir × (tpDistance / defaultRR)`. Yani aap Entry + Target click karo, Stop apne-aap 1:1 distance par lag jayega (3rd click kahan bhi kiya ho). Phir TP/SL handles drag karke kabhi bhi badlo — adjust ke baad ratio wahi rehta hai jo aapne set kiya (mirror sirf creation par ek baar hota hai).
+- One-time migration: purani `tv_pos_defaults` me stored `defaultRR: 2` ho to pehli baar 1 kar diya jata hai (flag `tv_pos_rr1`); uske baad user jo bhi defaultRR save karega wahi respect hoga (test-verified).
+
+**Verification (Playwright, `/tmp/test_pos50.py`):** migration (2→1, baaki defaults barkarar), BASE=1, Long: stop-click jaanbujh kar close rakhne par bhi SL mirror (487.61 pts dono side, badge R:R 1:1.00), SL zone drag-down → price ghata + RR 0.74 (adjust working), Short mirror + RR 1, early-finish (1 click + Enter) symmetric 1:1, stored defaultRR=2 flag ke baad respected (RR 2) — **TOTAL FAILS: 0**, page errors NONE. Final md5: `index.html f07a8937604797a1ccf1b90f590a694f`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified.
+
+## §51 — Bug fix: drawing drag ke saath chart bhi pan hota tha (drawing candle se hat jati thi)
+
+**Reported bug:** koi bhi tool draw karke chart hilane par tool bhi hil jata tha — drawing us candle/price par chipki nahi rehti thi jahan banayi thi.
+
+**Root cause (probe-verified):** pos-tools ke drag me `setChartPan(false)` pehle se tha, lekin regular drawings ke **move/handle drags** me nahi. `drawLayer` canvas `pointer-events:none` hai, isliye mousedown seedha LightweightCharts ko milta tha — drawing drag + chart pan **ek saath** hote the (probe: line drag par scroll 7 → −9.17, p1.time double-shift). Same issue brush/measure/zoom/eraser drags me bhi tha (stroke/measurement pan ke saath banta tha).
+
+**Fix:** saare apne drags par `setChartPan(false)` (handle, move, brush/highlighter, Alt-measure, zoom, eraser) + har mouseup branch par restore. Document-level mouseup bhi restore karta hai (chart ke bahar release karne par bhi pan wapas ON — test-verified). Ab: empty area drag = chart pan (drawing candle par chipki rehti hai, dx=0), drawing/handle drag = sirf drawing move hoti hai, chart bilkul nahi hilta.
+
+**Saath me mila chhota app bug (fix kiya):** §50 ke 1:1 default par pos-tool ka width-handle aur entry-handle ek hi point par aa jate hain; `posZoneAt` me entry pehle check hota tha isliye width handle unreachable tha. Ab width-handle ko priority hai (entry line-grab aur left handle se abhi bhi milti hai).
+
+**Verification:** naya `/tmp/test_pan51.py` **TOTAL FAILS: 0** (12 checks: line/rect/handle/brush drags par scroll unchanged, empty-pan par drawing glued dx=0, bahar-release par pan restore, wheel zoom + glued after zoom). §43 regression suite bhi **TOTAL FAILS: 0** (21 checks — is dauran test ke 2 purane geometry steps bhi fix kiye: fit-range future bars include karke, floatBar stale-position se bachne ke liye deselect; app side se §43 me koi change nahi laga). §50 test bhi 0 fails. Final md5: `index.html 078046706260c5305dbfc4fb24c4a8a5`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified.
+
+## §52 — Body/fill hold-drag = chart pan (tool nahi hilta, sirf handles se adjust)
+
+**Reported behavior:** kisi bhi pair/tool par mouse hold karke upar-neeche karne par **tool hil jata tha** — user chahta hai ki chart pan ho, tool apni candle/price par chipka rahe; adjustment sirf handles se ho.
+
+**Fix (sirf `static/index.html`):**
+- Generic drawings (line/rect/etc.): body/fill par mousedown ab **sirf select** karta hai — koi move-drag shuru nahi hota, isliye LightweightCharts chart ko pan karta hai aur drawing anchored rehti hai.
+- Long/Short position tool: body zone (`zone !== "body"` guard) ab sirf select karta hai — chart pan hota hai. TP/SL/entry/lock/width zones pehle ki tarah adjust karte hain.
+- Rect/pos body hover cursor `grab` → default (pan ka ishara).
+- Handles (endpoints, rect edge-mid/corner, pos TP/SL/entry/width) pehle ki tarah chart ko rok kar sirf drawing adjust karte hain (§51 `setChartPan(false)` barkarar). Brush/measure/zoom/eraser drag behavior §51 jaisa hi.
+
+**Verification:** `/tmp/test_pan51.py` §52 expectations par update karke **TOTAL FAILS: 0** — line body-drag chart pan (scroll 7→−11.19) + drawing glued unchanged, empty-pan glued dx=0, endpoint-handle drag chart still + endpoint moves, rect body-drag pan + glued, brush chart-stays+saved, bahar-release par pan restore, wheel zoom + glued, page errors NONE. Regressions: `/tmp/test_rect43.py` **TOTAL FAILS: 0** (step 4 ab body-pan/glued expect karta hai; step 7 undo check body ke bajaye right-mid handle drag se), `/tmp/test_pos50.py` **TOTAL FAILS: 0**, `/tmp/test_pos46.py` **TOTAL FAILS: 0**, `/tmp/test_pos42.py` **TOTAL FAILS: 0** (3 outdated expectations §50/§52 semantics par update: default RR 1, early-finish RR 1, body cursor default). Final md5: `index.html b23d6bb9a3e8b3e58415bfb2d866b2e3`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified, `node --check` OK.
+
+## §53 — Long/Short Position: market-anchored width, clamped labels, zoom/pan sync (sirf pos fix, koi tool/feature nahi hata)
+
+User video report: wheel zoom / pan / TF-change par position box scaling, label layout aur redraw sync me bugs. Sirf `static/index.html` ke pos-geometry, pos-labels aur redraw-sync sections change hue — koi drawing tool, Bar Replay, HistData ya data source touch nahi hua.
+
+**1. True market-anchored width & handles (`posTimeX` + `posGeom` rewrite):**
+- Naya `posTimeX(t)`: pehle native `timeToCoordinate(t)`; null ho (future whitespace ya TF-change par non-candle time) to neighbouring candles ke beech time-domain linear interpolation/extrapolation. Purana `drawX` in-range non-candle times ko nearest candle par snap karta tha — TF-change par box jump/collapse wahi se aata tha.
+- `posGeom` ab `startTime` (p1) aur `endTime` dono ko strictly `posTimeX` se compute karta hai. Purana `xR < xL+40` pixel-clamp HATA diya (zoom-out par box galat 40px chauda dikhta tha); stored `endTime` par width ab proportionally shrink hoti hai, timestamp state me exact rehta hai.
+- `finalizePosCreation` ab creation par market-anchored `endTime` store karta hai (~210px ke barabar time-span current zoom par; same-bar clicks par bhi box collapse nahi hota). Legacy drawings (bina endTime) ka purana ~210px default fallback barkarar.
+- Zoom-out par right handles ke liye minimum **hit** spacing (36px) `posZoneAt`/`hitDrawing` me — visual box/line exact market edge par, sirf hit-box expand hota hai.
+- Redraw sync: `subscribeVisibleLogicalRangeChange` + `subscribeVisibleTimeRangeChange` + `subscribeSizeChange` par turant redraw **plus** RAF-settle redraw (`scheduleDrawingsRedraw`, coalesced); `fitChart`/resize aur `rebuildChart` (TF-change) par bhi RAF redraw; §46 view-signature RAF guard me pane/container size bhi shamil taaki ek frame bhi lag na ho.
+
+**2. Non-overlapping, clamped badges/labels:** saare pills (Target/Stop bahar wale + centre Open PnL/Risk-reward) aur mini zone labels ab pane bounds (`chart.paneSize()`, 6px padding) me clamp hote hain — box corner/off-pane par bhi kabhi off-screen clip nahi. Centre pill overlap kare to 7 alternate positions try hain; jagah na mile to sirf mini `R:R` badge banta hai (stacking kabhi nahi). Pill pane me fit na ho ya box chhota ho to auto-compact: chhote `T <price>`/`S <price>` zone texts + `1:<rr>` mini badge. Bade box par badge texts/format/order bilkul pehle jaise (§46 pills unchanged).
+
+**3. Clean lines:** box fills/borders/entry line ab ek hi `posGeom` snapshot (`xL/xR/yE/yS/yT`) se bante hain — wahi coordinates jo handles use karte hain; koi recomputed/detached stroke nahi. Coordinate null ho (zoom/TF ke transition frame me) to us edge ki stroke skip hoti hai, stray segment kabhi nahi banta.
+
+**Verification (Playwright, naya `/tmp/test_pos53.py`, 29 checks, TOTAL FAILS: 0):** baseline strict `xL/xR == posTimeX(start/end)`; wide zoom-out par state (p1/p2/p3/endTime) EXACT unchanged, width 79.2→11.72px market-proportional (40px clamp gayab), right handles hit-spacing par grabbable (tp/width/body zones); corner placement (box right edge off-pane, TP y=20) par teeno pills pane ke andar clamped + pairwise non-overlapping + saare badge texts pane ke andar; entry segment exactly `(xL,yE)-(xR,yE)` aur TP/SL rects exact span — koi floating stroke nahi; real wheel zoom ke baad geometry turant strict-sync; TF-change par state exact + strict interpolation width>0; UI creation par endTime seeded (~214px visible width). Regressions: `test_pos46.py`, `test_pos42.py`, `test_pos50.py`, `test_pan51.py`, `test_rect43.py` — sab **TOTAL FAILS: 0**, no page errors. Final md5: `index.html 42d87e824fc921ad77be48a310dc1015`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified, `node --check` OK.
+
+## §54 — Pan/drag drift fix: `isDraggingDrawing` gate, phantom-handle path band, logical fallback, pointer/wheel sync redraw
+
+User video report: chart hold-drag/pan karne par Long/Short box candles se drift hota tha. Sirf `static/index.html` ke pos drag/coordinate/redraw paths change hue — koi drawing, Bar Replay, HistData ya data source nahi hata.
+
+**Audit (probe-verified, `/tmp/probe54.py`):** pan-from-empty aur pan-from-body par state pehle se exact thi, segments strict `posTimeX` par the. Asli bug mila phantom-handle path me: jab stored `p2.time` box ke bahar ho (width shrink ke baad), `handleHit()` ka `drawX`-based generic point-hit ek invisible phantom handle banata tha — wahan drag karne par chart pan ke bajaye drawing point move ho jata tha aur chart ruk jata tha (probe: stateSame=False, scroll unchanged). Rendered handle dots (`posGeom` snapshot) wahan hote hi nahi the jahan generic hit point tha.
+
+**Fixes:**
+- **`isDraggingDrawing` gate:** flag sirf tab `true` jab mousedown asal me pos handle (tp/sl/entry/width zone) ya generic handle par shuru hua ho; `updatePosDrag` aur generic drag mousemove branch dono `!isDraggingDrawing` par early-return karte hain. Chart pan (empty/body/phantom se) kabhi drawing translate nahi karta. Flag har mouseup (container + document) aur load-reset par clear hota hai. §52 semantics barkarar: body-drag = chart pan, flag false.
+- **Phantom handle band:** `handleHit()` Long/Short ke liye `-1` return karta hai — pos handles sirf `posZoneAt` (rendered snapshot) se milte hain. `hitDrawing()` me pos types ke liye `posTimeX` use hota hai (wahi helper jo rendering use karta hai).
+- **`posTimeX` logical fallback:** native `timeToCoordinate()` null ho to bracketing anchors outward-search se (sparse series par bhi) + `coordinateToLogical`/`logicalToCoordinate` se logical-index interpolation; API na mile to affine x-interpolation. Y (price) pehle ki tarah har render `priceToCoordinate()` snapshot se.
+- **Same-frame sync redraw:** container `pointermove` (buttons pressed) aur `wheel` par sync `drawDrawings()` + RAF settle — LW ke pane handlers ke baad bubble order me isi task me redraw, stale cached rects kabhi paint nahi hote. Drawing drag ke dauran gate se skip (wahan apna drag path draw karta hai).
+
+**Verification (naya `/tmp/test_pos54.py`, 26 checks, TOTAL FAILS: 0):** dev-check log me `startTime/endTime/entryPrice/stopPrice/targetPrice` pan-from-empty, pan-from-body, phantom-drag, wheel-zoom aur TF-change ke baad **identical**; entry segment har sample par strict snapshot (`dx=0.0`); pan-from-body par chart panta hai + flag false; phantom point par ab chart panta hai, drawing bilkul nahi hilti; real TP handle drag pehle jaisa (flag true while down, chart still, clear on up); between-bars midpoint interpolation (native null par bhi exact), future/past whitespace extrapolation proportional. Regressions: `test_pos53/pos46/pos42/pos50/pan51` TOTAL FAILS: 0; `test_rect43` bhi TOTAL FAILS: 0 (is dauran step7 ka ek data-dependent geometry flake mila — live autoscale se rect p2 pane ke upar chala gaya tha, drag point pane ke bahar pad raha tha; test me price-clamp guard lagaya, app code ka rect drag isolated probe me sahi verify hua). Final md5: `index.html 6062c0a3e04278e277908f660a463824`, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). Served == disk verified, `node --check` OK.

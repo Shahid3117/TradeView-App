@@ -32,6 +32,8 @@ The server serves the app and proxies free data (no API key):
 - Crypto + spot gold → Binance public data (`data-api.binance.vision`)
 - Stocks / indices / futures / forex → Yahoo Finance chart API
 
+**OANDA Practice key (optional — sirf real clean XAUUSD chahiye to):** `server.py` ke paas wali `.env` file kholo aur `OANDA_API_KEY=` ke baad apni OANDA Practice API key paste karo (account id bhi chahiye to `OANDA_ACCOUNT_ID=` line add karo) — server restart karne par XAUUSD auto `OANDA` feed par switch ho jayega. Ye key sirf backend padhta hai, browser/frontend me kabhi nahi jaati; Render par ho to key repo me mat daalo — Render → Environment → `OANDA_API_KEY` variable me daalo.
+
 To stop the server press `Ctrl+C` in the terminal.
 
 ## Option 2 — Free online hosting for a friend (link sharing)
