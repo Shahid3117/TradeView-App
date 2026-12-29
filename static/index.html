@@ -139,6 +139,21 @@ body.light #indLegend{text-shadow:none}
 .indset-row select{background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px}
 .fx63-sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 2px 4px;border-top:1px solid var(--border);margin-top:8px}
 #indSetBody{max-height:62vh;overflow-y:auto} /* Section 63: lamba FX panel scroll ho, Done button hamesha dikhe */
+.fx64-sec{font-size:11px;letter-spacing:.14em;color:var(--muted);padding:14px 2px 6px;font-weight:600} /* Section 64 */
+.fx64-srow{display:flex;align-items:center;gap:8px;padding:8px 2px}
+.fx64-srow .fx64-sname{font-size:13px;color:var(--text);min-width:66px}
+.fx64-srow input[type=text]{width:92px;background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px}
+.fx64-srow input[type=color]{width:34px;height:28px;border:1px solid var(--border2);border-radius:6px;background:transparent;padding:2px;cursor:pointer}
+.fx64-srow input[type=checkbox]{width:16px;height:16px;accent-color:#2962ff;cursor:pointer}
+.fx64-dot{color:var(--muted);font-size:13px}
+.fx64-srow select{background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px;flex:1;min-width:0}
+.fx64-srow input[type=number]{width:58px;background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px}
+.fx65-inline{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer}
+.fx65-inline input[type=checkbox]{width:16px;height:16px;accent-color:#2962ff;cursor:pointer}
+.fx65-checks{flex-wrap:wrap;gap:16px}
+.fx64-times input[type=text]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-size:15px;padding-right:28px}
+.fx64-times{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.indset-row input[type=time],.fx64-times input[type=text]{width:104px;background:var(--panel2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px;color-scheme:dark}
 .indset-note{font-size:12px;color:var(--muted);padding:6px 2px;line-height:1.5}
 /* Section 41: right price-axis candle countdown badge (last-price label ke theek neeche) */
 #axisCd{position:absolute;left:0;top:0;z-index:8;display:none;pointer-events:none;height:17px;line-height:17px;padding:0 4px;text-align:center;font-size:10.5px;font-weight:700;color:#fff;border-radius:0 0 4px 4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25);will-change:transform}
@@ -2438,7 +2453,7 @@ function renderIndSettingsTab() {
   const m = IND_LEGEND_META[key], st = indStyle[key] || {}, body = $("indSetBody");
   document.querySelectorAll(".indset-tab").forEach(t => t.classList.toggle("active", t.dataset.indtab === indSetTab));
   $("indSetHint").textContent = "Changes turant apply hote hain";
-  if (key === "sessions") { renderFxSessionsPanel(body); return; } // Section 63 FX Market Sessions custom panel
+  if (key === "sessions") { renderFxSessionsPanel(body, indSetTab); return; } // Section 63+64 FX Market Sessions custom panel
   if (indSetTab === "inputs") {
     if (!m.fields || !m.fields.length) {
       body.innerHTML = `<div class="indset-note">${key === "ict" ? "ICT/SMC overlay ki FVG, Order Block, BOS/CHoCH aur Killzone detection fixed logic hai — inke liye inputs nahi hain. Visibility / remove legend se kar sakte ho." : key === "volume" ? "Volume ke liye koi input parameter nahi hai." : "Is indicator ke liye koi input parameter nahi hai."}</div>`;
@@ -2488,7 +2503,7 @@ $("indSettingsModal").addEventListener("change", e => {
 $("indSettingsModal").addEventListener("input", e => { // Section 63: color picker live preview
   if (indSetKey !== "sessions") return;
   const t = e.target;
-  if (t.dataset.fxk === "color" && t.dataset.fxs != null) {
+  if ((t.dataset.fxk === "color" || t.dataset.fxk === "borderColor" || t.dataset.fxk === "bgColor") && t.dataset.fxs != null) {
     const cfg = fxSessionsCfg(); const sd = cfg.sessions[parseInt(t.dataset.fxs, 10)];
     if (sd) { sd.color = t.value; fxSaveCfg(cfg); drawDrawings(); }
   }
@@ -5548,14 +5563,14 @@ function drawOne(d) {
    Hamburger (range ke andar horizontal layers) / Sandwich (upar-neeche
    solid bands, beech halka). Config localStorage tv_fxsessions_v1 me save. */
 const FX_SESSIONS_DEFAULTS = {
-  tzOff: 0, hist: 10, includeCurrent: true, style: "box", border: "solid", bgOpacity: 15,
-  orMins: 15, showTargets: false, fibLabels: true,
-  labPos: "top", labPlace: "inside", labName: true, labDay: true, labPrice: true, labPips: true,
+  tzOff: 0, hist: 10, style: "box", border: "solid", borderWid: 2, bgOpacity: 15, bgOn: true, dots: false, endBar: true,
+  orMins: 15, showTargets: false, fibLabels: true, orLabSize: "small", orScheme: "redGreen", orTextColor: "white", orLabTextHi: "price", orLabTextLo: "price", orCurrentOnly: false, breakoutFlag: false, targetBoxes: false, dataTable: false, candleOn: false, candleMode: "ohlc", candleHist: 1, candleScheme: "redGreen", candleUp: "#089981", candleDown: "#f23645", labOn: true, labSize: "small",
+  labPos: "top", labPlace: "outside", labName: true, labDay: false, labPrice: false, labPips: false,
   sessions: [
-    {on:true,  name:"London",   from:"0800", to:"1700", color:"#66D9EF", label:true, extend:false, orOn:true, fibOn:false},
-    {on:true,  name:"New York", from:"1300", to:"2200", color:"#FD971F", label:true, extend:false, orOn:true, fibOn:false},
-    {on:true,  name:"Tokyo",    from:"0000", to:"0900", color:"#AE81FF", label:true, extend:false, orOn:true, fibOn:false},
-    {on:false, name:"Sydney",   from:"2000", to:"0500", color:"#FB71A3", label:true, extend:false, orOn:true, fibOn:false}
+    {on:true,  name:"London",   from:"0800", to:"1700", color:"#66D9EF", borderColor:"#66D9EF", bgColor:"#66D9EF", label:true, extend:false, orOn:true, fibOn:false, barOn:true},
+    {on:true,  name:"New York", from:"1300", to:"2200", color:"#FD971F", borderColor:"#FD971F", bgColor:"#FD971F", label:true, extend:false, orOn:true, fibOn:false, barOn:true},
+    {on:true,  name:"Tokyo",    from:"0000", to:"0900", color:"#AE81FF", borderColor:"#AE81FF", bgColor:"#AE81FF", label:true, extend:false, orOn:true, fibOn:false, barOn:true},
+    {on:false, name:"Sydney",   from:"2000", to:"0500", color:"#FB71A3", borderColor:"#FB71A3", bgColor:"#FB71A3", label:true, extend:false, orOn:true, fibOn:false, barOn:true}
   ]
 };
 let fxCfgCache = null;
@@ -5564,7 +5579,25 @@ function fxClampCfg(d) {
   d.bgOpacity = Math.min(100, Math.max(0, isFinite(+d.bgOpacity) ? +d.bgOpacity : 15));
   d.orMins = Math.min(480, Math.max(1, parseInt(d.orMins, 10) || 15));
   d.tzOff = isFinite(+d.tzOff) ? +d.tzOff : 0;
-  d.sessions.forEach((s, i) => { if (!/^#[0-9a-f]{6}$/i.test(s.color || "")) s.color = ["#66D9EF","#FD971F","#AE81FF","#FB71A3"][i] || "#66D9EF"; });
+  d.sessions.forEach((s, i) => {
+    if (!/^#[0-9a-f]{6}$/i.test(s.color || "")) s.color = ["#66D9EF","#FD971F","#AE81FF","#FB71A3"][i] || "#66D9EF";
+    if (!/^#[0-9a-f]{6}$/i.test(s.borderColor || "")) s.borderColor = s.color;
+    if (!/^#[0-9a-f]{6}$/i.test(s.bgColor || "")) s.bgColor = s.color;
+    if (s.barOn === undefined) s.barOn = true;
+    const normT = v => { const m = /^(\d{1,2})[:]?(\d{2})$/.exec(String(v || "").trim()); return m ? String(Math.min(23, +m[1])).padStart(2, "0") + String(Math.min(59, +m[2])).padStart(2, "0") : v; };
+    s.from = normT(s.from); s.to = normT(s.to);
+  });
+  d.borderWid = Math.min(6, Math.max(1, parseInt(d.borderWid, 10) || 2));
+  d.candleHist = Math.min(50, Math.max(1, parseInt(d.candleHist, 10) || 1));
+  if (!["small", "medium", "large"].includes(d.labSize)) d.labSize = "small";
+  if (!["small", "medium", "large"].includes(d.orLabSize)) d.orLabSize = "small";
+  if (!["outside", "inside"].includes(d.labPlace)) d.labPlace = "outside";
+  if (!["top", "bottom"].includes(d.labPos)) d.labPos = "top";
+  if (!["redGreen", "session", "white", "black"].includes(d.orScheme)) d.orScheme = "redGreen";
+  if (!["white", "black", "session"].includes(d.orTextColor)) d.orTextColor = "white";
+  if (!["ohlc", "hl"].includes(d.candleMode)) d.candleMode = "ohlc";
+  if (!["redGreen", "session", "white", "black"].includes(d.candleScheme)) d.candleScheme = "redGreen";
+  ["candleUp", "candleDown"].forEach((k2, ki) => { if (!/^#[0-9a-f]{6}$/i.test(d[k2] || "")) d[k2] = ki ? "#f23645" : "#089981"; });
   return d;
 }
 function fxSessionsCfg() {
@@ -5609,47 +5642,69 @@ function fxTzOptions(sel) {
 }
 function fxEscAttr(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
 function fxSelOpts(list, cur) { return list.map(s => `<option value="${s[0]}"${cur === s[0] ? " selected" : ""}>${s[1]}</option>`).join(""); }
-function renderFxSessionsPanel(body) {
+function renderFxSessionsPanel(body, tab) { // Section 64+65: TV "Sessions" settings same-to-same
+  $("indSetTitle").textContent = "Sessions";
   const cfg = fxSessionsCfg();
-  const chk = (attrs, on) => `<input type="checkbox" ${attrs}${on ? " checked" : ""}>`;
-  let h = `<div class="indset-note">FX Market Sessions — timezone, history aur chaaro sessions (London / New York / Tokyo / Sydney) yahin se. Changes turant apply aur save hote hain. Times HHMM format me (selected timezone me), e.g. 0800–1700. Sydney jaisi overnight session ke liye To &lt; From chalega.</div>`;
-  h += `<div class="fx63-sec">Global</div>`;
-  h += `<label class="indset-row"><span>Timezone</span><select data-fxg="tzOff">${fxTzOptions(parseInt(cfg.tzOff, 10) || 0)}</select></label>`;
-  h += `<label class="indset-row"><span>History (sessions)</span><input type="number" min="1" max="200" data-fxg="hist" value="${cfg.hist}"></label>`;
-  h += `<label class="indset-row"><span>Include current session</span>${chk('data-fxg="includeCurrent"', cfg.includeCurrent)}</label>`;
-  h += `<label class="indset-row"><span>Style</span><select data-fxg="style">${fxSelOpts([["box","Box"],["background","Background"],["hamburger","Hamburger"],["sandwich","Sandwich"]], cfg.style)}</select></label>`;
-  h += `<label class="indset-row"><span>Border style</span><select data-fxg="border">${fxSelOpts([["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]], cfg.border)}</select></label>`;
-  h += `<label class="indset-row"><span>Background opacity %</span><input type="number" min="0" max="100" data-fxg="bgOpacity" value="${cfg.bgOpacity}"></label>`;
-  h += `<label class="indset-row"><span>Opening Range (minutes)</span><input type="number" min="1" max="480" data-fxg="orMins" value="${cfg.orMins}"></label>`;
-  h += `<label class="indset-row"><span>OR targets R1/R2/S1/S2</span>${chk('data-fxg="showTargets"', cfg.showTargets)}</label>`;
-  h += `<label class="indset-row"><span>Fib level labels %</span>${chk('data-fxg="fibLabels"', cfg.fibLabels)}</label>`;
-  h += `<div class="fx63-sec">Labels</div>`;
-  h += `<label class="indset-row"><span>Name</span>${chk('data-fxg="labName"', cfg.labName)}</label>`;
-  h += `<label class="indset-row"><span>Day</span>${chk('data-fxg="labDay"', cfg.labDay)}</label>`;
-  h += `<label class="indset-row"><span>Price (High / Low)</span>${chk('data-fxg="labPrice"', cfg.labPrice)}</label>`;
-  h += `<label class="indset-row"><span>Pips (range)</span>${chk('data-fxg="labPips"', cfg.labPips)}</label>`;
-  h += `<label class="indset-row"><span>Label position</span><select data-fxg="labPos">${fxSelOpts([["top","Top"],["bottom","Bottom"]], cfg.labPos)}</select></label>`;
-  h += `<label class="indset-row"><span>Label placement</span><select data-fxg="labPlace">${fxSelOpts([["inside","Inside"],["outside","Outside"]], cfg.labPlace)}</select></label>`;
-  cfg.sessions.forEach((sd, i) => {
-    h += `<div class="fx63-sec">Session ${i + 1}${sd.name ? " — " + fxEscAttr(sd.name) : ""}</div>`;
-    h += `<label class="indset-row"><span>Enable session</span>${chk(`data-fxs="${i}" data-fxk="on"`, sd.on)}</label>`;
-    h += `<label class="indset-row"><span>Name</span><input type="text" data-fxs="${i}" data-fxk="name" value="${fxEscAttr(sd.name)}"></label>`;
-    h += `<label class="indset-row"><span>From (HHMM)</span><input type="text" data-fxs="${i}" data-fxk="from" value="${fxEscAttr(sd.from)}"></label>`;
-    h += `<label class="indset-row"><span>To (HHMM)</span><input type="text" data-fxs="${i}" data-fxk="to" value="${fxEscAttr(sd.to)}"></label>`;
-    h += `<label class="indset-row"><span>Color</span><input type="color" data-fxs="${i}" data-fxk="color" value="${fxEscAttr(sd.color)}"></label>`;
-    h += `<label class="indset-row"><span>Show label</span>${chk(`data-fxs="${i}" data-fxk="label"`, sd.label)}</label>`;
-    h += `<label class="indset-row"><span>Extend right</span>${chk(`data-fxs="${i}" data-fxk="extend"`, sd.extend)}</label>`;
-    h += `<label class="indset-row"><span>Opening Range box</span>${chk(`data-fxs="${i}" data-fxk="orOn"`, sd.orOn)}</label>`;
-    h += `<label class="indset-row"><span>Fibonacci levels</span>${chk(`data-fxs="${i}" data-fxk="fibOn"`, sd.fibOn)}</label>`;
-  });
+  const yn = (attrs, on) => `<select ${attrs}>${fxSelOpts([["1","✓ Yes"],["0","✕ No"]], on ? "1" : "0")}</select>`;
+  const chkF = (k, on) => `<input type="checkbox" data-fxg="${k}"${on ? " checked" : ""}>`;
+  let h = "";
+  if (tab === "style") {
+    h += `<div class="fx64-sec">// BOX //</div>`;
+    h += `<div class="fx64-srow"><select data-fxg="style" title="Box style">${fxSelOpts([["box","Box"],["background","Background"],["hamburger","Hamburger"],["sandwich","Sandwich"]], cfg.style)}</select><select data-fxg="border" title="Border style">${fxSelOpts([["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]], cfg.border)}</select><input type="number" min="1" max="6" data-fxg="borderWid" value="${cfg.borderWid}" title="Border width"></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("bgOn", cfg.bgOn)} BG color</label><label class="fx65-inline">${chkF("dots", cfg.dots)} Dots</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("endBar", cfg.endBar)} Include the latest bar in the Session end</label></div>`;
+    h += `<label class="indset-row"><span>Background opacity %</span><input type="number" min="0" max="100" data-fxg="bgOpacity" value="${cfg.bgOpacity}"></label>`;
+    h += `<div class="fx64-sec">// LABELS //</div>`;
+    h += `<div class="fx64-srow">${chkF("labOn", cfg.labOn)}<select data-fxg="labSize">${fxSelOpts([["small","Small"],["medium","Medium"],["large","Large"]], cfg.labSize)}</select><select data-fxg="labPos">${fxSelOpts([["top","Top"],["bottom","Bottom"]], cfg.labPos)}</select><select data-fxg="labPlace">${fxSelOpts([["outside","Outside"],["inside","Inside"]], cfg.labPlace)}</select></div>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("labName", cfg.labName)} Name</label><label class="fx65-inline">${chkF("labDay", cfg.labDay)} Day</label><label class="fx65-inline">${chkF("labPrice", cfg.labPrice)} Price</label><label class="fx65-inline">${chkF("labPips", cfg.labPips)} Pips</label></div>`;
+    h += `<div class="fx64-sec">// OPENING RANGE //</div>`;
+    h += `<label class="indset-row"><span>Periods mins</span><input type="number" min="1" max="480" data-fxg="orMins" value="${cfg.orMins}"></label>`;
+    h += `<label class="indset-row"><span>Label size</span><select data-fxg="orLabSize">${fxSelOpts([["small","small"],["medium","medium"],["large","large"]], cfg.orLabSize)}</select></label>`;
+    h += `<label class="indset-row"><span>Label color</span><span style="display:flex;gap:8px;flex:1;max-width:248px"><select data-fxg="orScheme" title="Target line colors">${fxSelOpts([["redGreen","Red • Green"],["session","Session color"],["white","White"],["black","Black"]], cfg.orScheme)}</select><select data-fxg="orTextColor" title="Target label text color">${fxSelOpts([["white","White"],["black","Black"],["session","Session color"]], cfg.orTextColor)}</select></span></label>`;
+    h += `<label class="indset-row"><span>Label text <span title="OR high / OR low price labels — 'price' word price se replace hota hai" style="color:var(--muted)">ⓘ</span></span><span style="display:flex;gap:8px;flex:1;max-width:248px"><input type="text" data-fxg="orLabTextHi" value="${fxEscAttr(cfg.orLabTextHi)}" style="flex:1;min-width:0"><input type="text" data-fxg="orLabTextLo" value="${fxEscAttr(cfg.orLabTextLo)}" style="flex:1;min-width:0"></span></label>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("orCurrentOnly", cfg.orCurrentOnly)} Current session only</label><label class="fx65-inline">${chkF("breakoutFlag", cfg.breakoutFlag)} Breakout flag</label><label class="fx65-inline">${chkF("showTargets", cfg.showTargets)} Target lines</label></div>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("targetBoxes", cfg.targetBoxes)} Target boxes</label></div>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("dataTable", cfg.dataTable)} Data table</label></div>`;
+    h += `<div class="fx64-sec">// CANDLE //</div>`;
+    h += `<div class="fx64-srow">${chkF("candleOn", cfg.candleOn)}<select data-fxg="candleMode" title="Candle mode">${fxSelOpts([["ohlc","OHLC"],["hl","High / Low"]], cfg.candleMode)}</select><input type="number" min="1" max="50" data-fxg="candleHist" value="${cfg.candleHist}" title="Kitni latest sessions ki candle"><select data-fxg="candleScheme" title="Candle colors">${fxSelOpts([["redGreen","Red • Green"],["session","Session color"],["white","White"],["black","Black"]], cfg.candleScheme)}</select><input type="color" data-fxg="candleUp" value="${fxEscAttr(cfg.candleUp)}" title="Up candle color"><input type="color" data-fxg="candleDown" value="${fxEscAttr(cfg.candleDown)}" title="Down candle color"></div>`;
+    h += `<div class="fx64-sec">// FIBONACCI LEVELS //</div>`;
+    h += `<label class="indset-row"><span>Show % labels</span>${yn('data-fxg="fibLabels"', cfg.fibLabels)}</label>`;
+    h += `<div class="indset-note">Fibonacci levels per-session Inputs tab me "Fibonacci levels" ✓ Yes se on hote hain.</div>`;
+  } else if (tab === "vis") {
+    h += `<div class="fx64-sec">// VISIBILITY //</div>`;
+    h += `<label class="indset-row"><span>Show on chart</span><input type="checkbox" data-fxvis="show"${indHidden("sessions") ? "" : " checked"}></label>`;
+    h += `<div class="indset-note">Hide karne par sessions chart se gayab ho jayenge lekin legend list me dim rahenge — eye se dobara show kar sakte ho.</div>`;
+  } else {
+    h += `<div class="fx64-sec">// GENERAL //</div>`;
+    h += `<label class="indset-row"><span>Timezone</span><select data-fxg="tzOff">${fxTzOptions(parseInt(cfg.tzOff, 10) || 0)}</select></label>`;
+    h += `<label class="indset-row"><span>History</span><input type="number" min="1" max="200" data-fxg="hist" value="${cfg.hist}"></label>`;
+    cfg.sessions.forEach((sd, i) => {
+      h += `<div class="fx64-sec">// #${i + 1} SESSION //</div>`;
+      h += `<div class="fx64-srow"><input type="checkbox" data-fxs="${i}" data-fxk="on"${sd.on ? " checked" : ""}><span class="fx64-sname">Session ${i + 1}</span><input type="text" data-fxs="${i}" data-fxk="name" value="${fxEscAttr(sd.name)}"><input type="color" data-fxs="${i}" data-fxk="color" value="${fxEscAttr(sd.color)}" title="Session color"><span class="fx64-dot">•</span><input type="color" data-fxs="${i}" data-fxk="borderColor" value="${fxEscAttr(sd.borderColor || sd.color)}" title="Border color"><input type="color" data-fxs="${i}" data-fxk="bgColor" value="${fxEscAttr(sd.bgColor || sd.color)}" title="Background color"></div>`;
+      h += `<label class="indset-row"><span>Time</span><span class="fx64-times"><input type="text" data-fxs="${i}" data-fxk="from" placeholder="08:00" value="${fxEscAttr(String(sd.from).slice(0, 2) + ":" + String(sd.from).slice(2))}"><span>–</span><input type="text" data-fxs="${i}" data-fxk="to" placeholder="17:00" value="${fxEscAttr(String(sd.to).slice(0, 2) + ":" + String(sd.to).slice(2))}"></span></label>`;
+      h += `<label class="indset-row"><span>Extend</span>${yn(`data-fxs="${i}" data-fxk="extend"`, sd.extend)}</label>`;
+      h += `<label class="indset-row"><span>Opening range</span>${yn(`data-fxs="${i}" data-fxk="orOn"`, sd.orOn)}</label>`;
+      h += `<label class="indset-row"><span>Fibonacci levels</span>${yn(`data-fxs="${i}" data-fxk="fibOn"`, sd.fibOn)}</label>`;
+      h += `<label class="indset-row"><span>Bar</span>${yn(`data-fxs="${i}" data-fxk="barOn"`, sd.barOn !== false)}</label>`;
+    });
+  }
   body.innerHTML = h;
 }
-function fxSessionsPanelChange(t) {
+
+function fxSessionsPanelChange(t) { // Section 64: checkbox + Yes/No select dono handle
+  if (t.dataset.fxvis === "show") {
+    const st = indStyleSet("sessions");
+    st.hidden = !t.checked; saveIndStyle();
+    drawDrawings(); renderIndLegend();
+    return true;
+  }
   const cfg = fxSessionsCfg();
+  const BOOLF = ["includeCurrent", "showTargets", "fibLabels", "labName", "labDay", "labPrice", "labPips", "label", "extend", "orOn", "fibOn", "barOn", "on"];
   let changed = false;
   if (t.dataset.fxg) {
     const k = t.dataset.fxg;
     if (t.type === "checkbox") cfg[k] = !!t.checked;
+    else if (BOOLF.includes(k)) cfg[k] = (t.value === "1" || t.value === "true");
     else if (k === "hist" || k === "bgOpacity" || k === "orMins" || k === "tzOff") cfg[k] = parseFloat(t.value);
     else cfg[k] = t.value;
     changed = true;
@@ -5658,17 +5713,19 @@ function fxSessionsPanelChange(t) {
     if (!sd) return false;
     const k = t.dataset.fxk;
     if (t.type === "checkbox") sd[k] = !!t.checked;
+    else if (BOOLF.includes(k)) sd[k] = (t.value === "1" || t.value === "true");
     else sd[k] = t.value;
     changed = true;
   }
   if (!changed) return false;
-  fxSaveCfg(cfg);
+  fxSaveCfg(cfg); // clamp HHMM normalize bhi yahin hota hai
   drawDrawings(); renderIndLegend();
   return true;
 }
-function drawSessions() {
+
+function drawSessions() { // Section 63 core + 64 colors + 65 TV Style-tab features (BOX/LABELS/OR/CANDLE)
   const cs = state.candles;
-  window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, instances: []};
+  window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, candles: 0, flags: 0, tboxes: 0, tableRows: 0, instances: []};
   if (!cs || cs.length < 2 || !mainSeries) return;
   if ((TF_SECONDS[state.tf] || 86400) >= 86400) return; // daily+ par sessions ka matlab nahi
   const cfg = fxSessionsCfg();
@@ -5683,16 +5740,29 @@ function drawSessions() {
   const barSec = TF_SECONDS[state.tf] || 60;
   const dash = cfg.border === "dashed" ? [6, 4] : cfg.border === "dotted" ? [2, 3] : [];
   const bgA = Math.min(1, Math.max(0, cfg.bgOpacity / 100));
+  const bw = Math.min(6, Math.max(1, parseInt(cfg.borderWid, 10) || 1));
   const pip = fxPipSize();
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  const labPx = {small: 11, medium: 13, large: 15}[cfg.labSize] || 11;
+  const orPx = {small: 10, medium: 12, large: 14}[cfg.orLabSize] || 10;
+  const schemeCol = (kind, col) => cfg.orScheme === "session" ? col : cfg.orScheme === "white" ? "#ffffff" : cfg.orScheme === "black" ? "#000000" : (kind === "R" ? "#f23645" : "#089981");
+  const orTextCol = col => cfg.orTextColor === "black" ? "#000000" : cfg.orTextColor === "session" ? col : "#ffffff";
   const lb = t => { let lo = 0, hi = cs.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid].time < t) lo = mid + 1; else hi = mid; } return lo; };
-  cfg.sessions.forEach(sd => {
+  const drawDots = (xa, ya, xb, yb, c, a) => {
+    const area = Math.max(1, (xb - xa) * (yb - ya));
+    const step = Math.max(9, Math.sqrt(area / 1500));
+    dctx.fillStyle = A(c, a);
+    for (let xx = xa + step / 2; xx < xb; xx += step) for (let yy = ya + step / 2; yy < yb; yy += step) dctx.fillRect(xx, yy, 2, 2);
+  };
+  const latestInfo = [];
+  cfg.sessions.forEach((sd, si) => {
     if (!sd.on) return;
     const fromMin = fxParseHHMM(sd.from, 0), toMin = fxParseHHMM(sd.to, 0);
     let durMin = toMin - fromMin; if (durMin <= 0) durMin += 1440;
     if (durMin <= 0 || durMin >= 1440) return;
     const col = sd.color || "#66D9EF";
+    const bcol = sd.borderColor || col, gcol = sd.bgColor || col;
     // --- session instances (Utilities cleanup: overlap filter + sort + dedupe) ---
     const insts = [];
     const d0 = Math.floor((firstT + offSec) / 86400) - 1;
@@ -5705,86 +5775,153 @@ function drawSessions() {
       insts.push({s0, s1});
     }
     insts.sort((a, b) => a.s0 - b.s0);
-    let list = cfg.includeCurrent ? insts : insts.filter(z => !(z.s0 <= lastT && lastT < z.s1));
-    list = list.slice(-cfg.hist);
-    list.forEach(z => {
-      const i0 = lb(z.s0), i1 = lb(z.s1);
+    const list = insts.slice(-cfg.hist);
+    const computed = [];
+    list.forEach((z, zi) => {
+      const i0 = lb(z.s0);
+      let i1 = lb(z.s1);
+      if (cfg.endBar && cs[i1] && cs[i1].time === z.s1) i1++; // Section 65: session-end wali bar bhi range me
       if (i1 <= i0) return;
       let hi = -Infinity, lo = Infinity;
       for (let i = i0; i < i1; i++) { if (cs[i].high > hi) hi = cs[i].high; if (cs[i].low < lo) lo = cs[i].low; }
       const x1 = X(z.s0);
       const x2 = sd.extend ? W : X(z.s1);
+      /* --- Opening Range compute (drawing scope alag se decide hoga) --- */
+      let orHi = null, orLo = null, orX2 = null, orJ1 = i0;
+      if (sd.orOn) {
+        const oEndT = Math.min(z.s0 + cfg.orMins * 60, z.s1);
+        let j1 = lb(oEndT);
+        if (cfg.endBar && cs[j1] && cs[j1].time === oEndT) j1++;
+        j1 = Math.min(j1, i1);
+        orJ1 = j1;
+        if (j1 > i0) {
+          orHi = -Infinity; orLo = Infinity;
+          for (let i = i0; i < j1; i++) { if (cs[i].high > orHi) orHi = cs[i].high; if (cs[i].low < orLo) orLo = cs[i].low; }
+          orX2 = sd.extend ? x2 : X(oEndT);
+          if (orX2 == null || orX2 <= x1) { const xa = X(cs[j1 - 1].time + barSec); orX2 = x1 + Math.max(10, (xa != null ? xa : x1 + 12) - x1); }
+        }
+      }
+      latestInfo[si] = {name: sd.name, color: col, hi, lo, orHi, orLo};
       if (x2 < -50 || x1 > W + 50 || x2 <= x1) return;
       const yHi = Y(hi), yLo = Y(lo);
       if (yHi == null || yLo == null) return;
       window.__fxStats.boxes++;
       window.__fxStats.instances.push(sd.name);
+      computed.push({z, i0, i1, hi, lo, open: cs[i0].open, close: cs[i1 - 1].close, x1, x2});
       dctx.save();
       const yT = Math.min(yHi, yLo), yB = Math.max(yHi, yLo);
+      const fillBox = alpha => {
+        if (!cfg.bgOn) return;
+        if (cfg.dots) drawDots(x1, yT, x2, yB, gcol, Math.max(alpha, 0.35));
+        else { dctx.fillStyle = A(gcol, alpha); dctx.fillRect(x1, yT, x2 - x1, yB - yT); }
+      };
       /* --- session body by style --- */
+      if (sd.barOn !== false) {
       if (cfg.style === "background") {
-        dctx.fillStyle = A(col, bgA);
-        dctx.fillRect(x1, 0, x2 - x1, H);
-        dctx.strokeStyle = A(col, 0.55); dctx.lineWidth = 1; dctx.setLineDash(dash);
+        if (cfg.bgOn) {
+          if (cfg.dots) drawDots(x1, 0, x2, H, gcol, Math.max(bgA, 0.2));
+          else { dctx.fillStyle = A(gcol, bgA); dctx.fillRect(x1, 0, x2 - x1, H); }
+        }
+        dctx.strokeStyle = A(bcol, 0.55); dctx.lineWidth = bw; dctx.setLineDash(dash);
         [x1, x2].forEach(xx => { dctx.beginPath(); dctx.moveTo(xx, 0); dctx.lineTo(xx, H); dctx.stroke(); });
         dctx.setLineDash([]);
       } else if (cfg.style === "hamburger") {
-        dctx.fillStyle = A(col, bgA * 0.55);
-        dctx.fillRect(x1, yT, x2 - x1, yB - yT);
-        dctx.strokeStyle = A(col, 0.7); dctx.lineWidth = 1; dctx.setLineDash([]);
+        fillBox(bgA * 0.55);
+        dctx.setLineDash([]);
         for (let f = 0; f <= 1.0001; f += 0.2) {
+          const edge = (f < 0.01 || f > 0.99);
           const yy = yT + (yB - yT) * f;
+          dctx.strokeStyle = A(bcol, edge ? 0.85 : 0.6); dctx.lineWidth = edge ? bw : 1;
           dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke();
         }
       } else if (cfg.style === "sandwich") {
-        dctx.fillStyle = A(col, bgA * 0.5);
-        dctx.fillRect(x1, yT, x2 - x1, yB - yT);
-        const bh = (yB - yT) * 0.18;
-        dctx.fillStyle = A(col, Math.min(0.65, bgA * 2.4 + 0.08));
-        dctx.fillRect(x1, yT, x2 - x1, bh);
-        dctx.fillRect(x1, yB - bh, x2 - x1, bh);
-        dctx.strokeStyle = A(col, 0.85); dctx.lineWidth = 1; dctx.setLineDash(dash);
+        fillBox(bgA * 0.5);
+        if (cfg.bgOn) {
+          const bh = (yB - yT) * 0.18;
+          if (cfg.dots) { drawDots(x1, yT, x2, yT + bh, gcol, 0.55); drawDots(x1, yB - bh, x2, yB, gcol, 0.55); }
+          else {
+            dctx.fillStyle = A(gcol, Math.min(0.65, bgA * 2.4 + 0.08));
+            dctx.fillRect(x1, yT, x2 - x1, bh);
+            dctx.fillRect(x1, yB - bh, x2 - x1, bh);
+          }
+        }
+        dctx.strokeStyle = A(bcol, 0.85); dctx.lineWidth = bw; dctx.setLineDash(dash);
         dctx.strokeRect(x1, yT, x2 - x1, yB - yT);
         dctx.setLineDash([]);
       } else { /* box */
-        dctx.fillStyle = A(col, bgA);
-        dctx.fillRect(x1, yT, x2 - x1, yB - yT);
-        dctx.strokeStyle = A(col, 0.85); dctx.lineWidth = 1; dctx.setLineDash(dash);
+        fillBox(bgA);
+        dctx.strokeStyle = A(bcol, 0.85); dctx.lineWidth = bw; dctx.setLineDash(dash);
         dctx.strokeRect(x1, yT, x2 - x1, yB - yT);
         dctx.setLineDash([]);
       }
-      /* --- Opening Range box --- */
-      let orHi = null, orLo = null;
-      if (sd.orOn) {
-        const oEndT = Math.min(z.s0 + cfg.orMins * 60, z.s1);
-        const j1 = lb(oEndT);
-        if (j1 > i0) {
-          orHi = -Infinity; orLo = Infinity;
-          for (let i = i0; i < j1; i++) { if (cs[i].high > orHi) orHi = cs[i].high; if (cs[i].low < orLo) orLo = cs[i].low; }
-          let orX2 = sd.extend ? x2 : X(oEndT);
-          if (orX2 == null || orX2 <= x1) { const xa = X(cs[j1 - 1].time + barSec); orX2 = x1 + Math.max(10, (xa != null ? xa : x1 + 12) - x1); }
-          const oy1 = Y(orHi), oy2 = Y(orLo);
-          if (oy1 != null && oy2 != null) {
-            const oT = Math.min(oy1, oy2), oB = Math.max(oy1, oy2);
-            dctx.fillStyle = A(col, Math.min(0.5, bgA * 1.6 + 0.04));
+      }
+      /* --- Opening Range box + labels + targets + breakout (scope: current-only toggle) --- */
+      const isLast = zi === list.length - 1;
+      const orInScope = sd.orOn && orHi != null && (!cfg.orCurrentOnly || isLast);
+      if (orInScope) {
+        const oy1 = Y(orHi), oy2 = Y(orLo);
+        if (oy1 != null && oy2 != null) {
+          const oT = Math.min(oy1, oy2), oB = Math.max(oy1, oy2);
+          if (cfg.bgOn) {
+            dctx.fillStyle = A(gcol, Math.min(0.5, bgA * 1.6 + 0.04));
             dctx.fillRect(x1, oT, orX2 - x1, oB - oT);
-            dctx.strokeStyle = A(col, 0.95); dctx.lineWidth = 1.5; dctx.setLineDash([]);
-            dctx.strokeRect(x1, oT, orX2 - x1, oB - oT);
-            window.__fxStats.ors++;
+          }
+          dctx.strokeStyle = A(bcol, 0.95); dctx.lineWidth = 1.5; dctx.setLineDash([]);
+          dctx.strokeRect(x1, oT, orX2 - x1, oB - oT);
+          window.__fxStats.ors++;
+          /* OR high/low price labels (right edge, "price" token replace) */
+          dctx.font = orPx + "px sans-serif"; dctx.textAlign = "right";
+          dctx.fillStyle = A(schemeCol("R", col), 0.95);
+          dctx.fillText(String(cfg.orLabTextHi || "price").replace(/price/i, fmt(orHi)), orX2 - 4, oy1 - 3);
+          dctx.fillStyle = A(schemeCol("S", col), 0.95);
+          dctx.fillText(String(cfg.orLabTextLo || "price").replace(/price/i, fmt(orLo)), orX2 - 4, oy2 + orPx + 2);
+          dctx.textAlign = "left";
+          /* --- OR targets R1/R2/S1/S2 --- */
+          if (orHi > orLo && (cfg.showTargets || cfg.targetBoxes)) {
+            const r = orHi - orLo;
+            const tgs = [["R2", orHi + 2 * r, "R"], ["R1", orHi + r, "R"], ["S1", orLo - r, "S"], ["S2", orLo - 2 * r, "S"]];
+            const yOf = {};
+            tgs.forEach(tg => { yOf[tg[0]] = Y(tg[1]); });
+            if (cfg.targetBoxes) {
+              [["R2", "R1", "R"], ["S1", "S2", "S"]].forEach(pr => {
+                const ya = yOf[pr[0]], yb = yOf[pr[1]];
+                if (ya == null || yb == null) return;
+                dctx.fillStyle = A(schemeCol(pr[2], col), 0.16);
+                dctx.fillRect(x1, Math.min(ya, yb), x2 - x1, Math.abs(yb - ya));
+                dctx.strokeStyle = A(schemeCol(pr[2], col), 0.55); dctx.lineWidth = 1; dctx.setLineDash(dash);
+                dctx.strokeRect(x1, Math.min(ya, yb), x2 - x1, Math.abs(yb - ya));
+                dctx.setLineDash([]);
+                window.__fxStats.tboxes++;
+              });
+            }
+            if (cfg.showTargets) {
+              tgs.forEach(tg => {
+                const yy = yOf[tg[0]]; if (yy == null) return;
+                dctx.strokeStyle = A(schemeCol(tg[2], col), 0.75); dctx.lineWidth = 1; dctx.setLineDash([5, 4]);
+                dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke(); dctx.setLineDash([]);
+                dctx.fillStyle = orTextCol(col); dctx.font = orPx + "px sans-serif"; dctx.textAlign = "right";
+                dctx.fillText(tg[0], x2 - 4, yy - 3); dctx.textAlign = "left";
+                window.__fxStats.targets++;
+              });
+            }
+          }
+          /* --- Breakout flag: OR ke baad pehli close jo OR high/low ke bahar jaaye --- */
+          if (cfg.breakoutFlag) {
+            for (let i = orJ1; i < i1; i++) {
+              let dir = 0;
+              if (cs[i].close > orHi) dir = 1; else if (cs[i].close < orLo) dir = -1;
+              if (!dir) continue;
+              const bx = X(cs[i].time), by = Y(dir > 0 ? cs[i].high : cs[i].low);
+              if (bx != null && by != null && bx > -20 && bx < W + 20) {
+                dctx.font = "bold " + orPx + "px sans-serif";
+                dctx.fillStyle = dir > 0 ? "#089981" : "#f23645";
+                dctx.fillText(dir > 0 ? "▲ BO" : "▼ BO", bx + 3, by - 4);
+                window.__fxStats.flags++;
+              }
+              break;
+            }
           }
         }
-      }
-      /* --- OR targets R1/R2/S1/S2 (OR range based) --- */
-      if (cfg.showTargets && orHi != null && orLo != null && orHi > orLo) {
-        const r = orHi - orLo;
-        [["R2", orHi + 2 * r, "#f23645"], ["R1", orHi + r, "#f23645"], ["S1", orLo - r, "#089981"], ["S2", orLo - 2 * r, "#089981"]].forEach(tg => {
-          const yy = Y(tg[1]); if (yy == null) return;
-          dctx.strokeStyle = A(tg[2], 0.75); dctx.lineWidth = 1; dctx.setLineDash([5, 4]);
-          dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke(); dctx.setLineDash([]);
-          dctx.fillStyle = A(tg[2], 0.95); dctx.font = "10px sans-serif"; dctx.textAlign = "right";
-          dctx.fillText(tg[0], x2 - 4, yy - 3); dctx.textAlign = "left";
-          window.__fxStats.targets++;
-        });
       }
       /* --- Fibonacci levels inside session range --- */
       if (sd.fibOn && hi > lo) {
@@ -5797,8 +5934,8 @@ function drawSessions() {
           window.__fxStats.fibs++;
         });
       }
-      /* --- label --- */
-      if (sd.label) {
+      /* --- label (global LABELS section se) --- */
+      if (cfg.labOn) {
         const parts = [];
         if (cfg.labName && sd.name) parts.push(sd.name);
         if (cfg.labDay) parts.push(DAYS[new Date((z.s0 + offSec) * 1000).getUTCDay()]);
@@ -5809,7 +5946,7 @@ function drawSessions() {
           if (cfg.style === "background") ly = cfg.labPos === "bottom" ? H - 8 : 14;
           else if (cfg.labPos === "bottom") ly = cfg.labPlace === "inside" ? yLo - 5 : yLo + 14;
           else ly = cfg.labPlace === "inside" ? yHi + 13 : yHi - 6;
-          dctx.font = "11px sans-serif";
+          dctx.font = labPx + "px sans-serif";
           dctx.fillStyle = A(col, 0.95);
           dctx.fillText(parts.join(" · "), x1 + 5, ly);
           window.__fxStats.labels++;
@@ -5817,7 +5954,59 @@ function drawSessions() {
       }
       dctx.restore();
     });
+    /* --- CANDLE section: latest N sessions ki OHLC candle --- */
+    if (cfg.candleOn && computed.length) {
+      const cUp = cfg.candleScheme === "session" ? col : cfg.candleScheme === "white" ? "#ffffff" : cfg.candleScheme === "black" ? "#111111" : (cfg.candleUp || "#089981");
+      const cDn = cfg.candleScheme === "session" ? col : cfg.candleScheme === "white" ? "#9a9a9a" : cfg.candleScheme === "black" ? "#555555" : (cfg.candleDown || "#f23645");
+      computed.slice(-Math.max(1, parseInt(cfg.candleHist, 10) || 1)).forEach(z2 => {
+        const cx = (z2.x1 + z2.x2) / 2;
+        if (cx < -20 || cx > W + 20) return;
+        const yHi2 = Y(z2.hi), yLo2 = Y(z2.lo), yO = Y(z2.open), yC = Y(z2.close);
+        if (yHi2 == null || yLo2 == null || yO == null || yC == null) return;
+        const up = z2.close >= z2.open;
+        const cc = up ? cUp : cDn;
+        dctx.save();
+        dctx.strokeStyle = A(cc, 0.95);
+        dctx.lineWidth = cfg.candleMode === "hl" ? 3 : 1.5;
+        dctx.beginPath(); dctx.moveTo(cx, yHi2); dctx.lineTo(cx, yLo2); dctx.stroke();
+        if (cfg.candleMode !== "hl") {
+          dctx.fillStyle = A(cc, cfg.candleScheme === "session" ? (up ? 0.95 : 0.55) : 0.95);
+          const by1 = Math.min(yO, yC), bh = Math.max(2, Math.abs(yC - yO));
+          dctx.fillRect(cx - 5, by1, 10, bh);
+          dctx.strokeStyle = A(cc, 0.9); dctx.lineWidth = 1; dctx.strokeRect(cx - 5, by1, 10, bh);
+        }
+        dctx.restore();
+        window.__fxStats.candles++;
+      });
+    }
   });
+  /* --- Data table (chart ke top-left) --- */
+  if (cfg.dataTable) {
+    const rows = latestInfo.filter(Boolean).map(z2 => {
+      let txt = z2.name + ": " + fmt(z2.hi) + " / " + fmt(z2.lo) + " · " + Math.round((z2.hi - z2.lo) / pip) + " pips";
+      if (z2.orHi != null && z2.orLo != null) txt += " · OR " + fmt(z2.orHi) + "/" + fmt(z2.orLo);
+      return {name: z2.name, color: z2.color, txt};
+    });
+    if (rows.length) {
+      dctx.save();
+      dctx.font = "11px sans-serif";
+      let wMax = 0; rows.forEach(r => { wMax = Math.max(wMax, dctx.measureText(r.txt).width); });
+      const lh = 16, pad = 8, tx = 10, ty = 62;
+      dctx.fillStyle = "rgba(10,10,12,0.72)";
+      dctx.beginPath();
+      if (dctx.roundRect) dctx.roundRect(tx, ty, wMax + pad * 2, rows.length * lh + pad * 2, 6); else dctx.rect(tx, ty, wMax + pad * 2, rows.length * lh + pad * 2);
+      dctx.fill();
+      rows.forEach((r, ri) => {
+        const yy = ty + pad + lh * (ri + 1) - 4;
+        dctx.fillStyle = A(r.color, 1);
+        dctx.fillText(r.name, tx + pad, yy);
+        dctx.fillStyle = "rgba(255,255,255,0.92)";
+        dctx.fillText(r.txt.slice(r.name.length), tx + pad + dctx.measureText(r.name).width, yy);
+      });
+      window.__fxStats.tableRows = rows.length;
+      dctx.restore();
+    }
+  }
 }
 
 function drawICT() {
@@ -5994,7 +6183,7 @@ function drawDrawings() {
   dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   dctx.clearRect(0, 0, w, h);
   if (settings.ict && !indHidden("ict")) drawICT();
-  window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, instances: []}; // Section 63 stats reset (hide par stale na rahe)
+  window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, candles: 0, flags: 0, tboxes: 0, tableRows: 0, instances: []}; // Section 63/65 stats reset (hide par stale na rahe)
   if (settings.sessions && !indHidden("sessions")) drawSessions();
   if (csEffective().highLow) drawHighLowLabels();
   if (!drawHidden) {
