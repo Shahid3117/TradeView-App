@@ -2107,3 +2107,101 @@ User ask: "mai upar wale layer ko scroll kar saku agar mera screen chhota hai to
   - **Affordance:** hover par patli scrollbar dikhti hai taaki pata chale layer scrollable hai. Dropdown menus (Indicators/fixed menus) unaffected hain — scroll ke baad bhi khulte hain.
 
 **Verification:** naya `/tmp/test_topbar71.py` (12 checks, TOTAL FAILS: 0) — 800px window par overflow + grab class; wheel down/up sideways scroll; mouse drag scroll; TF button se drag par scroll hua lekin TF nahi badla (click suppress); normal TF click abhi bhi change karta hai; Indicators dropdown scroll ke baad bhi khulta hai; mobile (390px touch) par CDP touch-swipe se topbar scroll hua. Regressions 0 fails: `test_priceplus69` 10, `test_shahid70` 67, `test_indleg48` 0. `node --check` OK, served == disk, `/health` ok. Previews: `/home/user/section71-topbar-scroll-800.png`, `section71-topbar-scroll-mobile.png`. Final md5: `index.html` 435c5192b62ae08e1e4a8372f30b06de, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). (§70 + §71 dono local hain; live abhi §68+§69 commit `2fb12bb` hai — deploy sirf explicit ask par.)
+
+## §72 — 1h+ rendering bug fix (FX Market Sessions + Shahid Session, targeted only)
+
+User ask: kuch remove/delete/replace nahi karna; sirf 1h (higher-timeframe) rendering bug fix karna hai taaki 1h 15m jaisa clean/compact dikhe.
+
+- **Reproduce:** 1h par visible range ~9.5 din ka hota hai, isliye hist=10 ke saath dono indicators ke ~60 boxes (30+30) ek saath on-screen aa jate thay — fills/labels/OR-labels/price-tags stack hokar poori chart horizontal stripes se bhar jati thi (boxes ki widths sahi thin, lekin density + label/tag clutter bug tha).
+- **Fixes (dono drawers `drawSessions` + `drawShahidSessions` me, `hiTF = TF >= 3600` guard ke saath; 15m aur neeche bilkul unchanged):**
+  1. **Strict session end + clamp:** non-extend sessions ka right edge ab exact `session_end` timestamp ke coordinate par `Math.min(rx, W)` se clamp hota hai; coordinate null ho to last included bar ke end tak clamp (right-edge stretch kabhi nahi). OR right edge bhi session-end se aage nahi badhta. `extend=true` par behavior pehle jaisa (right edge tak).
+  2. **HTF density:** 1h+ par per-session latest **3 instances** hi draw hote hain (hist setting <1h par unchanged) — 1h boxes 30→9 per indicator.
+  3. **Label dedupe:** 1h+ par box name labels sirf latest 2 instances par, OR hi/lo labels sirf latest instance par (purane instances par label clutter khatam).
+  4. **Price-scale tags dedupe:** 1h+ par tags sirf latest session ke hi/lo (pehle har session slot ke), aur <14px collision par duplicate tag skip — ek shared registry (`window.__sessTagYs`, per-redraw reset) se dono indicators saath hone par bhi tags overlap nahi hote. `Labels on price scale` toggle pehle jaisa respect hota hai.
+  5. **`clearOverlays()`:** naya function jo TF switch par (naye candles load hone se pehle) dono indicators ke stats/latestInfo/tag-registry zero karke canvas clear kar deta hai — stale boxes kabhi nahi rehte. TF click handler me `loadSymbol` se pehle call add ki.
+  6. **Boundaries:** session start/end pehle se hi exact epoch timestamps (selected timezone offset ke saath, overnight wrap ke saath) binary-search se compute hote hain — bar-count assumptions nahi hain; isko §72 test me 1h par bhi verify kiya (closed sessions ke end coords viewport ke andar).
+
+**Verification:** naya `/tmp/test_sessions72.py` (16 checks, TOTAL FAILS: 0) — 15m baseline unchanged (8/7 boxes); `clearOverlays()` exists + stats zero + redraw restore; 1h par FX 9 boxes, Shahid 9 boxes (pehle 30/30), instances==boxes; closed-session end coords right-edge ke andar; tag registry <=4 tags aur koi <14px collision nahi; extend=true par bhi boxes bane; 1h replay-slice par dono indicators me future instances 0; 1h→15m wapas aane par counts normal (koi stale overlay nahi). Regressions 0 fails: `test_fxsessions63` 34, `test_fxsessions68` 15, `test_shahid70` 67, `test_priceplus69` 10. `node --check` OK, served == disk, `/health` ok. Previews: `/home/user/section72-1h-before.png` (bug), `section72-1h-after.png` (fix), `section72-15m-before.png`. Final md5: `index.html` 6a28693d5fea8f10a79c3460761913fd, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). (§72 local hai; live abhi §70+§71 commit `e77f042` hai — deploy sirf explicit ask par.)
+
+## §73 — Pan/zoom coordinate drift fix (FX Market Sessions + Shahid Session)
+
+User ask: §72 wala 1h clamp retained rahe; uske saath strict market-coordinate anchoring — koi pan dx/dy pixel-delta ya cached screen offset kabhi session overlays par apply na ho; har frame same `timeToCoordinate()`/`priceToCoordinate()` helpers se recompute; overlay canvas par koi transform/scroll mismatch nahi; verification me pan/zoom ke pehle-baad startTime/endTime/high/low anchors unchanged + visually locked.
+
+- **Audit findings:** Session drawers pehle se hi har draw me market coords (`timeToCoordinate`/`priceToCoordinate`) se compute karte thay aur koi pixel-delta apply nahi hota tha — lekin redraw triggers me gaps thay: (a) container wheel/pointer-drag sync-redraw (§54 `syncPosRedraw54`) sirf long/short position drawings par gated tha, sessions par nahi; (b) price-axis pan/zoom par time-range subscriptions fire hi nahi hote (LW v4.2 me price-range-change API bhi nahi hai), isliye Y stale reh sakta tha; (c) canvas backing-store size sirf `fitChart` par set hota tha — resize race par scale mismatch possible tha.
+- **Fixes (targeted, dono indicators par ek saath kyunki dono ek hi `drawDrawings` chain se draw hote hain):**
+  1. `syncPosRedraw54` ka long/short gate hataya — ab container wheel + pointer-drag par har frame same-task me sessions bhi sync redraw hote hain (drawing-tool drag gates pehle jaise hi hain, §52/§54 behavior unaffected).
+  2. Naya coalesced `scheduleSessionRedraw73()` rAF scheduler — `subscribeVisibleLogicalRangeChange`, `subscribeVisibleTimeRangeChange`, `subscribeSizeChange` teeno handlers par ab `drawDrawings()` + `scheduleDrawingsRedraw()` + `scheduleSessionRedraw73()` chalta hai (resize/wheel/pointer-drag sab cover).
+  3. Canvas self-heal: har `drawDrawings` par backing-store size/style `container * dpr` se match kiya jata hai, aur `fitChart` me bhi `left/top=0`, `transform=none` explicitly reset — overlay canvas kabhi stale scale/transform mismatch me nahi rehta.
+  4. §72 retained: strict session-end clamp, 1h+ latest-3 density, label/tag dedupe, TF-switch `clearOverlays()`.
+
+**Verification:** naya `/tmp/test_anchor73.py` (19 checks, TOTAL FAILS: 0) — 1h par (autoscale OFF karke) baseline anchors capture kiye, phir real gestures: time-pan drag, pane wheel-zoom, price-axis wheel, price-axis drag, viewport resize 1400→1100→1400 — har step ke baad dono indicators ke closed-session anchors (`name, startTime, endTime, high, low`) **byte-identical** rahe, aur har step par expected market-coordinate point par canvas pixel locked mila (alpha 220-239); resize ke baad canvas backing == `containerWidth * dpr` exactly. Regressions 0 fails: `test_sessions72` 16, `test_shahid70` 67, `test_fxsessions68` 15, `test_priceplus69` 10. `node --check` OK, served == disk, `/health` ok. Preview: `/home/user/section73-1h-panned-locked.png`. Final md5: `index.html` 58499de7f6c3087d08c4384ec41a665b, `server.py dbd918200b49971b8140f2f13c0ded68` (unchanged). (§73 local hai; live abhi §70+§71 commit `e77f042` hai — deploy sirf explicit ask par.)
+
+## Section 74 — Poora app sweep + TradingView parity (CRITICAL bug fix + shortcuts + help + indicator search)
+
+User ask: "pure tool ko 1000 baar use kro ek ek karke bug find karke thik kro, poori internet chhaan maro — mere website me TradingView banne me kya kami hai, find karo, add karo, aur behatar banao."
+
+### CRITICAL BUG FIX — ATR indicator ON karne par crash
+- **Bug:** `ind.atr` block me `addLine(...)` ka result `s` me assign hi nahi tha, lekin neeche `atrSeries61 = s; s._lv61 = ...` use ho raha tha → `ReferenceError: s is not defined`. ATR ON karte hi pageerror, aur uske baad ke saare indicator toggles fail.
+- **Fix:** `const s = addLine(...)` — ek line. Ab ATR legend row + value (e.g. `ATR 14 207.71`) sahi banta hai, koi pageerror nahi.
+
+### TradingView-parity additions (research: TV shortcuts/help/search patterns)
+1. **TV drawing shortcuts:** `Alt+H` Horizontal line, `Alt+V` Vertical line, `Alt+T` Trend line, `Alt+F` Fibonacci — ek press me tool active (Esc se cursor wapas). Pehle ye shortcuts missing thay (sirf Alt+A/Alt+R thay).
+2. **Replay shortcut parity:** `Shift+↓` = replay play/pause (Space ke saath-saath, TV jaisa).
+3. **Shortcuts help modal:** `?` key ya topbar ka `?` button → saare shortcuts ki list modal (Ctrl+K, Alt+A/H/V/T/F/R, Shift+T, Alt+Shift+S, Ctrl+Z/Y/C/V, Space/→, 0-9, Esc). Esc/Done se band. Pehle help kahin listed hi nahi thi.
+4. **Indicators panel search:** panel ke top par search box — naam type karo, sirf matching indicators dikhte hain (live filter, clear par sab wapas). Pehle 17 indicators scroll karke dhundhne padte thay.
+5. **Remove-all-indicators coverage fix:** `removeAllIndicators()` (trash-all) ab **Shahid Session** ko bhi OFF karta hai — pehle Shahid miss ho raha tha jabki "saare indicators remove" ka claim tha.
+
+### Sweep anomalies — sab verify kiye, app sahi tha (test-flow gaps thay)
+- Bar Replay: replayBtn click sirf start-menu kholta hai (Bar/Date pick) — sahi TV flow; pick → play/pause/step/exit sab verified working.
+- Chart context menu: drawMode≠cursor me right-click drawing cancel karta hai (TV workflow, sahi); cursor mode me menu khulta hai — Copy price / Add alert / Add horizontal line sab working.
+- Watchlist add: input sahi kaam karta hai (Enter → add + clear).
+
+### Verification
+- `/tmp/test74.py` **28/28 PASS**: ATR fix (series + legend value), saare 7 indicator toggles bina pageerror, Alt+H/V/T/F tools, `?` modal (key + button + Esc + Done), indicator search filter (sma → 3/17, clear → 17/17), removeAll Shahid coverage, context menu + addline (0→1), replay full flow (pick/play/pause/step 893→894/exit), watchlist add.
+- Regressions 0 fails: anchor73 19/19, sessions72 16/16, shahid70 67/67, fxsessions68 15/15, priceplus69 10/10.
+- **Stress loop (`/tmp/stress74.py`): 220 operations, 0 pageerrors, 0 fails** — saare 17 indicators ON/OFF ×3 rounds (legend values har round check), TF cycles 15m→1h→4h→15m ×5 (anchors har wapsi byte-identical), 1h par pan/zoom/resize ×15 (anchors stuck), settings modal har key ×2, 8 drawing tools ×2, sessions/shahid toggles ×6.
+- Previews: `section74-atr-fixed.png`, `section74-indicator-search.png`, `section74-shortcuts-help.png`.
+- `node --check` OK; served==disk md5 match. **Local only (deploy pending explicit ask, §72+§73 ke saath).**
+
+## Section 75 — TradingView parity push: 17 chart types, +18 indicators, +3 drawing tools, Compare overlay, poori shortcut list
+
+User ask: "99% same bnao internet chhaan maro kuchh n chhute." TV ki official feature/shortcut lists research karke (tradingview.com/features, Charting Library ChartStyle enum, shortcut guides) app se match kiya, fir gaps bhare. Saara kaam additive — existing kuchh remove/replace nahi.
+
+### Chart types: 6 → 17 (TV ki poori list minus Volume Candles/Footprint)
+- Pehle thay: Candles, Heikin Ashi, Hollow, Bars, Line, Area.
+- **Naye:** Baseline (vendored LW `addBaselineSeries`), Step Line (`LineType.WithSteps`), Line with Markers, Columns, HLC Area, High-Low, **Renko, Range, Line Break (3-line), Kagi, Point & Figure** — ye paanchnon price-based derived series hain (TV bhi time ignore karta hai); end-anchored uniform times ke saath render hote hain (visible-range guard derived series length ke hisaab se clamp hota hai). HA pehle se tha, ab uski smoothed values bhi test me candles se alag verify hui.
+
+### Indicators: 17 → 35 (+18 TV built-ins, sab settings-modal fields + legend values + own panes ke saath)
+- **Overlays:** WMA, HMA, DEMA, TEMA, VWMA, Ichimoku Cloud (Tenkan/Kijun/Senkou A+B displacement + Chikou), Donchian Channels, Keltner Channels.
+- **Oscillators (alag pane/scale):** ADX (+DI/-DI), CCI, Williams %R, ROC, Momentum, Awesome Oscillator (histogram), Stoch RSI, MFI, OBV, Chaikin MF.
+- Wiring existing pattern se: panel checkbox → `IND_LEGEND_KEYS` → `IND_LEGEND_META` (Inputs tab fields) → calc → `addIndicators` branch → `indValueText` → `updatePaneMargins` pane. `localStorage` me naya `tv_ind` keys auto-save (existing mechanism).
+
+### Drawing tools: 30 → 33 (TV ke Gann/Fib/Regression families)
+- **Gann Fan** (Trend Lines group): p1 se 1x1-based ratio rays (8/1 … 1/8), 1x1 highlighted.
+- **Regression Trend** (Trend Lines group): dono points ke beech ke candles par linear regression + ±1σ channel lines.
+- **Fibonacci Time Zone** ("Fibonacci & Gann" group): fib bar-counts (1,2,3,5,…,233) par vertical lines.
+- Creation generic 2-click flow se (koi naya creation code nahi), render `drawOne` me, hit-test trend jaisa. Default colors + `DRAW_LABELS` entries added.
+
+### Compare overlay (TV style)
+- Compare button (⊕) ab search ko "armed" karta hai; symbol pick karne par wahi symbol **% normalized line** banke overlay scale par add hota hai (title + % last-value axis tag ke saath), main symbol nahi badalta. Dobara button = clear; trash-all indicators bhi compares clear karta hai; symbol/TF switch par purana compare auto-clear.
+
+### Shortcuts parity (TV list se missing sab add)
+- `/` ab **Indicators panel** kholta hai (TV exact; pehle symbol search tha — Ctrl+K symbol search hi rehta hai).
+- Chart par **type karo → symbol search** prefilled (TV jaisa, cursor mode me).
+- `,` → interval box; **Alt+L** log scale, **Alt+P** percent scale, **Alt+W** watchlist add, **Alt+S** screenshot copy, **Alt+G** Go-to-date modal (chart centre / replay jump), **Alt+C** cursor, **Alt+Shift+R** rectangle, **Ctrl+Alt+H** drawings hide/show, **Ctrl+,** chart settings, **Ctrl+S** layout save toast, **Ctrl+↑↓** zoom, **Ctrl+←→** scroll.
+- Help modal (`?`) updated: `/`, type-to-search, Alt+L/P/W/S/G, Ctrl+arrows sab listed.
+- **Bug fix (test me mila):** purana `Alt+R` handler `Alt+Shift+R` ko bhi reset-view samajh raha tha — `!e.shiftKey` guard lagaya.
+
+### Verification
+- `/tmp/test75.py` **56/56 PASS**: 17 chart types (options list + har type data>0 + Renko/HA derived-alag checks), 18 naye indicators (legend values + 35 checkboxes + Ichimoku settings modal), 3 naye tools (creation + type + hit-test select), compare (add → list=1, symbol unchanged, clear), poore naye shortcuts (`/`, `,`, type-search, Alt+L/P/W, Alt+Shift+R, Ctrl+Alt+H, Ctrl+,, Ctrl+arrows scroll+zoom, Ctrl+S, Alt+G goto target range me).
+- Regressions 0 fails: test74 28/28, anchor73 19/19, sessions72 16/16, shahid70 67/67, fxsessions68 15/15, priceplus69 10/10.
+- **Stress (`/tmp/stress74.py`, ab 35 indicators auto-include): 328 operations, 0 pageerrors, 0 fails** — TF cycles ×5 anchors byte-identical, 1h pan/zoom/resize ×15 locked, har indicator round legend values.
+- Previews: `section75-renko.png`, `section75-baseline.png`, `section75-ichimoku-channels.png`, `section75-gann-regression-fibtz.png`, `section75-compare.png`.
+- `node --check` OK; served==disk md5 match. **Local only (deploy pending explicit ask, §72+§73+§74+§75 ke saath).**
+
+### Imaandari se baaki gaps (99% ke liye jo abhi bhi reh gaye)
+1. **Pine Script engine: 0** — TV ka sabse bada ecosystem (100k+ community scripts); is architecture me possible nahi sliver ke bina.
+2. **Multi-chart layouts: 1/16** — ek screen me 16 charts TV deta hai; hum single-chart app hai (bada refactor chahiye).
+3. **Indicators: 35/100+** — TV ke ~65+ built-in aur bache hain (Volume Profile, TSI, UO, CMO, breadth indicators...), agle sections me bhare ja sakte hain.
+4. **Volume Footprint / Session VP / VolCandle** — tick-level data chahiye jo free feeds nahi dete.
+5. Drawing tools ~90+ me se ~57 niche tools (Gann Box/Square, Fib Spiral/Wedge, etc.) bache hain.
