@@ -1063,6 +1063,8 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
 
   <button class="tbtn" id="settingsBtn" title="Chart Settings" style="font-size:16px">⚙</button>
   <button class="tbtn" id="fsBtn" title="Fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="tbtn" id="screenerBtn" title="Screener lite — poora bazaar ek table me">▦ Screener</button>
+  <button class="tbtn" id="syncBtn" title="Cloud Sync — har device par same setup (drawings/alerts/settings)">☁</button>
   <button class="tbtn" id="scHelpBtn" title="Keyboard shortcuts (?)">?</button>
   <button class="tbtn" id="shotBtn" title="Screenshot (PNG)">
     <svg viewBox="0 0 24 24"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 12.5A4.5 4.5 0 1 0 12 10.5a4.5 4.5 0 0 0 0 9z"/></svg>
@@ -1676,6 +1678,59 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
     </div>
     <div id="indSetBody"></div>
     <div class="mbtns"><span class="sub" id="indSetHint" style="margin:0"></span><span style="flex:1"></span><select id="indSetDefaultsSel" class="mbtn" style="display:none" title="Defaults"><option value="">Defaults</option><option value="default">Default settings</option></select><button type="button" class="mbtn" id="indSetCancel" style="display:none">Cancel</button><button type="button" class="mbtn" id="indSetReset">Reset defaults</button><button type="button" class="mbtn primary" id="indSetDone" data-close="indSettingsModal">Done</button><button type="button" class="mbtn" id="indSetPin" style="display:none" title="Pin panel — bahar click karne se band nahi hoga">📌</button><button type="button" class="mbtn" id="indSetCloseX" style="display:none" data-close="indSettingsModal" title="Close">✕</button></div>
+  </div>
+</div>
+<div class="modal-back" id="screenerModal">
+  <div class="modal" style="width:min(900px,96vw)">
+    <h3>📊 Screener <span style="font-size:12px;color:var(--muted)">(lite)</span></h3>
+    <div class="indset-note" style="line-height:1.6">Top-30 Binance USDT pairs (volume ke hisaab se) + aapki watchlist. <b>Kisi row par click = usi symbol ka chart.</b> Column header par click = sort. RSI/MA sirf crypto rows par (1h candles se calculated); watchlist rows par "—" dikhega (Yahoo delayed data).</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+      <input type="text" id="scrSearch" placeholder="Search symbol (jaise BTC)..." autocomplete="off" style="flex:1;min-width:150px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+      <select id="scrFilter" style="padding:7px;border-radius:7px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+        <option value="all">Sab symbols</option>
+        <option value="gainers">Sirf Gainers 🟢</option>
+        <option value="losers">Sirf Losers 🔴</option>
+        <option value="overbought">RSI ≥ 70 (Overbought)</option>
+        <option value="oversold">RSI ≤ 30 (Oversold)</option>
+        <option value="abovema">Price MA20 ke upar ▲</option>
+      </select>
+      <button type="button" class="mbtn" id="scrRefreshBtn">↻ Refresh</button>
+      <span class="indset-note" id="scrUpdated">Updated: —</span>
+    </div>
+    <div style="max-height:52vh;overflow:auto;border:1px solid var(--border2);border-radius:9px">
+      <table id="scrTable" style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr id="scrHeadRow">
+          <th data-k="symbol">Symbol</th><th data-k="price">Price</th><th data-k="changePct">24h %</th>
+          <th data-k="quoteVolume">Volume</th><th data-k="rsi">RSI(14) 1h</th><th data-k="ma20">MA20 1h</th><th>Signal</th>
+        </tr></thead>
+        <tbody id="scrTbody"><tr><td colspan="7" style="padding:14px;color:var(--muted)">Data load ho raha hai…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="indset-note" id="scrStatusLine" style="margin-top:8px">Status: —</div>
+    <div class="mbtns"><span style="flex:1"></span><button type="button" class="mbtn" data-close="screenerModal">Band karo</button></div>
+  </div>
+</div>
+<style>
+#scrTable th{position:sticky;top:0;background:var(--panel2);color:var(--text);text-align:right;padding:8px 10px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--border2)}
+#scrTable th:first-child{text-align:left}
+#scrTable td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--border2);white-space:nowrap}
+#scrTable td:first-child{text-align:left}
+#scrTable tbody tr{cursor:pointer}
+#scrTable tbody tr:hover{background:var(--panel2)}
+</style>
+<div class="modal-back" id="syncModal">
+  <div class="modal" style="width:min(430px,94vw)">
+    <h3>☁ Cloud Sync</h3>
+    <div class="indset-note" style="line-height:1.7">Apni sync key isi browser me saved rehti hai. Dusre device/browser me <b>wahi key</b> daal ke <b>"Cloud se load"</b> dabao — drawings, alerts, watchlist, settings sab waisa hi milega (phir page reload hoga).<br><b>Key = password hai — kisi ke saath share mat karo.</b> Render redeploy par cloud copy reset ho sakta hai; local data hamesha safe rehta hai.</div>
+    <input type="text" id="syncKeyInput" placeholder="Sync key (jaise TRADE-XXXX-XXXX)" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px;border-radius:7px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);text-transform:uppercase">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--text)"><input type="checkbox" id="syncAutoChk"> Auto-sync (change hone par khud cloud par save)</label>
+    <div class="indset-note" id="syncStatusLine" style="margin-top:8px">Status: —</div>
+    <div class="mbtns" style="flex-wrap:wrap;gap:8px">
+      <button type="button" class="mbtn" id="syncGenBtn">Naya key banao</button>
+      <button type="button" class="mbtn" id="syncPushBtn">Sync now (cloud par save)</button>
+      <button type="button" class="mbtn primary" id="syncPullBtn">Cloud se load</button>
+    </div>
+    <div class="mbtns"><span style="flex:1"></span><button type="button" class="mbtn" data-close="syncModal">Band karo</button></div>
   </div>
 </div>
 <div class="modal-back" id="gotoDateModal">
@@ -3421,6 +3476,108 @@ function gotoDateGo75() { const i = $("gotoDateInput"); const m = $("gotoDateMod
   try { const ts = chart.timeScale(); const vr = ts.getVisibleLogicalRange(); const wdt = vr ? Math.max(20, vr.to - vr.from) : 200;
     ts.setVisibleLogicalRange({from: idx - wdt / 2, to: idx + wdt / 2}); } catch(e){}
 }
+/* ---------- Section 76 (M2): Cloud Sync lite — apna server (/api/sync/*), localStorage source-of-truth ---------- */
+function syncCollect76() { const out = {}; const skip = {tv_sync_key:1, tv_sync_auto:1, tv_sync_last:1, tv_cache_last:1};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith("tv_") || skip[k]) continue;
+    try { out[k] = localStorage.getItem(k); } catch(e){} } } catch(e){}
+  return out; }
+function syncKey76() { try { return (localStorage.getItem("tv_sync_key") || "").trim().toUpperCase(); } catch(e){ return ""; } }
+function syncSetKey76(k) { try { localStorage.setItem("tv_sync_key", (k || "").trim().toUpperCase()); } catch(e){} }
+function syncGenKey76() { const alph = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "";
+  try { const a = new Uint8Array(8); crypto.getRandomValues(a); a.forEach(b => { s += alph[b % alph.length]; }); }
+  catch(e) { for (let i = 0; i < 8; i++) s += alph[Math.floor(Math.random() * alph.length)]; }
+  return "TRADE-" + s.slice(0, 4) + "-" + s.slice(4); }
+function syncHash76() { const s = JSON.stringify(syncCollect76()); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h + ":" + s.length; }
+let syncLastHash76 = "";
+async function syncPush76(silent) { const key = syncKey76(); const st = $("syncStatusLine");
+  if (!key) { if (!silent) toast("Pehle sync key banao ya daalo", "err"); return false; }
+  try { const r = await fetch("/api/sync/push", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, state: syncCollect76()})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "sync fail");
+    syncLastHash76 = syncHash76();
+    try { localStorage.setItem("tv_sync_last", String(j.updatedAt || Math.floor(Date.now() / 1000))); } catch(e){}
+    if (st) st.textContent = "Status: cloud par save ho gaya ✓ " + new Date().toLocaleTimeString();
+    if (!silent) toast("Cloud sync ho gaya ✓ — dusre device par wahi key daal ke load kar sakte ho", "ok");
+    return true;
+  } catch(e) { if (st) st.textContent = "Status: sync fail (" + e.message + ") — local data bilkul safe hai";
+    if (!silent) toast("Sync fail — local data safe hai, internet/server check karo", "err"); return false; } }
+async function syncPull76() { const key = syncKey76(); const st = $("syncStatusLine");
+  if (!key) { toast("Pehle sync key daalo", "err"); return; }
+  try { const r = await fetch("/api/sync/pull?key=" + encodeURIComponent(key));
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "load fail");
+    const state = j.state || {}; const skip = {tv_sync_key:1, tv_sync_auto:1, tv_sync_last:1, tv_cache_last:1}; let n = 0;
+    Object.keys(state).forEach(k => { if (k.startsWith("tv_") && !skip[k]) { try { localStorage.setItem(k, state[k]); n++; } catch(e){} } });
+    syncLastHash76 = syncHash76();
+    try { localStorage.setItem("tv_sync_last", String(j.updatedAt || Math.floor(Date.now() / 1000))); } catch(e){}
+    if (st) st.textContent = "Status: cloud se load ho gaya ✓ (" + n + " items) — reload ho raha hai…";
+    toast("Cloud se " + n + " settings load ho gayin — page reload ho raha hai", "ok");
+    setTimeout(() => location.reload(), 700);
+  } catch(e) { if (st) st.textContent = "Status: load fail (" + e.message + ") — local data safe hai";
+    toast("Cloud load fail — local data safe hai", "err"); } }
+function syncAutoTick76() { try { if (localStorage.getItem("tv_sync_auto") !== "1" || !syncKey76()) return;
+  const h = syncHash76(); if (h !== syncLastHash76) { syncLastHash76 = h; syncPush76(true); } } catch(e){} }
+setInterval(syncAutoTick76, 15000); // Section 76 (M2): auto-sync — 15s par check, sirf change par push
+/* ---------- Section 77 (M3): Screener lite — /api/screener (Binance top-30 + 1h RSI/MA) + watchlist merge ---------- */
+const scr77 = {rows: [], sortKey: "changePct", sortDir: -1, filter: "all", q: ""};
+function scrFmtPrice77(v) { if (v == null || isNaN(v)) return "—";
+  const d = v >= 100 ? 2 : v >= 1 ? 3 : v >= 0.01 ? 5 : 8;
+  return Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+function scrFmtVol77(v) { if (v == null || isNaN(v)) return "—"; const a = Math.abs(v);
+  if (a >= 1e9) return (v/1e9).toFixed(2) + "B"; if (a >= 1e6) return (v/1e6).toFixed(1) + "M";
+  if (a >= 1e3) return (v/1e3).toFixed(1) + "K"; return String(Math.round(v)); }
+function scrSignal77(r) { const parts = [];
+  if (r.rsi != null) { if (r.rsi >= 70) parts.push("🔥 Overbought"); else if (r.rsi <= 30) parts.push("❄️ Oversold"); }
+  if (r.aboveMA === true) parts.push("▲ MA20 upar"); else if (r.aboveMA === false) parts.push("▼ MA20 neeche");
+  return parts.join(" · ") || "—"; }
+function scrFiltered77() { let out = scr77.rows.slice();
+  const f = scr77.filter;
+  if (f === "gainers") out = out.filter(r => r.changePct != null && r.changePct > 0);
+  else if (f === "losers") out = out.filter(r => r.changePct != null && r.changePct < 0);
+  else if (f === "overbought") out = out.filter(r => r.rsi != null && r.rsi >= 70);
+  else if (f === "oversold") out = out.filter(r => r.rsi != null && r.rsi <= 30);
+  else if (f === "abovema") out = out.filter(r => r.aboveMA === true);
+  if (scr77.q) { const q = scr77.q.toUpperCase(); out = out.filter(r => r.symbol.toUpperCase().includes(q)); }
+  const k = scr77.sortKey, dir = scr77.sortDir;
+  out.sort((a, b) => { let x = a[k], y = b[k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    if (typeof x === "string") return dir * x.localeCompare(y);
+    return dir * (x - y); });
+  return out; }
+function scrRender77() { const tb = $("scrTbody"); if (!tb) return;
+  const rows = scrFiltered77();
+  document.querySelectorAll("#scrHeadRow th[data-k]").forEach(th => {
+    const base = th.textContent.replace(/\s*[▲▼]$/, "");
+    th.textContent = base + (th.dataset.k === scr77.sortKey ? (scr77.sortDir < 0 ? " ▼" : " ▲") : ""); });
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="7" style="padding:14px;color:var(--muted)">Koi symbol match nahi hua — filter/search badlo ya Refresh dabao.</td></tr>`; return; }
+  tb.innerHTML = rows.map(r => { const chg = r.changePct; const chgCol = chg == null ? "" : chg >= 0 ? "#16a34a" : "#dc2626";
+    const chgTxt = chg == null ? "—" : (chg >= 0 ? "+" : "") + Number(chg).toFixed(2) + "%";
+    const nm = (typeof NAME_MAP !== "undefined" && NAME_MAP[r.symbol]) || "";
+    return `<tr data-sym="${r.symbol}"><td><b>${displaySymbol(r.symbol)}</b>${nm ? ` <span style="color:var(--muted);font-size:11px">${nm}</span>` : ""} <span style="color:var(--muted);font-size:10px">${r.market || ""}</span></td>` +
+      `<td>${scrFmtPrice77(r.price)}</td><td style="color:${chgCol};font-weight:600">${chgTxt}</td>` +
+      `<td>${scrFmtVol77(r.quoteVolume)}</td><td>${r.rsi != null ? r.rsi : "—"}</td><td>${scrFmtPrice77(r.ma20)}</td>` +
+      `<td style="text-align:left">${scrSignal77(r)}</td></tr>`; }).join(""); }
+async function scrLoad77() { const st = $("scrStatusLine"), up = $("scrUpdated");
+  if (st) st.textContent = "Status: data aa raha hai… (Binance top-30 + aapki watchlist)";
+  const rows = [];
+  try { const r = await fetch("/api/screener", {cache: "no-store"});
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok && Array.isArray(j.rows)) rows.push(...j.rows);
+    else if (st) st.textContent = "Status: screener data nahi mila (" + (j.error || "server error") + ") — Refresh dabao";
+  } catch(e) { if (st) st.textContent = "Status: screener load fail — internet/server check karo"; }
+  try { const syms = (typeof watchlist !== "undefined" && Array.isArray(watchlist)) ? watchlist : [];
+    if (syms.length) { const r2 = await fetch("/api/tickers?symbols=" + encodeURIComponent(syms.join(",")), {cache: "no-store"});
+      const tk = await r2.json().catch(() => ({}));
+      const have = new Set(rows.map(x => x.symbol));
+      syms.forEach(s => { const t = tk && tk[s]; if (t && !have.has(s)) rows.push({symbol: s, market: "WATCHLIST",
+        price: t.price != null ? t.price : null, changePct: t.changePct != null ? t.changePct : null,
+        quoteVolume: t.volume != null ? t.volume : null, rsi: null, ma20: null, aboveMA: null}); }); }
+  } catch(e){}
+  scr77.rows = rows; scrRender77();
+  if (up) up.textContent = "Updated: " + new Date().toLocaleTimeString() + (rows.length ? " · " + rows.length + " symbols" : "");
+  if (st && rows.length) st.textContent = "Status: " + rows.length + " symbols load ho gaye ✓ — row par click karke chart kholo"; }
+function openScreener77() { const m = $("screenerModal"); if (m) m.classList.add("open"); scrLoad77(); }
+setInterval(() => { const m = $("screenerModal"); if (m && m.classList.contains("open")) scrLoad77(); }, 30000); // Section 77: khule modal me 30s auto-refresh
 function pickSymbol(s) {
   closeSearch();
   srModalInput.value = "";
@@ -10709,6 +10866,47 @@ setInterval(refreshTickers, 12000);
   const gb = $("gotoGoBtn"); if (gb) gb.addEventListener("click", gotoDateGo75);
   const gi = $("gotoDateInput");
   if (gi) gi.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); gotoDateGo75(); } });
+})();
+(function () { // Section 76 (M2): Cloud Sync lite wiring
+  const btn = $("syncBtn"), modal = $("syncModal"), keyInp = $("syncKeyInput"), autoChk = $("syncAutoChk"), st = $("syncStatusLine");
+  function syncUi76() { if (keyInp) keyInp.value = syncKey76();
+    if (autoChk) { try { autoChk.checked = localStorage.getItem("tv_sync_auto") === "1"; } catch(e){} }
+    if (st) { let last = ""; try { last = localStorage.getItem("tv_sync_last") || ""; } catch(e){}
+      st.textContent = !syncKey76() ? "Status: abhi koi key nahi — 'Naya key banao' dabao, ya dusre device ki key yahan daalo."
+        : "Status: key saved ✓" + (last ? " · last sync: " + new Date(parseInt(last, 10) * 1000).toLocaleString() : " · abhi sync nahi hua"); } }
+  if (btn) btn.addEventListener("click", () => { if (modal) modal.classList.add("open"); syncUi76(); });
+  const gen = $("syncGenBtn");
+  if (gen) gen.addEventListener("click", () => { const k = syncGenKey76(); syncSetKey76(k); if (keyInp) keyInp.value = k;
+    toast("<b>Sync key:</b> " + k + "<br>Issey kahin safe likh lo — dusre device par yahi key chahiye hogi"); syncUi76(); });
+  if (keyInp) keyInp.addEventListener("change", () => syncSetKey76(keyInp.value));
+  if (autoChk) autoChk.addEventListener("change", () => { try { localStorage.setItem("tv_sync_auto", autoChk.checked ? "1" : "0"); } catch(e){}
+    syncLastHash76 = ""; toast(autoChk.checked ? "Auto-sync ON — change hone par khud cloud save hoga" : "Auto-sync OFF"); if (autoChk.checked) syncPush76(true); });
+  const pb = $("syncPushBtn");
+  if (pb) pb.addEventListener("click", () => { if (keyInp) syncSetKey76(keyInp.value); syncPush76(false); });
+  const lb = $("syncPullBtn"); let armed = false;
+  if (lb) lb.addEventListener("click", () => {
+    if (!armed) { armed = true; lb.textContent = "Pakka? Local settings overwrite hongi — dobara dabao";
+      setTimeout(() => { armed = false; lb.textContent = "Cloud se load"; }, 6000); return; }
+    armed = false; lb.textContent = "Cloud se load"; if (keyInp) syncSetKey76(keyInp.value); syncPull76(); });
+})();
+(function () { // Section 77 (M3): Screener lite wiring
+  const btn = $("screenerBtn"), modal = $("screenerModal");
+  if (btn) btn.addEventListener("click", openScreener77);
+  const rb = $("scrRefreshBtn");
+  if (rb) rb.addEventListener("click", () => scrLoad77());
+  const si = $("scrSearch");
+  if (si) si.addEventListener("input", () => { scr77.q = si.value.trim(); scrRender77(); });
+  const sf = $("scrFilter");
+  if (sf) sf.addEventListener("change", () => { scr77.filter = sf.value; scrRender77(); });
+  const hr = $("scrHeadRow");
+  if (hr) hr.addEventListener("click", e => { const th = e.target.closest("th[data-k]"); if (!th) return;
+    const k = th.dataset.k;
+    if (scr77.sortKey === k) scr77.sortDir *= -1; else { scr77.sortKey = k; scr77.sortDir = (k === "symbol" ? 1 : -1); }
+    scrRender77(); });
+  const tb = $("scrTbody");
+  if (tb) tb.addEventListener("click", e => { const tr = e.target.closest("tr[data-sym]"); if (!tr) return;
+    if (modal) modal.classList.remove("open");
+    pickSymbol(tr.dataset.sym); });
 })();
 </script>
 </body>

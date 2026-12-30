@@ -86,3 +86,13 @@ No proprietary/paid TV endpoints invented; sirf public documented specs + is rep
 - test_anchor73 (drift): 19/19 PASS — time-pan/wheel-zoom/price-axis-wheel/price-axis-drag/resize ke baad session anchors byte-identical; overlay pixel-locked (alpha 235); canvas backing == container×dpr (710==710); 1h compact retained (fx=8, sh=7).
 - test_sessions72 (1h clamp): 16/16 PASS — 1h boxes fx=9/sh=9 (pehle 30), closed-session ends right-edge ke andar (xEnd 851.9 < W 1010), tags deduped (minGap 18px > 14px), replay-safe (0 future instances).
 - test_shahid70 / test74 / test75: neeche run output ke hisaab se (is file me append waqt par TOTAL FAILS 0 expected — agar suite fail aaya to yahan note hoga).
+
+## M2 Cloud Sync lite — DONE (Section 76, local; push pending ask)
+- server.py: POST /api/sync/push + GET /api/sync/pull, key-validated, 512KB/200-key caps, sync_data.json (runtime, repo se bahar).
+- Client: ☁ button + modal (generate/push/pull-2step/auto-sync 15s debounce), exclusions tv_sync_key/auto/last/cache_last, fail-safe toasts.
+- test76 19/19 PASS; test74 28/28, test75 56/56 regressions clean. Cloud Sync matrix status: [Missing] → [Partial-Done lite] (proper accounts/login abhi nahi; key hi credential hai).
+
+## M3 Screener lite — DONE (Section 77, local; M2 ke saath ek push pending)
+- server.py: GET /api/screener — Binance public ticker/24hr top-30 USDT (stablecoin/leveraged excluded) + parallel 1h klines se RSI14/MA20, 60s cache.
+- Client: ▦ Screener button + modal (search/filter/sort/signals), watchlist merge via /api/tickers (dedupe, RSI/MA "—"), row-click chart switch, 30s auto-refresh jab modal khula.
+- test77 21/21 PASS (38 rows); regressions test74 28/28, test75 56/56, test76 19/19. Screener matrix status: [Missing] → [Partial-Done lite] (premium universe/fundamentals nahi — free feeds hi hain).

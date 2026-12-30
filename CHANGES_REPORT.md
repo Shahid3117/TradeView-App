@@ -2205,3 +2205,42 @@ User ask: "99% same bnao internet chhaan maro kuchh n chhute." TV ki official fe
 3. **Indicators: 35/100+** — TV ke ~65+ built-in aur bache hain (Volume Profile, TSI, UO, CMO, breadth indicators...), agle sections me bhare ja sakte hain.
 4. **Volume Footprint / Session VP / VolCandle** — tick-level data chahiye jo free feeds nahi dete.
 5. Drawing tools ~90+ me se ~57 niche tools (Gann Box/Square, Fib Spiral/Wedge, etc.) bache hain.
+
+## Section 76 (Milestone M2) — Cloud Sync lite: apna key-based sync, har device par same setup
+
+User approval: "m2 shuru kro". Strictly additive — koi existing feature touch/remove nahi; localStorage source-of-truth hi rehta hai.
+
+### Server (`server.py`, additive)
+- `POST /api/sync/push` {key, state} → `sync_data.json` me save (temp-file + atomic replace); `GET /api/sync/pull?key=` → state wapas. Key validation (4–64 chars, alnum/-/_), payload cap 512KB, store cap 200 keys (purane prune). Baaki saare routes untouched. `sync_data.json` runtime data hai (repo me nahi jayega).
+
+### Client (`index.html`, additive)
+- Topbar me ☁ **Sync button** + modal: key display/input, **"Naya key banao"** (crypto-random `TRADE-XXXX-XXXX`), **Sync now**, **Cloud se load** (2-step confirm — pehli click "Pakka?" phir overwrite + reload), **Auto-sync checkbox** (15s debounced check, sirf state change par push).
+- Payload = saari `tv_*` keys **except** `tv_sync_key`, `tv_sync_auto`, `tv_sync_last`, `tv_cache_last` (device-local + bada cache bahar). Pull par bhi wahi skip list (cloud kabhi device keys overwrite nahi karta).
+- Har fail path safe: toast + status line ("local data safe hai"), koi crash nahi; status line me last-sync time (device-local `tv_sync_last`).
+- Honest UI note: key = password (share mat karo); Render redeploy/restart par server file reset ho sakti hai — local hamesha safe.
+
+### Verification
+- `/tmp/test76.py` **19/19 PASS**: modal khula, key-format + persist, push→server pull marker mila, exclusions (tv_sync_key/tv_cache_last payload se bahar), delete→2-step pull→reload par restore, auto-sync ON persist + change 24s ke andar cloud par, wrong-key par fail-status + local data untouched + koi reload nahi, regression-lite (17 chart types intact), 0 pageerrors.
+- Regressions 0 fails: test74 28/28, test75 56/56. `node --check` + python syntax OK; served==disk md5 `00cb498a…`.
+- Preview: `section76-sync-modal.png`.
+- **Local only (push pending explicit ask).** Comparison page par Cloud Sync row ab outdated hai (Missing → lite Done) — next docs update me fix hoga.
+
+## Section 77 (Milestone M3) — Screener lite: poora bazaar ek table me
+
+User ne bola "tumko jo sahi lage oo kr lo" — M2 push ke liye token chahiye hota hai, isliye pehle M3 bana diya taaki dono **ek token, ek push** me jayein. Strictly additive.
+
+### Server (`server.py`, additive)
+- `GET /api/screener` — sirf public no-key Binance endpoints (pehle se use ho raha `data-api.binance.vision`): `ticker/24hr` (saare pairs, ek call) → quoteVolume ke hisaab se **top-30 USDT** (leveraged UP/DOWN/BULL/BEAR + stablecoin bases USDC/USD1/FDUSD/TUSD/DAI/USDP excluded — ye screener me bekaar jagah lete hain). Phir har symbol ke **1h klines (limit 100, parallel x8)** se RSI(14) Wilder + MA20 + aboveMA flag. 60s in-memory cache (pehla call ~4s, cached ~instant). Baaki routes untouched.
+
+### Client (`index.html`, additive)
+- Topbar me **▦ Screener button** + bada modal: search box, filter (Sab/Gainers/Losers/RSI≥70/RSI≤30/MA20-upar), **column header click = sort** (▼/▲ indicator), Signal column (🔥 Overbought / ❄️ Oversold / ▲▼ MA20).
+- **Watchlist merge:** existing `/api/tickers` se watchlist symbols bhi rows me (dedupe — jo symbol top-30 me hai uski ek hi row); un par RSI/MA "—" (Yahoo delayed, UI me honestly likha).
+- **Row click = usi symbol ka chart** (modal band + `pickSymbol`). Modal khula ho to 30s auto-refresh. Status/Updated lines har state me.
+- Test me total **38 rows** (30 crypto + 8 watchlist extras) aayi thein.
+
+### Verification
+- curl `/api/screener`: 30 rows, RSI nulls 0, sab 0–100 range me, cache same `updatedAt`.
+- `/tmp/test77.py` **21/21 PASS**: modal+rows(38), stablecoin-excluded, watchlist-merge, default desc sort + header-flip, Gainers filter (saare % > 0), Overbought filter (RSI ≥ 70), search "BTC" → sirf BTCUSDT, search-clear restore, ETHUSDT row-click → modal band + `state.symbol === ETHUSDT`, refresh + updated/status lines, regression-lite, 0 pageerrors.
+- Regressions 0 fails: test74 28/28, test75 56/56, test76 19/19. `node --check` + python syntax OK; served==disk md5 `4ec8ce96…`.
+- Preview: `section77-screener.png`.
+- **Local only** — §76 (M2) ke saath ek hi push me jayega (naya PAT chahiye hoga, purana revoke wala kaam nahi karega).

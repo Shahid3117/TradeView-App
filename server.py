@@ -1487,6 +1487,131 @@ def _safe_quote(s):
         return None
 
 # ---------------- HTTP server ----------------
+# ---------------- Section 76 (M2): Cloud Sync lite — apna khud ka key-based sync (koi TV infra nahi) ----------------
+# User apna sync key (jaise TRADE-XXXX-XXXX) banata hai; usi key se uska tv_* state is server
+# ki sync_data.json file me save/load hota hai. Key = bearer secret (UI me warning ke saath).
+# Note: Render free tier par redeploy/restart se file reset ho sakti hai — UI me honestly likha hai.
+SYNC_FILE = os.path.join(ROOT, "sync_data.json")
+SYNC_MAX_KEYS = 200
+SYNC_MAX_BYTES = 512 * 1024
+
+def _sync_load():
+    try:
+        with open(SYNC_FILE, "r", encoding="utf-8") as f:
+            d = json.load(f)
+            return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+def _sync_save(store):
+    try:
+        tmp = SYNC_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(store, f)
+        os.replace(tmp, SYNC_FILE)
+    except Exception:
+        pass
+
+def sync_validate_key(k):
+    return isinstance(k, str) and 4 <= len(k) <= 64 and all(c.isalnum() or c in "-_" for c in k)
+
+def sync_push(key, state):
+    if not sync_validate_key(key):
+        return {"ok": False, "error": "invalid key"}, 400
+    if not isinstance(state, dict):
+        return {"ok": False, "error": "state must be an object"}, 400
+    if len(json.dumps(state).encode("utf-8")) > SYNC_MAX_BYTES:
+        return {"ok": False, "error": "state too large (max 512KB)"}, 413
+    store = _sync_load()
+    store[key] = {"state": state, "updatedAt": int(time.time())}
+    if len(store) > SYNC_MAX_KEYS:  # sabse purane keys prune (cap)
+        for old in sorted(store.keys(), key=lambda kk: store[kk].get("updatedAt", 0))[:len(store) - SYNC_MAX_KEYS]:
+            store.pop(old, None)
+    _sync_save(store)
+    return {"ok": True, "updatedAt": store[key]["updatedAt"]}, 200
+
+def sync_pull(key):
+    if not sync_validate_key(key):
+        return {"ok": False, "error": "invalid key"}, 400
+    ent = _sync_load().get(key)
+    if not ent:
+        return {"ok": False, "error": "key not found on server"}, 404
+    return {"ok": True, "state": ent.get("state", {}), "updatedAt": ent.get("updatedAt", 0)}, 200
+
+# ---------------- Section 77 (M3): Screener lite — Binance public 24hr ticker + 1h klines (RSI/MA) ----------------
+# Sirf public no-key Binance endpoints (data-api.binance.vision, pehle se use ho raha hai): ticker/24hr
+# (saare pairs ek call) -> top-30 USDT by quoteVolume; phir 1h klines se RSI(14)+MA20. 60s cache.
+_SCR_CACHE = {"ts": 0, "data": None}
+
+def _scr_rsi(closes, period=14):
+    if len(closes) < period + 1:
+        return None
+    gains = 0.0
+    losses = 0.0
+    for i in range(1, period + 1):
+        d = closes[i] - closes[i - 1]
+        if d > 0:
+            gains += d
+        else:
+            losses -= d
+    avg_g = gains / period
+    avg_l = losses / period
+    for i in range(period + 1, len(closes)):
+        d = closes[i] - closes[i - 1]
+        avg_g = (avg_g * (period - 1) + (d if d > 0 else 0)) / period
+        avg_l = (avg_l * (period - 1) + (-d if d < 0 else 0)) / period
+    if avg_l == 0:
+        return 100.0
+    return round(100 - 100 / (1 + avg_g / avg_l), 1)
+
+def _scr_enrich(sym):
+    try:
+        kl = fetch_json(BINANCE_BASE + "/api/v3/klines?symbol=" + urllib.parse.quote(sym) + "&interval=1h&limit=100", timeout=12)
+        closes = [float(c[4]) for c in kl]
+        ma20 = round(sum(closes[-20:]) / 20, 8) if len(closes) >= 20 else None
+        return sym, _scr_rsi(closes), ma20
+    except Exception:
+        return sym, None, None
+
+def get_screener():
+    now = time.time()
+    if _SCR_CACHE["data"] is not None and now - _SCR_CACHE["ts"] < 60:
+        return _SCR_CACHE["data"]
+    all_t = fetch_json(BINANCE_BASE + "/api/v3/ticker/24hr", timeout=20)
+    bad = ("UPUSDT", "DOWNUSDT", "BULLUSDT", "BEARUSDT")
+    stable_bases = ("USDC", "USD1", "FDUSD", "TUSD", "DAI", "USDP")  # stablecoin-vs-USDT pairs screener me bekaar jagah lete hain
+    cands = []
+    for t in (all_t or []):
+        s = str(t.get("symbol") or "")
+        if not s.endswith("USDT") or s.endswith(bad) or s[:-4] in stable_bases:
+            continue
+        try:
+            qv = float(t.get("quoteVolume") or 0)
+        except Exception:
+            continue
+        cands.append((qv, t))
+    cands.sort(key=lambda x: -x[0])
+    top = cands[:30]
+    enr = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for sym, rsi, ma20 in ex.map(_scr_enrich, [t["symbol"] for _, t in top]):
+            enr[sym] = (rsi, ma20)
+    rows = []
+    for qv, t in top:
+        s = t["symbol"]
+        rsi, ma20 = enr.get(s, (None, None))
+        price = float(t.get("lastPrice") or 0)
+        rows.append({
+            "symbol": s, "market": "BINANCE", "price": price,
+            "changePct": round(float(t.get("priceChangePercent") or 0), 2),
+            "quoteVolume": qv, "rsi": rsi, "ma20": ma20,
+            "aboveMA": (price >= ma20) if ma20 else None,
+        })
+    data = {"ok": True, "source": "Binance Spot public API (lagbhag live)", "updatedAt": int(now), "rows": rows}
+    _SCR_CACHE["ts"] = now
+    _SCR_CACHE["data"] = data
+    return data
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -1577,8 +1702,31 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     from_ts = to_ts = 0
                 return self.send_json({"symbol": "XAU/USD", **gold_history(from_ts, to_ts)})
+            if path == "/api/sync/pull":  # Section 76 (M2)
+                _obj, _st = sync_pull((qs.get("key") or [""])[0])
+                return self.send_json(_obj, _st)
+            if path == "/api/screener":  # Section 77 (M3)
+                return self.send_json(get_screener())
             if path == "/health":
                 return self.send_json({"ok": True})
+            return self.send_json({"error": "not found"}, 404)
+        except Exception as e:
+            return self.send_json({"error": str(e)}, 502)
+
+    def do_POST(self):  # Section 76 (M2): sync push — baaki sab GET hi hai, kuch aur POST nahi
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        try:
+            if path == "/api/sync/push":
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except Exception:
+                    n = 0
+                if n <= 0 or n > 1024 * 1024:
+                    return self.send_json({"error": "bad body length"}, 400)
+                body = json.loads(self.rfile.read(n).decode("utf-8"))
+                _obj, _st = sync_push(body.get("key"), body.get("state"))
+                return self.send_json(_obj, _st)
             return self.send_json({"error": "not found"}, 404)
         except Exception as e:
             return self.send_json({"error": str(e)}, 502)
