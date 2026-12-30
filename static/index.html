@@ -157,6 +157,14 @@ body.light #indLegend{text-shadow:none}
 .fx66-dual input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:var(--text);pointer-events:auto;cursor:pointer}
 .fx66-off{opacity:.45}
 .fx67-plabel{min-width:118px}
+#indSettingsModal.fx68-dark{--panel2:#262628;--border2:#3f3f42;--text:#ececec;--muted:#9c9ca3;--border:#2e2e30}
+#indSettingsModal.fx68-dark .modal{background:#131313}
+#indSettingsModal.fx68-dark h3{color:#ffffff}
+#indSettingsModal.fx68-dark .indset-note{color:#9c9ca3}
+#indSettingsModal.fx68-dark .indset-tab{color:#bdbdc2}
+#indSettingsModal.fx68-dark .indset-tab.active{color:#ffffff}
+#indSettingsModal.fx68-dark .mbtn{background:#262628;color:#ececec;border-color:#3f3f42}
+#indSettingsModal.fx68-dark .mbtn.primary{background:#ececec;color:#131313;border-color:#ececec}
 .fx67-iconbtn{min-width:42px;height:30px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);border-radius:6px;font-size:13px;cursor:pointer;padding:0 8px}
 .fx67-iconbtn.on{border-color:#2962ff;color:#2962ff;background:rgba(41,98,255,.14)}
 .fx66-off input[type=number],.fx66-off .fx66-dual{pointer-events:none}
@@ -883,8 +891,8 @@ body.scale-left61 #scaleAL61{right:auto;left:62px;top:76px}
 #scaleAL61 button.on{background:#2962ff;border-color:#2962ff;color:#fff}
 #symNameTag61{position:absolute;right:68px;z-index:7;background:#2962ff;color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;pointer-events:none;transform:translateY(-50%);white-space:nowrap}
 body.scale-left61 #symNameTag61{right:auto;left:68px}
-#plusBtn61{position:absolute;right:15px;z-index:8;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#2962ff;color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer;transform:translateY(-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
-body.scale-left61 #plusBtn61{right:auto;left:15px}
+#plusBtn61{position:absolute;right:64px;z-index:8;width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#2962ff;color:#fff;border:none;font-size:15px;font-weight:700;line-height:1;cursor:pointer;transform:translateY(-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+body.scale-left61 #plusBtn61{right:auto;left:64px}
 </style>
 <style>
 /* Section 62: Canvas tab + navigation buttons + pane buttons */
@@ -1450,7 +1458,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
           </div>
           <div class="cs-sec">Price Labels &amp; Lines</div>
           <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csNoOverlapChk" checked> No overlapping labels</label></div>
-          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csPlusChk" checked> Plus button</label><span class="cs61-help" title="Price scale par cursor le jao — plus button par us price ka value dikhega, click karne se wahi par Horizontal Line lag jayegi">?</span></div>
+          <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csPlusChk" checked> Plus button</label><span class="cs61-help" title="Price scale par cursor le jao — chhote + button par click karne se wahi par Horizontal Line lag jayegi (price par aam tap/click se line nahi banegi)">?</span></div>
           <div class="frow"><span class="cs61-sp"></span><label class="cs61-chk"><input type="checkbox" id="csCountdownChk" checked> Countdown to bar close</label></div>
           <div class="frow"><span class="cs61-sp"></span><span class="cs-mwrap"><button type="button" class="cs-mbtn" id="csSymBtn"><span id="csSymSum">Name, value, line</span><span class="cs-mchev">&#9662;</span></button><span class="cs-mpop" id="csSymPop" hidden><label><input type="checkbox" id="csSymNameChk"> Name</label><label><input type="checkbox" id="csSymValueChk"> Value</label><label><input type="checkbox" id="csSymLineChk"> Line</label></span></span><input type="color" class="cs-color" id="csSymColorUp" value="#26a69a" title="Symbol label/line color jab candle up ho"><input type="color" class="cs-color" id="csSymColorDown" value="#ef5350" title="Symbol label/line color jab candle down ho"><select id="csSymLineStyleSel" class="ctl cs61-ls" title="Price line style"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></div>
           <div class="frow"><span class="cs61-sp"></span><select id="csSymValModeSel" class="ctl"><option value="pricepct">Price and percentage value</option><option value="scale">Value according to scale</option></select></div>
@@ -1629,7 +1637,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <button type="button" class="indset-tab" data-indtab="vis">Visibility</button>
     </div>
     <div id="indSetBody"></div>
-    <div class="mbtns"><span class="sub" id="indSetHint" style="margin:0"></span><span style="flex:1"></span><button type="button" class="mbtn" id="indSetReset">Reset defaults</button><button type="button" class="mbtn primary" data-close="indSettingsModal">Done</button></div>
+    <div class="mbtns"><span class="sub" id="indSetHint" style="margin:0"></span><span style="flex:1"></span><button type="button" class="mbtn" id="indSetCancel" style="display:none">Cancel</button><button type="button" class="mbtn" id="indSetReset">Reset defaults</button><button type="button" class="mbtn primary" id="indSetDone" data-close="indSettingsModal">Done</button></div>
   </div>
 </div>
 <div class="ind-more-menu" id="indMoreMenu"></div>
@@ -1747,9 +1755,10 @@ const PRESETS = {
   purple: {up:"#7e57c2", down:"#ec407a"},
   teal:   {up:"#00bfa5", down:"#b71c1c"},
 };
-const settings = Object.assign({theme:"light", preset:"tv", grid:true, lastPrice:true, ict:false, scaleMode:"normal", autoScale:true, sessions:false},
+const settings = Object.assign({theme:"light", preset:"tv", grid:true, lastPrice:true, ict:false, scaleMode:"normal", autoScale:true, sessions:true},
   JSON.parse(localStorage.getItem("tv_settings") || "{}"));
 const saveSettings = () => localStorage.setItem("tv_settings", JSON.stringify(settings));
+try { if (!localStorage.getItem("tv_fx_on68")) { settings.sessions = true; saveSettings(); localStorage.setItem("tv_fx_on68", "1"); } } catch(e) {} // Section 68: FX Market Sessions chart par pehle se laga mile
 /* Chart Settings (naya 3-tab modal): settings.cs me sab custom values save hoti hain.
    Modal khulne par draftCs me live-preview changes hote hain (save nahi), OK par commit, Cancel par revert. */
 let draftCs = null, draftTheme = null, draftPreset = null, csSnapshot = null;
@@ -2457,6 +2466,17 @@ function restoreIndTrash() {
 let indSetKey = null, indSetTab = "inputs";
 function openIndSettings(key) {
   indSetKey = key; indSetTab = "inputs";
+  $("indSettingsModal").classList.toggle("fx68-dark", key === "sessions"); // Section 68: TV dark sessions panel
+  $("indSetDone").textContent = "Done";
+  $("indSetReset").textContent = "Reset defaults";
+  $("indSetCancel").style.display = "none";
+  if (key === "sessions") { // Section 68: TV footer Defaults/Cancel/Ok + cancel snapshot
+    window.__fxSnap = JSON.stringify(fxSessionsCfg());
+    window.__fxSnapStyle = JSON.stringify(indStyle.sessions || null);
+    $("indSetDone").textContent = "Ok";
+    $("indSetReset").textContent = "Defaults";
+    $("indSetCancel").style.display = "";
+  }
   const m = IND_LEGEND_META[key];
   $("indSetTitle").textContent = m.title + " — Settings";
   document.querySelectorAll(".indset-tab").forEach(t => t.classList.toggle("active", t.dataset.indtab === indSetTab));
@@ -2527,6 +2547,17 @@ $("indSettingsModal").addEventListener("input", e => { // Section 63: color pick
     const cfg = fxSessionsCfg(); const sd = cfg.sessions[parseInt(t.dataset.fxs, 10)];
     if (sd) { sd.color = t.value; fxSaveCfg(cfg); drawDrawings(); }
   }
+});
+$("indSetCancel").addEventListener("click", () => { // Section 68: TV Cancel = snapshot restore karke band
+  if (indSetKey !== "sessions" || !window.__fxSnap) return;
+  try { localStorage.setItem("tv_fxsessions_v1", window.__fxSnap); } catch(e) {}
+  fxCfgCache = null;
+  const ssFx = window.__fxSnapStyle;
+  if (ssFx && ssFx !== "null") { try { indStyle.sessions = JSON.parse(ssFx); } catch(e) {} } else { delete indStyle.sessions; }
+  saveIndStyle();
+  drawDrawings(); renderIndLegend();
+  $("indSettingsModal").classList.remove("open");
+  toast("Sessions settings cancel ho gayin");
 });
 $("indSetReset").addEventListener("click", () => {
   const key = indSetKey; if (!key) return;
@@ -3943,6 +3974,7 @@ function bindCsSelect61(id, key, after) {
     wrap.addEventListener("mousemove", e => {
       const cs = csEffective();
       const pb = $("plusBtn61"); if (!pb) return;
+      if (window.matchMedia && matchMedia("(hover: none), (pointer: coarse)").matches) { pb.style.display = "none"; return; } // Section 69: touch tap par plus kabhi na dikhe
       if (cs.plusBtn === false || !mainSeries) { pb.style.display = "none"; return; }
       const r = wrap.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top, W = wrap.clientWidth;
@@ -3954,13 +3986,15 @@ function bindCsSelect61(id, key, after) {
       let p = null; try { p = mainSeries.coordinateToPrice(y); } catch(err){}
       if (p == null || isNaN(p)) { pb.style.display = "none"; return; }
       plusPrice61 = p;
-      pb.textContent = fmt(p);
+      pb.textContent = "+";
       pb.title = "Horizontal Line @ " + fmt(p);
       pb.style.top = y + "px";
       pb.style.display = "";
     });
     const pb = $("plusBtn61");
-    if (pb) pb.addEventListener("click", () => {
+    if (pb) pb.addEventListener("click", ev => {
+      if (ev) { if (ev.pointerType && ev.pointerType !== "mouse") return; if (ev.detail === 0) return; } // Section 69: tap/synthetic click se line na bane
+      if (window.matchMedia && matchMedia("(hover: none), (pointer: coarse)").matches) return;
       if (plusPrice61 == null) return;
       let locked61 = false; try { locked61 = !!drawLock; } catch(e){}
       if (locked61) { toast("Drawings locked hain — pehle unlock karo"); return; }
@@ -5734,7 +5768,6 @@ function renderFxSessionsPanel(body, tab) { // Section 64+65+66: TV "Sessions" s
     h += `<div class="fx64-srow"><select data-fxg="style" title="Box style">${fxSelOpts([["box","Box"],["background","Background"],["hamburger","Hamburger"],["sandwich","Sandwich"]], cfg.style)}</select><select data-fxg="border" title="Border style">${fxSelOpts([["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]], cfg.border)}</select><input type="number" min="1" max="6" data-fxg="borderWid" value="${cfg.borderWid}" title="Border width"></div>`;
     h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("bgOn", cfg.bgOn)} BG color</label><label class="fx65-inline">${chkF("dots", cfg.dots)} Dots</label></div>`;
     h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("endBar", cfg.endBar)} Include the latest bar in the Session end</label></div>`;
-    h += `<label class="indset-row"><span>Background opacity %</span><input type="number" min="0" max="100" data-fxg="bgOpacity" value="${cfg.bgOpacity}"></label>`;
     h += `<div class="fx64-sec">// LABELS //</div>`;
     h += `<div class="fx64-srow">${chkF("labOn", cfg.labOn)}<select data-fxg="labSize">${fxSelOpts([["small","Small"],["medium","Medium"],["large","Large"]], cfg.labSize)}</select><select data-fxg="labPos">${fxSelOpts([["top","Top"],["bottom","Bottom"]], cfg.labPos)}</select><select data-fxg="labPlace">${fxSelOpts([["outside","Outside"],["inside","Inside"]], cfg.labPlace)}</select></div>`;
     h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("labName", cfg.labName)} Name</label><label class="fx65-inline">${chkF("labDay", cfg.labDay)} Day</label><label class="fx65-inline">${chkF("labPrice", cfg.labPrice)} Price</label><label class="fx65-inline">${chkF("labPips", cfg.labPips)} Pips</label></div>`;
@@ -6041,6 +6074,7 @@ function drawSessions() { // Section 63 core + 64 colors + 65 Style features + 6
             dctx.setLineDash(sp.style === "dashed" ? [6, 4] : sp.style === "dotted" ? [2, 3] : []);
             dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke();
             dctx.setLineDash([]);
+            if (sp.mode === "percent" && cs[i0].open) { const pct = (pk[1] / cs[i0].open - 1) * 100; dctx.fillStyle = A(col, 0.95); dctx.font = "10px sans-serif"; dctx.textAlign = "right"; dctx.fillText((pct >= 0 ? "+" : "") + pct.toFixed(2) + "%", x2 - 4, yy - 4); dctx.textAlign = "left"; }
             dctx.restore();
             window.__fxStats.plots++;
           }
@@ -6058,6 +6092,7 @@ function drawSessions() { // Section 63 core + 64 colors + 65 Style features + 6
               else { dctx.moveTo(xx, yy + 5); dctx.lineTo(xx - 4.5, yy - 3.5); dctx.lineTo(xx + 4.5, yy - 3.5); }
               dctx.closePath(); dctx.stroke();
             });
+            if (cp.mode === "percent" && cs[i0].open) { const pct = (pk[1] / cs[i0].open - 1) * 100; dctx.fillStyle = A(col, 0.95); dctx.font = "10px sans-serif"; dctx.textAlign = "right"; dctx.fillText((pct >= 0 ? "+" : "") + pct.toFixed(2) + "%", x2 - 4, yy - 4); dctx.textAlign = "left"; }
             dctx.restore();
             window.__fxStats.plots++;
           }
