@@ -506,6 +506,11 @@ body.light #tzMenu button.sel span{color:#d6e2ff}
 #topbar{height:44px;min-height:44px;flex:0 0 44px;background:#131722!important;border-bottom:1px solid #2a2e39;gap:6px;padding:0 8px;overflow-y:hidden}
 #topbar *{white-space:nowrap}
 #topbar::-webkit-scrollbar{display:none}
+#topbar:hover{scrollbar-width:thin}
+#topbar:hover::-webkit-scrollbar{display:block;height:4px}
+#topbar:hover::-webkit-scrollbar-thumb{background:#363c4e;border-radius:2px}
+#topbar.tb-drags{cursor:grab}
+#topbar.tb-grabbing{cursor:grabbing}
 #topbar .logo{color:#d1d4dc;flex:0 0 auto}
 #topbar .logo .word{color:#d1d4dc}
 #topbar .searchwrap{flex:0 0 auto;min-width:0;display:flex;align-items:center;gap:7px;background:#1c1f27;border:1px solid #2a2e39;border-radius:999px;padding:5px 12px 5px 10px;cursor:pointer}
@@ -893,6 +898,7 @@ body.scale-left61 #scaleAL61{right:auto;left:62px;top:76px}
 body.scale-left61 #symNameTag61{right:auto;left:68px}
 #plusBtn61{position:absolute;right:64px;z-index:8;width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#2962ff;color:#fff;border:none;font-size:15px;font-weight:700;line-height:1;cursor:pointer;transform:translateY(-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
 body.scale-left61 #plusBtn61{right:auto;left:64px}
+#indSetPin.on{background:#2962ff;color:#fff;border-color:#2962ff}
 </style>
 <style>
 /* Section 62: Canvas tab + navigation buttons + pane buttons */
@@ -983,6 +989,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <div class="ind-sec">Overlays</div>
       <button class="tbtn ind-overlay-btn" id="ictBtn" title="ICT / Smart Money Concepts overlay — FVG, Order Blocks, BOS/CHoCH, Killzones">ICT / SMC overlay</button>
       <button class="tbtn ind-overlay-btn" id="sessionsBtn" title="FX Market Sessions — London / New York / Tokyo / Sydney boxes, Opening Range &amp; Fibonacci (legend gear se customize karo)">FX Market Sessions</button>
+      <button class="tbtn ind-overlay-btn" id="shahidBtn" title="Shahid Session — custom session boxes: london 02:00-05:00, new york 07:00-10:00, london close 10:00-12:00 (legend gear se customize karo)">Shahid Session</button>
     </div>
   </div>
 
@@ -1637,7 +1644,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <button type="button" class="indset-tab" data-indtab="vis">Visibility</button>
     </div>
     <div id="indSetBody"></div>
-    <div class="mbtns"><span class="sub" id="indSetHint" style="margin:0"></span><span style="flex:1"></span><button type="button" class="mbtn" id="indSetCancel" style="display:none">Cancel</button><button type="button" class="mbtn" id="indSetReset">Reset defaults</button><button type="button" class="mbtn primary" id="indSetDone" data-close="indSettingsModal">Done</button></div>
+    <div class="mbtns"><span class="sub" id="indSetHint" style="margin:0"></span><span style="flex:1"></span><select id="indSetDefaultsSel" class="mbtn" style="display:none" title="Defaults"><option value="">Defaults</option><option value="default">Default settings</option></select><button type="button" class="mbtn" id="indSetCancel" style="display:none">Cancel</button><button type="button" class="mbtn" id="indSetReset">Reset defaults</button><button type="button" class="mbtn primary" id="indSetDone" data-close="indSettingsModal">Done</button><button type="button" class="mbtn" id="indSetPin" style="display:none" title="Pin panel — bahar click karne se band nahi hoga">📌</button><button type="button" class="mbtn" id="indSetCloseX" style="display:none" data-close="indSettingsModal" title="Close">✕</button></div>
   </div>
 </div>
 <div class="ind-more-menu" id="indMoreMenu"></div>
@@ -1755,7 +1762,7 @@ const PRESETS = {
   purple: {up:"#7e57c2", down:"#ec407a"},
   teal:   {up:"#00bfa5", down:"#b71c1c"},
 };
-const settings = Object.assign({theme:"light", preset:"tv", grid:true, lastPrice:true, ict:false, scaleMode:"normal", autoScale:true, sessions:true},
+const settings = Object.assign({theme:"light", preset:"tv", grid:true, lastPrice:true, ict:false, scaleMode:"normal", autoScale:true, sessions:true, shahid:false},
   JSON.parse(localStorage.getItem("tv_settings") || "{}"));
 const saveSettings = () => localStorage.setItem("tv_settings", JSON.stringify(settings));
 try { if (!localStorage.getItem("tv_fx_on68")) { settings.sessions = true; saveSettings(); localStorage.setItem("tv_fx_on68", "1"); } } catch(e) {} // Section 68: FX Market Sessions chart par pehle se laga mile
@@ -2319,7 +2326,7 @@ function updateCountdown() {
 }
 
 /* ================= Indicator Legend (Status Line) — Section 48 ================= */
-const IND_LEGEND_KEYS = ["volume","sma20","sma50","sma200","ema20","ema50","ema100","ema9","ema200","vwap","supertrend","psar","bb","rsi","macd","stoch","atr","ict","sessions"];
+const IND_LEGEND_KEYS = ["volume","sma20","sma50","sma200","ema20","ema50","ema100","ema9","ema200","vwap","supertrend","psar","bb","rsi","macd","stoch","atr","ict","sessions","shahid"];
 const IND_LEGEND_META = {
   volume:     {title:"Volume", fields:[], styleable:false},
   sma20:      {title:"SMA 20", fields:[{name:"length",label:"Length",def:20}]},
@@ -2340,6 +2347,7 @@ const IND_LEGEND_META = {
   atr:        {title:"ATR", fields:[{name:"period",label:"Length",def:14}]},
   ict:        {title:"ICT / SMC", fields:[], styleable:false, paramsText:() => "FVG · OB · BOS/CHoCH · Killzones"},
   sessions:   {title:"FX Market Sessions", fields:[], styleable:false, paramsText:() => { const c = fxSessionsCfg(); if (c.statusInputs === false) return ""; const names = c.sessions.filter(s => s.on && s.name).map(s => s.name).join(" · "); return (names || "No session on") + ` · hist ${c.hist}`; }},
+  shahid:     {title:"Shahid Session", fields:[], styleable:false, paramsText:() => { const c = shSessionsCfg(); if (c.statusInputs === false) return ""; const names = c.sessions.filter(s => s.on && s.name).map(s => s.name).join(" · "); return (names || "No session on") + ` · hist ${c.hist}`; }},
 };
 let indStyle = {};
 try { indStyle = JSON.parse(localStorage.getItem("tv_ind_style") || "{}"); } catch(e) {}
@@ -2359,6 +2367,7 @@ function indParam(key, name, def) { const s = indStyle[key]; if (s && s.params &
 function indActive(key) {
   if (key === "ict") return !!settings.ict;
   if (key === "sessions") return !!settings.sessions;
+  if (key === "shahid") return !!settings.shahid;
   return !!state.indicators[key];
 }
 function activeIndKeys() { return indOrder.filter(k => indActive(k)); }
@@ -2381,6 +2390,7 @@ function indValueText(key) {
       case "stoch": { const v = indLastVal(stochCalc(cs, indParam(key,"period",14)).k); return v == null ? "" : v.toFixed(1); }
       case "atr": { const v = indLastVal(atrCalc(cs, indParam(key,"period",14))); return v == null ? "" : fmt(v); }
       case "sessions": return fxStatusValueText(); // Section 66
+      case "shahid": return shStatusValueText(); // Section 70
       default: return "";
     }
   } catch(e) { return ""; }
@@ -2430,7 +2440,7 @@ function renderIndLegend() {
 }
 function refreshIndByKey(key) {
   if (key === "volume") buildAll();
-  else if (key === "ict" || key === "sessions") drawDrawings();
+  else if (key === "ict" || key === "sessions" || key === "shahid") drawDrawings();
   else refreshIndicators();
 }
 function toggleIndHidden(key) {
@@ -2439,9 +2449,10 @@ function toggleIndHidden(key) {
   toast(`${IND_LEGEND_META[key].title} ${st.hidden ? "hide" : "show"} ho gaya`);
 }
 function removeIndLegend(key) {
-  indRestore = {key, indicators: {...state.indicators}, ict: settings.ict, sessions: settings.sessions};
+  indRestore = {key, indicators: {...state.indicators}, ict: settings.ict, sessions: settings.sessions, shahid: settings.shahid};
   if (key === "ict") { settings.ict = false; saveSettings(); syncIctBtn(); drawDrawings(); }
   else if (key === "sessions") { settings.sessions = false; saveSettings(); syncSessionsBtn(); drawDrawings(); renderIndLegend(); }
+  else if (key === "shahid") { settings.shahid = false; saveSettings(); syncShahidBtn(); drawDrawings(); renderIndLegend(); }
   else {
     state.indicators[key] = false;
     try { localStorage.setItem("tv_ind", JSON.stringify(state.indicators)); } catch(e) {}
@@ -2456,9 +2467,10 @@ function restoreIndTrash() {
   state.indicators = {...r.indicators};
   try { localStorage.setItem("tv_ind", JSON.stringify(state.indicators)); } catch(e) {}
   document.querySelectorAll(".ind-chk").forEach(c => { c.checked = !!state.indicators[c.dataset.ind]; });
-  settings.ict = r.ict; settings.sessions = r.sessions; saveSettings();
+  settings.ict = r.ict; settings.sessions = r.sessions; settings.shahid = r.shahid; saveSettings();
   if (typeof syncIctBtn === "function") syncIctBtn();
   if (typeof syncSessionsBtn === "function") syncSessionsBtn();
+  if (typeof syncShahidBtn === "function") syncShahidBtn();
   buildAll(); drawDrawings(); renderIndLegend();
   toast(`${IND_LEGEND_META[r.key].title} wapas aa gaya`);
 }
@@ -2466,13 +2478,23 @@ function restoreIndTrash() {
 let indSetKey = null, indSetTab = "inputs";
 function openIndSettings(key) {
   indSetKey = key; indSetTab = "inputs";
-  $("indSettingsModal").classList.toggle("fx68-dark", key === "sessions"); // Section 68: TV dark sessions panel
+  $("indSettingsModal").classList.toggle("fx68-dark", key === "sessions" || key === "shahid"); // Section 68/70: TV dark sessions panel
   $("indSetDone").textContent = "Done";
   $("indSetReset").textContent = "Reset defaults";
   $("indSetCancel").style.display = "none";
   if (key === "sessions") { // Section 68: TV footer Defaults/Cancel/Ok + cancel snapshot
     window.__fxSnap = JSON.stringify(fxSessionsCfg());
     window.__fxSnapStyle = JSON.stringify(indStyle.sessions || null);
+    $("indSetDone").textContent = "Ok";
+    $("indSetReset").textContent = "Defaults";
+    $("indSetCancel").style.display = "";
+  }
+  { const defSel70 = $("indSetDefaultsSel"); if (defSel70) { defSel70.style.display = key === "shahid" ? "" : "none"; defSel70.value = ""; } }
+  { const pin70 = $("indSetPin"); if (pin70) { pin70.style.display = key === "shahid" ? "" : "none"; pin70.classList.toggle("on", !!window.__shPinned); } }
+  { const cls70 = $("indSetCloseX"); if (cls70) cls70.style.display = key === "shahid" ? "" : "none"; }
+  if (key === "shahid") { // Section 70: Shahid footer Defaults/Cancel/Ok + cancel snapshot
+    window.__shSnap = JSON.stringify(shSessionsCfg());
+    window.__shSnapStyle = JSON.stringify(indStyle.shahid || null);
     $("indSetDone").textContent = "Ok";
     $("indSetReset").textContent = "Defaults";
     $("indSetCancel").style.display = "";
@@ -2489,6 +2511,7 @@ function renderIndSettingsTab() {
   document.querySelectorAll(".indset-tab").forEach(t => t.classList.toggle("active", t.dataset.indtab === indSetTab));
   $("indSetHint").textContent = "Changes turant apply hote hain";
   if (key === "sessions") { renderFxSessionsPanel(body, indSetTab); return; } // Section 63+64 FX Market Sessions custom panel
+  if (key === "shahid") { renderShahidPanel(body, indSetTab); return; } // Section 70 Shahid Session custom panel
   if (indSetTab === "inputs") {
     if (!m.fields || !m.fields.length) {
       body.innerHTML = `<div class="indset-note">${key === "ict" ? "ICT/SMC overlay ki FVG, Order Block, BOS/CHoCH aur Killzone detection fixed logic hai — inke liye inputs nahi hain. Visibility / remove legend se kar sakte ho." : key === "volume" ? "Volume ke liye koi input parameter nahi hai." : "Is indicator ke liye koi input parameter nahi hai."}</div>`;
@@ -2522,6 +2545,7 @@ $("indSettingsModal").addEventListener("change", e => {
   const key = indSetKey; if (!key) return;
   const t = e.target, st = indStyleSet(key);
   if (key === "sessions" && fxSessionsPanelChange(t)) return; // Section 63
+  if (key === "shahid" && shPanelChange(t)) return; // Section 70
   if (t.dataset.param) {
     if (!st.params) st.params = {};
     const v = parseFloat(t.value);
@@ -2535,17 +2559,19 @@ $("indSettingsModal").addEventListener("change", e => {
     st.hidden = !t.checked; saveIndStyle(); refreshIndByKey(key); renderIndLegend();
   }
 });
-$("indSettingsModal").addEventListener("click", e => { // Section 67: % / △ icon buttons (click, change nahi hota)
-  if (indSetKey !== "sessions") return;
-  const t = e.target.closest("[data-fxsessmode],[data-fxtri]");
-  if (t) fxSessionsPanelChange(t);
+$("indSettingsModal").addEventListener("click", e => { // Section 67/70: % / △ icon buttons (click, change nahi hota)
+  if (indSetKey === "sessions") { const t = e.target.closest("[data-fxsessmode],[data-fxtri]"); if (t) fxSessionsPanelChange(t); }
+  else if (indSetKey === "shahid") { const t = e.target.closest("[data-shsessmode],[data-shtri]"); if (t) shPanelChange(t); }
 });
-$("indSettingsModal").addEventListener("input", e => { // Section 63: color picker live preview
-  if (indSetKey !== "sessions") return;
+$("indSettingsModal").addEventListener("input", e => { // Section 63/70: color picker live preview
   const t = e.target;
-  if ((t.dataset.fxk === "color" || t.dataset.fxk === "borderColor" || t.dataset.fxk === "bgColor") && t.dataset.fxs != null) {
+  if (indSetKey === "sessions" && (t.dataset.fxk === "color" || t.dataset.fxk === "borderColor" || t.dataset.fxk === "bgColor") && t.dataset.fxs != null) {
     const cfg = fxSessionsCfg(); const sd = cfg.sessions[parseInt(t.dataset.fxs, 10)];
     if (sd) { sd.color = t.value; fxSaveCfg(cfg); drawDrawings(); }
+  }
+  if (indSetKey === "shahid" && (t.dataset.shk === "color" || t.dataset.shk === "borderColor" || t.dataset.shk === "bgColor") && t.dataset.shs != null) {
+    const cfg = shSessionsCfg(); const sd = cfg.sessions[parseInt(t.dataset.shs, 10)];
+    if (sd) { sd[t.dataset.shk] = t.value; shSaveCfg(cfg); drawDrawings(); }
   }
 });
 $("indSetCancel").addEventListener("click", () => { // Section 68: TV Cancel = snapshot restore karke band
@@ -2559,6 +2585,17 @@ $("indSetCancel").addEventListener("click", () => { // Section 68: TV Cancel = s
   $("indSettingsModal").classList.remove("open");
   toast("Sessions settings cancel ho gayin");
 });
+$("indSetCancel").addEventListener("click", () => { // Section 70: Shahid Cancel = snapshot restore
+  if (indSetKey !== "shahid" || !window.__shSnap) return;
+  try { localStorage.setItem("tv_shahidsessions_v1", window.__shSnap); } catch(e) {}
+  shCfgCache = null;
+  const ssSh = window.__shSnapStyle;
+  if (ssSh && ssSh !== "null") { try { indStyle.shahid = JSON.parse(ssSh); } catch(e) {} } else { delete indStyle.shahid; }
+  saveIndStyle();
+  drawDrawings(); renderIndLegend();
+  $("indSettingsModal").classList.remove("open");
+  toast("Shahid Session settings cancel ho gayin");
+});
 $("indSetReset").addEventListener("click", () => {
   const key = indSetKey; if (!key) return;
   if (key === "sessions") { // Section 63
@@ -2567,9 +2604,30 @@ $("indSetReset").addEventListener("click", () => {
     drawDrawings(); renderIndLegend(); renderIndSettingsTab();
     toast(`${IND_LEGEND_META[key].title} settings reset ho gayin`); return;
   }
+  if (key === "shahid") { // Section 70
+    try { localStorage.removeItem("tv_shahidsessions_v1"); } catch(e) {}
+    shCfgCache = null;
+    drawDrawings(); renderIndLegend(); renderIndSettingsTab();
+    toast(`${IND_LEGEND_META[key].title} settings reset ho gayin`); return;
+  }
   delete indStyle[key]; saveIndStyle();
   refreshIndByKey(key); renderIndLegend(); renderIndSettingsTab();
   toast(`${IND_LEGEND_META[key].title} settings reset ho gayin`);
+});
+$("indSetDefaultsSel").addEventListener("change", e => { // Section 70: Defaults dropdown (Shahid)
+  if (indSetKey !== "shahid") return;
+  if (e.target.value === "default") {
+    try { localStorage.removeItem("tv_shahidsessions_v1"); } catch(err) {}
+    shCfgCache = null;
+    drawDrawings(); renderIndLegend(); renderIndSettingsTab();
+    toast("Shahid Session settings reset ho gayin");
+  }
+  e.target.value = "";
+});
+$("indSetPin").addEventListener("click", () => { // Section 70: pin = bahar click se band na ho
+  window.__shPinned = !window.__shPinned;
+  $("indSetPin").classList.toggle("on", window.__shPinned);
+  toast(window.__shPinned ? "Panel pin ho gaya — bahar click karne se band nahi hoga" : "Panel unpin ho gaya");
 });
 /* ---- ••• quick menu ---- */
 let indMoreKey = null;
@@ -4106,7 +4164,7 @@ MULTI61.push({btn: "csWmBtn", pop: "csWmPop", sum: "csWmSum", items: [
 })();
 
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
-document.querySelectorAll(".modal-back").forEach(m => m.addEventListener("click", e => { if (e.target === m) { if (m.id === "settingsModal") cancelChartSettings(); else if (m.id === "posModal") cancelPosModal(); else m.classList.remove("open"); } }));
+document.querySelectorAll(".modal-back").forEach(m => m.addEventListener("click", e => { if (e.target === m) { if (m.id === "settingsModal") cancelChartSettings(); else if (m.id === "posModal") cancelPosModal(); else if (m.id === "indSettingsModal" && window.__shPinned) { /* Section 70 pin: band mat karo */ } else m.classList.remove("open"); } }));
 
 /* ================= Alerts ================= */
 const saveAlerts = () => { localStorage.setItem("tv_alerts", JSON.stringify(alerts)); refreshAlertBtn(); renderAlertsList(); };
@@ -5907,6 +5965,610 @@ function fxSessionsPanelChange(t) { // Section 64+65+66: checkbox, Yes/No select
   return true;
 }
 
+/* ================= Section 70: Shahid Session (NEW additive indicator) =================
+   FX Market Sessions (§63-68) se alag apna cfg (tv_shahidsessions_v1) + apna drawer;
+   core drawing logic wahi proven hai (candles se compute, replay-safe, time/price anchored),
+   isliye existing indicators/replay/HistData par koi asar nahi. */
+let shCfgCache = null;
+const SH_SESSIONS_DEFAULTS = (() => {
+  const d = JSON.parse(JSON.stringify(FX_SESSIONS_DEFAULTS)); // saare style/vis/plots fields FX jaisi shape me
+  d.sessions = [
+    {on:false, name:"Session 1", from:"0000", to:"0600", color:"#66D9EF", borderColor:"#66D9EF", bgColor:"#66D9EF", label:true, extend:false, orOn:true, fibOn:false, barOn:true},
+    {on:true, name:"london", from:"0200", to:"0500", color:"#FD971F", borderColor:"#FD971F", bgColor:"#FD971F", label:true, extend:false, orOn:true, fibOn:false, barOn:true},
+    {on:true, name:"new york", from:"0700", to:"1000", color:"#AE81FF", borderColor:"#AE81FF", bgColor:"#AE81FF", label:true, extend:false, orOn:true, fibOn:false, barOn:true},
+    {on:true, name:"london close", from:"1000", to:"1200", color:"#FB71A3", borderColor:"#FB71A3", bgColor:"#FB71A3", label:true, extend:false, orOn:true, fibOn:false, barOn:true}
+  ];
+  return d;
+})();
+function shSessionsCfg() {
+  if (shCfgCache) return shCfgCache;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("tv_shahidsessions_v1") || "null"); } catch(e) {}
+  const d = JSON.parse(JSON.stringify(SH_SESSIONS_DEFAULTS));
+  if (saved && typeof saved === "object") {
+    Object.keys(d).forEach(k => { if (k !== "sessions" && saved[k] !== undefined) d[k] = saved[k]; });
+    if (Array.isArray(saved.sessions)) saved.sessions.forEach((s, i) => { if (d.sessions[i] && s && typeof s === "object") Object.assign(d.sessions[i], s); });
+  }
+  shCfgCache = fxClampCfg(d);
+  return shCfgCache;
+}
+function shSaveCfg(cfg) {
+  shCfgCache = fxClampCfg(cfg);
+  try { localStorage.setItem("tv_shahidsessions_v1", JSON.stringify(shCfgCache)); } catch(e) {}
+}
+function shFmtP(v) { // OUTPUT VALUES > Precision (Shahid cfg se)
+  const c = shSessionsCfg();
+  if (c.precision === "default" || c.precision === undefined) return fmt(v);
+  const n = parseInt(c.precision, 10) || 0;
+  return Number(v).toLocaleString("en-IN", {minimumFractionDigits: n, maximumFractionDigits: n});
+}
+function shStatusValueText() { // Values in status line (legend value)
+  const cfg = shSessionsCfg();
+  if (cfg.statusValues === false) return "";
+  const arr = window.__shLatestInfo;
+  if (!arr || !arr.length || !state.candles || !state.candles.length) return "";
+  const lastT = state.candles[state.candles.length - 1].time;
+  let best = null;
+  arr.filter(Boolean).forEach(z2 => { if (z2.s0 <= lastT && lastT < z2.s1) best = z2; });
+  if (!best) { let mx = -1; arr.filter(Boolean).forEach(z2 => { if (z2.s1 > mx) { mx = z2.s1; best = z2; } }); }
+  if (!best) return "";
+  return best.name + " " + shFmtP(best.hi) + "/" + shFmtP(best.lo);
+}
+function renderShahidPanel(body, tab) { // Section 70: Shahid Session panel (spec placement: Inputs=GENERAL+sessions+BOX/LABELS/OR/CANDLE/FIB/INFO/ALERTS, Style=plots+GFX+OUTPUT/INPUT, Visibility=TV ranges)
+  $("indSetTitle").textContent = "Shahid Session";
+  const cfg = shSessionsCfg();
+  const yn = (attrs, on) => `<select ${attrs}>${fxSelOpts([["1","✓ Yes"],["0","✕ No"]], on ? "1" : "0")}</select>`;
+  const chkF = (k, on) => `<input type="checkbox" data-shg="${k}"${on ? " checked" : ""}>`;
+  let h = "";
+  if (tab === "style") {
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shbar="barColor"${(cfg.plots.barColor !== false) ? " checked" : ""}> Bar Color</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shpc="plotCandle"${(cfg.plots.plotCandle !== false) ? " checked" : ""}> PlotCandle</label></div>`;
+    (cfg.plots.sess || []).forEach((p, pi) => {
+const nm = "Sess" + (Math.floor(pi / 2) + 1) + "_" + (pi % 2 ? "low" : "high");
+h += `<div class="fx64-srow"><label class="fx65-inline fx67-plabel"><input type="checkbox" data-shsess="${pi}"${p.on ? " checked" : ""}> ${nm}</label><select data-shsessstyle="${pi}" title="Line style">${fxSelOpts([["solid","———"],["dashed","- - - -"],["dotted","••••••"]], p.style)}</select><select data-shsesswid="${pi}" title="Line width">${fxSelOpts([["1","—"],["2","——"],["3","━━"],["4","━━━"]], String(p.wid || 1))}</select><button type="button" class="fx67-iconbtn${p.mode === "percent" ? " on" : ""}" data-shsessmode="${pi}" title="Percent scale">%</button></div>`;
+});
+    (cfg.plots.cross || []).forEach((p, pi) => {
+const isHigh = pi % 2 === 0;
+const nm = "Cross sess" + (Math.floor(pi / 2) + 1) + "_" + (isHigh ? "high" : "low");
+const triCh = (isHigh === (p.tri !== false)) ? "△" : "▽";
+h += `<div class="fx64-srow"><label class="fx65-inline fx67-plabel"><input type="checkbox" data-shcross="${pi}"${p.on ? " checked" : ""}> ${nm}</label><button type="button" class="fx67-iconbtn" data-shtri="${pi}" title="Marker style">${triCh}</button><select data-shcrossmode="${pi}" title="Plot scale">${fxSelOpts([["absolute","Absolute"],["percent","Percent"]], p.mode)}</select></div>`;
+});
+    h += `<div class="fx64-sec">GRAPHIC OBJECTS</div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("gfxBoxes", cfg.gfxBoxes)} Boxes</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("gfxPaneLabels", cfg.gfxPaneLabels)} Pane labels</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("gfxFills", cfg.gfxFills)} Line fills</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("gfxLines", cfg.gfxLines)} Lines</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("gfxTables", cfg.gfxTables)} Tables</label></div>`;
+    h += `<div class="fx64-sec">OUTPUT VALUES</div>`;
+    h += `<label class="indset-row"><span>Precision</span><select data-shprec="precision">${fxSelOpts([["default","Default"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]], String(cfg.precision))}</select></label>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shout="scaleLabels"${cfg.scaleLabels ? " checked" : ""}> Labels on price scale</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shout="statusValues"${cfg.statusValues ? " checked" : ""}> Values in status line</label></div>`;
+    h += `<div class="fx64-sec">INPUT VALUES</div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shout="statusInputs"${cfg.statusInputs ? " checked" : ""}> Inputs in status line</label></div>`;
+  } else if (tab === "vis") { // Visibility: Ticks/Seconds/Minutes/Hours/Days/Weeks/Months/Ranges
+    const vrow = (onK, loK, hiK, max, label) => `<div class="fx66-visrow${cfg[onK] ? "" : " fx66-off"}"><label class="fx65-inline"><input type="checkbox" data-shvg="${onK}"${cfg[onK] ? " checked" : ""}> ${label}</label><input type="number" min="1" max="${max}" data-shvn="${loK}" value="${cfg[loK] || 1}"><span class="fx66-dual"><input type="range" min="1" max="${max}" step="1" data-shvr="${loK}" value="${cfg[loK] || 1}"><input type="range" min="1" max="${max}" step="1" data-shvr="${hiK}" value="${cfg[hiK] || max}"></span><input type="number" min="1" max="${max}" data-shvn="${hiK}" value="${cfg[hiK] || max}"></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shvis2="visTicks"${cfg.visTicks ? " checked" : ""}> Ticks</label></div>`;
+    h += vrow("visSecOn", "visSecLo", "visSecHi", 59, "Seconds");
+    h += vrow("visMinOn", "visMinLo", "visMinHi", 59, "Minutes");
+    h += vrow("visHourOn", "visHourLo", "visHourHi", 24, "Hours");
+    h += vrow("visDayOn", "visDayLo", "visDayHi", 366, "Days");
+    h += vrow("visWeekOn", "visWeekLo", "visWeekHi", 52, "Weeks");
+    h += vrow("visMonthOn", "visMonthLo", "visMonthHi", 12, "Months");
+    h += `<div class="fx64-srow"><label class="fx65-inline"><input type="checkbox" data-shvis2="visRanges"${cfg.visRanges ? " checked" : ""}> Ranges</label></div>`;
+  } else {
+    h += `<div class="fx64-sec">// GENERAL //</div>`;
+    h += `<label class="indset-row"><span>Timezone</span><select data-shg="tzOff">${fxTzOptions(parseInt(cfg.tzOff, 10) || 0)}</select></label>`;
+    h += `<label class="indset-row"><span>History</span><input type="number" min="1" max="200" data-shg="hist" value="${cfg.hist}"></label>`;
+    cfg.sessions.forEach((sd, i) => {
+      h += `<div class="fx64-sec">// #${i + 1} SESSION //</div>`;
+      h += `<div class="fx64-srow"><input type="checkbox" data-shs="${i}" data-shk="on"${sd.on ? " checked" : ""}><span class="fx64-sname">Session ${i + 1}</span><input type="text" data-shs="${i}" data-shk="name" value="${fxEscAttr(sd.name)}"><input type="color" data-shs="${i}" data-shk="color" value="${fxEscAttr(sd.color)}" title="Session color"><span class="fx64-dot">•</span><input type="color" data-shs="${i}" data-shk="borderColor" value="${fxEscAttr(sd.borderColor || sd.color)}" title="Border color"><input type="color" data-shs="${i}" data-shk="bgColor" value="${fxEscAttr(sd.bgColor || sd.color)}" title="Background color"></div>`;
+      h += `<label class="indset-row"><span>Time</span><span class="fx64-times"><input type="text" data-shs="${i}" data-shk="from" placeholder="08:00" value="${fxEscAttr(String(sd.from).slice(0, 2) + ":" + String(sd.from).slice(2))}"><span>–</span><input type="text" data-shs="${i}" data-shk="to" placeholder="17:00" value="${fxEscAttr(String(sd.to).slice(0, 2) + ":" + String(sd.to).slice(2))}"></span></label>`;
+      h += `<label class="indset-row"><span>Extend</span>${yn(`data-shs="${i}" data-shk="extend"`, sd.extend)}</label>`;
+      h += `<label class="indset-row"><span>Opening range</span>${yn(`data-shs="${i}" data-shk="orOn"`, sd.orOn)}</label>`;
+      h += `<label class="indset-row"><span>Fibonacci levels</span>${yn(`data-shs="${i}" data-shk="fibOn"`, sd.fibOn)}</label>`;
+      h += `<label class="indset-row"><span>Bar</span>${yn(`data-shs="${i}" data-shk="barOn"`, sd.barOn !== false)}</label>`;
+    });
+    h += `<div class="fx64-sec">// BOX //</div>`;
+    h += `<div class="fx64-srow"><select data-shg="style" title="Box style">${fxSelOpts([["box","Box"],["background","Background"],["hamburger","Hamburger"],["sandwich","Sandwich"]], cfg.style)}</select><select data-shg="border" title="Border style">${fxSelOpts([["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]], cfg.border)}</select><input type="number" min="1" max="6" data-shg="borderWid" value="${cfg.borderWid}" title="Border width"></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("bgOn", cfg.bgOn)} BG color</label><label class="fx65-inline">${chkF("dots", cfg.dots)} Dots</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("endBar", cfg.endBar)} Include the latest bar in the Session end</label></div>`;
+    h += `<div class="fx64-sec">// LABELS //</div>`;
+    h += `<div class="fx64-srow">${chkF("labOn", cfg.labOn)}<select data-shg="labSize">${fxSelOpts([["small","Small"],["medium","Medium"],["large","Large"]], cfg.labSize)}</select><select data-shg="labPos">${fxSelOpts([["top","Top"],["bottom","Bottom"]], cfg.labPos)}</select><select data-shg="labPlace">${fxSelOpts([["outside","Outside"],["inside","Inside"]], cfg.labPlace)}</select></div>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("labName", cfg.labName)} Name</label><label class="fx65-inline">${chkF("labDay", cfg.labDay)} Day</label><label class="fx65-inline">${chkF("labPrice", cfg.labPrice)} Price</label><label class="fx65-inline">${chkF("labPips", cfg.labPips)} Pips</label></div>`;
+    h += `<div class="fx64-sec">// OPENING RANGE //</div>`;
+    h += `<label class="indset-row"><span>Periods mins</span><input type="number" min="1" max="480" data-shg="orMins" value="${cfg.orMins}"></label>`;
+    h += `<label class="indset-row"><span>Label size</span><select data-shg="orLabSize">${fxSelOpts([["small","small"],["medium","medium"],["large","large"]], cfg.orLabSize)}</select></label>`;
+    h += `<label class="indset-row"><span>Label color</span><span style="display:flex;gap:8px;flex:1;max-width:248px"><select data-shg="orScheme" title="Target line colors">${fxSelOpts([["redGreen","Red • Green"],["session","Session color"],["white","White"],["black","Black"]], cfg.orScheme)}</select><select data-shg="orTextColor" title="Target label text color">${fxSelOpts([["white","White"],["black","Black"],["session","Session color"]], cfg.orTextColor)}</select></span></label>`;
+    h += `<label class="indset-row"><span>Label text <span title="OR high / OR low price labels — 'price' word price se replace hota hai" style="color:var(--muted)">ⓘ</span></span><span style="display:flex;gap:8px;flex:1;max-width:248px"><input type="text" data-shg="orLabTextHi" value="${fxEscAttr(cfg.orLabTextHi)}" style="flex:1;min-width:0"><input type="text" data-shg="orLabTextLo" value="${fxEscAttr(cfg.orLabTextLo)}" style="flex:1;min-width:0"></span></label>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("orCurrentOnly", cfg.orCurrentOnly)} Current session only</label><label class="fx65-inline">${chkF("breakoutFlag", cfg.breakoutFlag)} Breakout flag</label><label class="fx65-inline">${chkF("showTargets", cfg.showTargets)} Target lines</label></div>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("targetBoxes", cfg.targetBoxes)} Target boxes</label></div>`;
+    h += `<div class="fx64-srow fx65-checks"><label class="fx65-inline">${chkF("dataTable", cfg.dataTable)} Data table</label></div>`;
+    h += `<div class="fx64-sec">// CANDLE //</div>`;
+    h += `<div class="fx64-srow">${chkF("candleOn", cfg.candleOn)}<select data-shg="candleMode" title="Candle mode">${fxSelOpts([["ohlc","OHLC"],["hl","High / Low"]], cfg.candleMode)}</select><input type="number" min="1" max="50" data-shg="candleHist" value="${cfg.candleHist}" title="Kitni latest sessions ki candle"><select data-shg="candleScheme" title="Candle colors">${fxSelOpts([["redGreen","Red • Green"],["session","Session color"],["white","White"],["black","Black"]], cfg.candleScheme)}</select><input type="color" data-shg="candleUp" value="${fxEscAttr(cfg.candleUp)}" title="Up candle color"><input type="color" data-shg="candleDown" value="${fxEscAttr(cfg.candleDown)}" title="Down candle color"></div>`;
+    h += `<div class="fx64-sec">// FIBONACCI LEVELS //</div>`;
+    h += `<div class="fx64-srow">${chkF("fibOn", cfg.fibOn)}<select data-shg="fibBorder" title="Fib line style">${fxSelOpts([["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]], cfg.fibBorder)}</select><input type="number" min="1" max="6" data-shg="fibWid" value="${cfg.fibWid}" title="Fib line width"></div>`;
+    h += `<div class="fx64-sec">// INFORMATION //</div>`;
+    h += `<div class="fx64-srow">${chkF("infoOn", cfg.infoOn)}<select data-shg="infoSize">${fxSelOpts([["small","small"],["medium","medium"],["large","large"]], cfg.infoSize)}</select><select data-shg="infoMode">${fxSelOpts([["pips","Pips"],["price","Price"],["both","Pips + Price"]], cfg.infoMode)}</select><input type="number" min="0" data-shg="infoNum" value="${cfg.infoNum}" title="Sirf utne ya zyada pips range par dikhao"></div>`;
+    h += `<div class="fx64-sec">// ALERTS VISUALISED //</div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("alertStartEnd", cfg.alertStartEnd)} Alerts - Sessions start/end</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("alertOrBreak", cfg.alertOrBreak)} Alerts - Opening range breakouts</label></div>`;
+    h += `<div class="fx64-srow"><label class="fx65-inline">${chkF("alertCrossHL", cfg.alertCrossHL)} Alerts - Price crossed session's High/Low after session closed</label></div>`;
+  }
+  body.innerHTML = h;
+}
+
+function shPanelChange(t) { // Section 70: Shahid panel handler // Section 64+65+66: checkbox, Yes/No select, vis sliders, plots, gfx
+  const cfg = shSessionsCfg();
+  const saveDraw = () => { shSaveCfg(cfg); drawDrawings(); };
+  if (t.dataset.shvg) { // visibility category on/off
+    cfg[t.dataset.shvg] = !!t.checked;
+    const row = t.closest(".fx66-visrow");
+    if (row) row.classList.toggle("fx66-off", !t.checked);
+    saveDraw(); return true;
+  }
+  if (t.dataset.shvis2) { cfg[t.dataset.shvis2] = !!t.checked; saveDraw(); return true; }
+  if (t.dataset.shvr || t.dataset.shvn) { // vis range slider / number (lo<=hi cross-clamp)
+    const k = t.dataset.shvr || t.dataset.shvn;
+    const isLo = k.endsWith("Lo");
+    const pairK = k.slice(0, -2) + (isLo ? "Hi" : "Lo");
+    let v = parseInt(t.value, 10) || 1;
+    v = isLo ? Math.min(v, cfg[pairK]) : Math.max(v, cfg[pairK]);
+    cfg[k] = v;
+    const row = t.closest(".fx66-visrow");
+    if (row) {
+      const nEl = row.querySelector(`[data-fxvn="${k}"]`); if (nEl) nEl.value = v;
+      const sEl = row.querySelector(`[data-fxvr="${k}"]`); if (sEl && sEl !== t) sEl.value = v;
+    }
+    saveDraw(); return true;
+  }
+  if (t.dataset.shbar) { cfg.plots.barColor = !!t.checked; saveDraw(); return true; }
+  if (t.dataset.shpc) { cfg.plots.plotCandle = !!t.checked; saveDraw(); return true; }
+  if (t.dataset.shsess != null) { const p = cfg.plots.sess[parseInt(t.dataset.shsess, 10)]; if (!p) return false; p.on = !!t.checked; saveDraw(); return true; }
+  if (t.dataset.shsessstyle != null) { const p = cfg.plots.sess[parseInt(t.dataset.shsessstyle, 10)]; if (!p) return false; p.style = t.value; saveDraw(); return true; }
+  if (t.dataset.shsesswid != null) { const p = cfg.plots.sess[parseInt(t.dataset.shsesswid, 10)]; if (!p) return false; p.wid = parseInt(t.value, 10) || 1; saveDraw(); return true; }
+  if (t.dataset.shsessmode != null) { const p = cfg.plots.sess[parseInt(t.dataset.shsessmode, 10)]; if (!p) return false; p.mode = p.mode === "percent" ? "absolute" : "percent"; t.classList.toggle("on", p.mode === "percent"); saveDraw(); return true; }
+  if (t.dataset.shcross != null) { const p = cfg.plots.cross[parseInt(t.dataset.shcross, 10)]; if (!p) return false; p.on = !!t.checked; saveDraw(); return true; }
+  if (t.dataset.shtri != null) { const pi = parseInt(t.dataset.shtri, 10); const p = cfg.plots.cross[pi]; if (!p) return false; p.tri = !(p.tri !== false); t.textContent = ((pi % 2 === 0) === p.tri) ? "△" : "▽"; saveDraw(); return true; }
+  if (t.dataset.shcrossmode != null) { const p = cfg.plots.cross[parseInt(t.dataset.shcrossmode, 10)]; if (!p) return false; p.mode = t.value; saveDraw(); return true; }
+  if (t.dataset.shprec) { cfg.precision = t.value; shSaveCfg(cfg); drawDrawings(); renderIndLegend(); return true; }
+  if (t.dataset.shout) { cfg[t.dataset.shout] = !!t.checked; shSaveCfg(cfg); drawDrawings(); renderIndLegend(); return true; }
+  if (t.dataset.shvis === "show") { // purana vis checkbox (back-compat, ab UI me nahi)
+    const st = indStyleSet("shahid");
+    st.hidden = !t.checked; saveIndStyle();
+    drawDrawings(); renderIndLegend();
+    return true;
+  }
+  const BOOLF = ["includeCurrent", "showTargets", "fibLabels", "labName", "labDay", "labPrice", "labPips", "label", "extend", "orOn", "fibOn", "barOn", "on"];
+  const NUMF = ["hist", "bgOpacity", "orMins", "tzOff", "borderWid", "candleHist", "fibWid", "infoNum"];
+  let changed = false;
+  if (t.dataset.shg) {
+    const k = t.dataset.shg;
+    if (t.type === "checkbox") cfg[k] = !!t.checked;
+    else if (BOOLF.includes(k)) cfg[k] = (t.value === "1" || t.value === "true");
+    else if (NUMF.includes(k)) cfg[k] = parseFloat(t.value);
+    else cfg[k] = t.value;
+    changed = true;
+  } else if (t.dataset.shs != null && t.dataset.shk) {
+    const sd = cfg.sessions[parseInt(t.dataset.shs, 10)];
+    if (!sd) return false;
+    const k = t.dataset.shk;
+    if (t.type === "checkbox") sd[k] = !!t.checked;
+    else if (BOOLF.includes(k)) sd[k] = (t.value === "1" || t.value === "true");
+    else sd[k] = t.value;
+    changed = true;
+  }
+  if (!changed) return false;
+  shSaveCfg(cfg); // clamp HHMM normalize bhi yahin hota hai
+  drawDrawings(); renderIndLegend();
+  return true;
+}
+
+function drawShahidSessions() { // Section 70: Shahid Session drawer (FX core logic, apna cfg/stats) // Section 63 core + 64 colors + 65 Style features + 66 TV-complete (vis/plots/gfx/info/alerts/precision/scale tags)
+  const cs = state.candles;
+  window.__shStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, candles: 0, flags: 0, tboxes: 0, tableRows: 0, infos: 0, alertsVis: 0, plots: 0, instances: []};
+  if (!cs || cs.length < 2 || !mainSeries) return;
+  const cfg = shSessionsCfg();
+  if (!fxVisGate(cfg)) return; // Section 66: Visibility tab timeframe ranges
+  const W = container.clientWidth, H = container.clientHeight;
+  if (!W || !H) return;
+  const offSec = (parseInt(cfg.tzOff, 10) || 0) * 60;
+  const ts = chart.timeScale();
+  const firstT = cs[0].time, lastT = cs[cs.length - 1].time;
+  const X = t => { const x = ts.timeToCoordinate(t); if (x != null) return x; return t <= firstT ? -4 : W + 4; };
+  const Y = p => mainSeries.priceToCoordinate(p);
+  const A = (c, a) => hexA(c, Math.max(0, Math.min(1, a)));
+  const barSec = TF_SECONDS[state.tf] || 60;
+  const dash = cfg.border === "dashed" ? [6, 4] : cfg.border === "dotted" ? [2, 3] : [];
+  const bgA = Math.min(1, Math.max(0, cfg.bgOpacity / 100));
+  const bw = Math.min(6, Math.max(1, parseInt(cfg.borderWid, 10) || 1));
+  const pip = fxPipSize();
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  const labPx = {small: 11, medium: 13, large: 15}[cfg.labSize] || 11;
+  const orPx = {small: 10, medium: 12, large: 14}[cfg.orLabSize] || 10;
+  const schemeCol = (kind, col) => cfg.orScheme === "session" ? col : cfg.orScheme === "white" ? "#ffffff" : cfg.orScheme === "black" ? "#000000" : (kind === "R" ? "#f23645" : "#089981");
+  const orTextCol = col => cfg.orTextColor === "black" ? "#000000" : cfg.orTextColor === "session" ? col : "#ffffff";
+  const lb = t => { let lo = 0, hi = cs.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid].time < t) lo = mid + 1; else hi = mid; } return lo; };
+  const drawDots = (xa, ya, xb, yb, c, a) => {
+    const area = Math.max(1, (xb - xa) * (yb - ya));
+    const step = Math.max(9, Math.sqrt(area / 1500));
+    dctx.fillStyle = A(c, a);
+    for (let xx = xa + step / 2; xx < xb; xx += step) for (let yy = ya + step / 2; yy < yb; yy += step) dctx.fillRect(xx, yy, 2, 2);
+  };
+  const alertMark = (x, y, c) => {
+    dctx.beginPath(); dctx.arc(x, y, 7, 0, Math.PI * 2);
+    dctx.fillStyle = c; dctx.fill();
+    dctx.lineWidth = 1.5; dctx.strokeStyle = "rgba(255,255,255,0.9)"; dctx.stroke();
+    dctx.fillStyle = "#fff"; dctx.font = "bold 10px sans-serif"; dctx.textAlign = "center";
+    dctx.fillText("!", x, y + 3.5); dctx.textAlign = "left";
+    window.__shStats.alertsVis++;
+  };
+  const dotMark = (x, y, c) => {
+    dctx.beginPath(); dctx.arc(x, y, 3.5, 0, Math.PI * 2);
+    dctx.fillStyle = A(c, 0.95); dctx.fill();
+    dctx.lineWidth = 1; dctx.strokeStyle = "rgba(255,255,255,0.85)"; dctx.stroke();
+    window.__shStats.alertsVis++;
+  };
+  const latestInfo = [];
+  cfg.sessions.forEach((sd, si) => {
+    if (!sd.on) return;
+    const fromMin = fxParseHHMM(sd.from, 0), toMin = fxParseHHMM(sd.to, 0);
+    let durMin = toMin - fromMin; if (durMin <= 0) durMin += 1440;
+    if (durMin <= 0 || durMin >= 1440) return;
+    const col = sd.color || "#66D9EF";
+    const bcol = sd.borderColor || col, gcol = sd.bgColor || col;
+    // --- session instances (Utilities cleanup: overlap filter + sort + dedupe) ---
+    const insts = [];
+    const d0 = Math.floor((firstT + offSec) / 86400) - 1;
+    const d1 = Math.floor((lastT + offSec) / 86400) + 1;
+    for (let d = d0; d <= d1; d++) {
+      const s0 = d * 86400 - offSec + fromMin * 60;
+      const s1 = s0 + durMin * 60;
+      if (s1 <= firstT || s0 > lastT) continue;
+      if (insts.length && insts[insts.length - 1].s0 === s0) continue;
+      insts.push({s0, s1});
+    }
+    insts.sort((a, b) => a.s0 - b.s0);
+    const list = insts.slice(-cfg.hist);
+    const computed = [];
+    list.forEach((z, zi) => {
+      const i0 = lb(z.s0);
+      let i1 = lb(z.s1);
+      if (cfg.endBar && cs[i1] && cs[i1].time === z.s1) i1++; // Section 65: session-end wali bar bhi range me
+      if (i1 <= i0) return;
+      let hi = -Infinity, lo = Infinity;
+      for (let i = i0; i < i1; i++) { if (cs[i].high > hi) hi = cs[i].high; if (cs[i].low < lo) lo = cs[i].low; }
+      const x1 = X(z.s0);
+      const x2 = sd.extend ? W : X(z.s1);
+      /* --- Opening Range compute (drawing scope alag se decide hoga) --- */
+      let orHi = null, orLo = null, orX2 = null, orJ1 = i0;
+      if (sd.orOn) {
+        const oEndT = Math.min(z.s0 + cfg.orMins * 60, z.s1);
+        let j1 = lb(oEndT);
+        if (cfg.endBar && cs[j1] && cs[j1].time === oEndT) j1++;
+        j1 = Math.min(j1, i1);
+        orJ1 = j1;
+        if (j1 > i0) {
+          orHi = -Infinity; orLo = Infinity;
+          for (let i = i0; i < j1; i++) { if (cs[i].high > orHi) orHi = cs[i].high; if (cs[i].low < orLo) orLo = cs[i].low; }
+          orX2 = sd.extend ? x2 : X(oEndT);
+          if (orX2 == null || orX2 <= x1) { const xa = X(cs[j1 - 1].time + barSec); orX2 = x1 + Math.max(10, (xa != null ? xa : x1 + 12) - x1); }
+        }
+      }
+      /* --- pehla OR breakout (flag + alert dono isko use karte hain) --- */
+      let boPt = null;
+      if (orHi != null && orLo != null) {
+        for (let i = orJ1; i < i1; i++) {
+          if (cs[i].close > orHi) { boPt = {i, dir: 1}; break; }
+          if (cs[i].close < orLo) { boPt = {i, dir: -1}; break; }
+        }
+      }
+      latestInfo[si] = {name: sd.name, color: col, hi, lo, orHi, orLo, s0: z.s0, s1: z.s1};
+      if (x2 < -50 || x1 > W + 50 || x2 <= x1) return;
+      const yHi = Y(hi), yLo = Y(lo);
+      if (yHi == null || yLo == null) return;
+      window.__shStats.boxes++;
+      window.__shStats.instances.push(sd.name);
+      computed.push({z, i0, i1, hi, lo, open: cs[i0].open, close: cs[i1 - 1].close, x1, x2});
+      dctx.save();
+      const yT = Math.min(yHi, yLo), yB = Math.max(yHi, yLo);
+      const fillBox = alpha => {
+        if (!cfg.bgOn || !cfg.gfxFills || cfg.plots.barColor === false) return;
+        if (cfg.dots) drawDots(x1, yT, x2, yB, gcol, Math.max(alpha, 0.35));
+        else { dctx.fillStyle = A(gcol, alpha); dctx.fillRect(x1, yT, x2 - x1, yB - yT); }
+      };
+      /* --- session body by style --- */
+      if (sd.barOn !== false && cfg.gfxBoxes) {
+      if (cfg.style === "background") {
+        if (cfg.bgOn && cfg.gfxFills && cfg.plots.barColor !== false) {
+          if (cfg.dots) drawDots(x1, 0, x2, H, gcol, Math.max(bgA, 0.2));
+          else { dctx.fillStyle = A(gcol, bgA); dctx.fillRect(x1, 0, x2 - x1, H); }
+        }
+        dctx.strokeStyle = A(bcol, 0.55); dctx.lineWidth = bw; dctx.setLineDash(dash);
+        [x1, x2].forEach(xx => { dctx.beginPath(); dctx.moveTo(xx, 0); dctx.lineTo(xx, H); dctx.stroke(); });
+        dctx.setLineDash([]);
+      } else if (cfg.style === "hamburger") {
+        fillBox(bgA * 0.55);
+        if (cfg.gfxLines) {
+          dctx.setLineDash([]);
+          for (let f = 0; f <= 1.0001; f += 0.2) {
+            const edge = (f < 0.01 || f > 0.99);
+            const yy = yT + (yB - yT) * f;
+            dctx.strokeStyle = A(bcol, edge ? 0.85 : 0.6); dctx.lineWidth = edge ? bw : 1;
+            dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke();
+          }
+        }
+      } else if (cfg.style === "sandwich") {
+        fillBox(bgA * 0.5);
+        if (cfg.bgOn && cfg.gfxFills && cfg.plots.barColor !== false) {
+          const bh = (yB - yT) * 0.18;
+          if (cfg.dots) { drawDots(x1, yT, x2, yT + bh, gcol, 0.55); drawDots(x1, yB - bh, x2, yB, gcol, 0.55); }
+          else {
+            dctx.fillStyle = A(gcol, Math.min(0.65, bgA * 2.4 + 0.08));
+            dctx.fillRect(x1, yT, x2 - x1, bh);
+            dctx.fillRect(x1, yB - bh, x2 - x1, bh);
+          }
+        }
+        dctx.strokeStyle = A(bcol, 0.85); dctx.lineWidth = bw; dctx.setLineDash(dash);
+        dctx.strokeRect(x1, yT, x2 - x1, yB - yT);
+        dctx.setLineDash([]);
+      } else { /* box */
+        fillBox(bgA);
+        dctx.strokeStyle = A(bcol, 0.85); dctx.lineWidth = bw; dctx.setLineDash(dash);
+        dctx.strokeRect(x1, yT, x2 - x1, yB - yT);
+        dctx.setLineDash([]);
+      }
+      }
+      /* --- Section 67: SessN line plots + Cross sessN plots --- */
+      if (cfg.gfxLines) {
+        [["high", hi, 0], ["low", lo, 1]].forEach(pk => {
+          const yy = Y(pk[1]); if (yy == null) return;
+          const sp = (cfg.plots.sess || [])[si * 2 + pk[2]];
+          if (sp && sp.on !== false) {
+            dctx.save();
+            dctx.strokeStyle = A(col, 0.9); dctx.lineWidth = Math.min(4, Math.max(1, parseInt(sp.wid, 10) || 1));
+            dctx.setLineDash(sp.style === "dashed" ? [6, 4] : sp.style === "dotted" ? [2, 3] : []);
+            dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke();
+            dctx.setLineDash([]);
+            if (sp.mode === "percent" && cs[i0].open) { const pct = (pk[1] / cs[i0].open - 1) * 100; dctx.fillStyle = A(col, 0.95); dctx.font = "10px sans-serif"; dctx.textAlign = "right"; dctx.fillText((pct >= 0 ? "+" : "") + pct.toFixed(2) + "%", x2 - 4, yy - 4); dctx.textAlign = "left"; }
+            dctx.restore();
+            window.__shStats.plots++;
+          }
+          const cp = (cfg.plots.cross || [])[si * 2 + pk[2]];
+          if (cp && cp.on !== false) {
+            dctx.save();
+            dctx.strokeStyle = A(col, 0.55); dctx.lineWidth = 1; dctx.setLineDash([2, 3]);
+            dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke();
+            dctx.setLineDash([]);
+            dctx.strokeStyle = A(col, 0.95);
+            const upTri = (pk[2] === 0) === (cp.tri !== false);
+            [x1, x2].forEach(xx => {
+              dctx.beginPath();
+              if (upTri) { dctx.moveTo(xx, yy - 5); dctx.lineTo(xx - 4.5, yy + 3.5); dctx.lineTo(xx + 4.5, yy + 3.5); }
+              else { dctx.moveTo(xx, yy + 5); dctx.lineTo(xx - 4.5, yy - 3.5); dctx.lineTo(xx + 4.5, yy - 3.5); }
+              dctx.closePath(); dctx.stroke();
+            });
+            if (cp.mode === "percent" && cs[i0].open) { const pct = (pk[1] / cs[i0].open - 1) * 100; dctx.fillStyle = A(col, 0.95); dctx.font = "10px sans-serif"; dctx.textAlign = "right"; dctx.fillText((pct >= 0 ? "+" : "") + pct.toFixed(2) + "%", x2 - 4, yy - 4); dctx.textAlign = "left"; }
+            dctx.restore();
+            window.__shStats.plots++;
+          }
+        });
+      }
+      /* --- Opening Range box + labels + targets + breakout (scope: current-only toggle) --- */
+      const isLast = zi === list.length - 1;
+      const orInScope = sd.orOn && orHi != null && (!cfg.orCurrentOnly || isLast);
+      if (orInScope) {
+        const oy1 = Y(orHi), oy2 = Y(orLo);
+        if (oy1 != null && oy2 != null) {
+          const oT = Math.min(oy1, oy2), oB = Math.max(oy1, oy2);
+          if (cfg.bgOn && cfg.gfxFills && cfg.plots.barColor !== false) {
+            dctx.fillStyle = A(gcol, Math.min(0.5, bgA * 1.6 + 0.04));
+            dctx.fillRect(x1, oT, orX2 - x1, oB - oT);
+          }
+          if (cfg.gfxLines) {
+            dctx.strokeStyle = A(bcol, 0.95); dctx.lineWidth = 1.5; dctx.setLineDash([]);
+            dctx.strokeRect(x1, oT, orX2 - x1, oB - oT);
+          }
+          window.__shStats.ors++;
+          /* OR high/low price labels (right edge, "price" token replace) */
+          if (cfg.gfxPaneLabels) {
+            dctx.font = orPx + "px sans-serif"; dctx.textAlign = "right";
+            dctx.fillStyle = A(schemeCol("R", col), 0.95);
+            dctx.fillText(String(cfg.orLabTextHi || "price").replace(/price/i, shFmtP(orHi)), orX2 - 4, oy1 - 3);
+            dctx.fillStyle = A(schemeCol("S", col), 0.95);
+            dctx.fillText(String(cfg.orLabTextLo || "price").replace(/price/i, shFmtP(orLo)), orX2 - 4, oy2 + orPx + 2);
+            dctx.textAlign = "left";
+          }
+          /* --- OR targets R1/R2/S1/S2 --- */
+          if (orHi > orLo && (cfg.showTargets || cfg.targetBoxes)) {
+            const r = orHi - orLo;
+            const tgs = [["R2", orHi + 2 * r, "R"], ["R1", orHi + r, "R"], ["S1", orLo - r, "S"], ["S2", orLo - 2 * r, "S"]];
+            const yOf = {};
+            tgs.forEach(tg => { yOf[tg[0]] = Y(tg[1]); });
+            if (cfg.targetBoxes) {
+              [["R2", "R1", "R"], ["S1", "S2", "S"]].forEach(pr => {
+                const ya = yOf[pr[0]], yb = yOf[pr[1]];
+                if (ya == null || yb == null) return;
+                if (cfg.gfxFills) {
+                  dctx.fillStyle = A(schemeCol(pr[2], col), 0.16);
+                  dctx.fillRect(x1, Math.min(ya, yb), x2 - x1, Math.abs(yb - ya));
+                }
+                if (cfg.gfxLines) {
+                  dctx.strokeStyle = A(schemeCol(pr[2], col), 0.55); dctx.lineWidth = 1; dctx.setLineDash(dash);
+                  dctx.strokeRect(x1, Math.min(ya, yb), x2 - x1, Math.abs(yb - ya));
+                  dctx.setLineDash([]);
+                }
+                window.__shStats.tboxes++;
+              });
+            }
+            if (cfg.showTargets && cfg.gfxLines) {
+              tgs.forEach(tg => {
+                const yy = yOf[tg[0]]; if (yy == null) return;
+                dctx.strokeStyle = A(schemeCol(tg[2], col), 0.75); dctx.lineWidth = 1; dctx.setLineDash([5, 4]);
+                dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke(); dctx.setLineDash([]);
+                dctx.fillStyle = orTextCol(col); dctx.font = orPx + "px sans-serif"; dctx.textAlign = "right";
+                dctx.fillText(tg[0], x2 - 4, yy - 3); dctx.textAlign = "left";
+                window.__shStats.targets++;
+              });
+            }
+          }
+          /* --- Breakout flag --- */
+          if (cfg.breakoutFlag && boPt) {
+            const bx = X(cs[boPt.i].time), by = Y(boPt.dir > 0 ? cs[boPt.i].high : cs[boPt.i].low);
+            if (bx != null && by != null && bx > -20 && bx < W + 20) {
+              dctx.font = "bold " + orPx + "px sans-serif";
+              dctx.fillStyle = boPt.dir > 0 ? "#089981" : "#f23645";
+              dctx.fillText(boPt.dir > 0 ? "▲ BO" : "▼ BO", bx + 3, by - 4);
+              window.__shStats.flags++;
+            }
+          }
+        }
+      }
+      /* --- Fibonacci levels --- */
+      if (sd.fibOn && cfg.fibOn !== false && cfg.gfxLines && hi > lo) {
+        const fdash = cfg.fibBorder === "dashed" ? [5, 4] : cfg.fibBorder === "dotted" ? [2, 3] : [];
+        const fw = Math.min(6, Math.max(1, parseInt(cfg.fibWid, 10) || 1));
+        FIB.forEach(f => {
+          const yy = Y(lo + (hi - lo) * f); if (yy == null) return;
+          dctx.strokeStyle = A(col, (f === 0 || f === 1) ? 0.7 : 0.4);
+          dctx.lineWidth = fw; dctx.setLineDash(fdash);
+          dctx.beginPath(); dctx.moveTo(x1, yy); dctx.lineTo(x2, yy); dctx.stroke(); dctx.setLineDash([]);
+          dctx.fillStyle = A(col, 0.9); dctx.font = "9px sans-serif"; dctx.fillText(Math.round(f * 100) + "%", x1 + 4, yy - 2);
+          window.__shStats.fibs++;
+        });
+      }
+      /* --- label (global LABELS section se) --- */
+      if (cfg.labOn && cfg.gfxPaneLabels) {
+        const parts = [];
+        if (cfg.labName && sd.name) parts.push(sd.name);
+        if (cfg.labDay) parts.push(DAYS[new Date((z.s0 + offSec) * 1000).getUTCDay()]);
+        if (cfg.labPrice) parts.push(shFmtP(hi) + " / " + shFmtP(lo));
+        if (cfg.labPips) parts.push(Math.round((hi - lo) / pip) + " pips");
+        if (parts.length) {
+          let ly;
+          if (cfg.style === "background") ly = cfg.labPos === "bottom" ? H - 8 : 14;
+          else if (cfg.labPos === "bottom") ly = cfg.labPlace === "inside" ? yLo - 5 : yLo + 14;
+          else ly = cfg.labPlace === "inside" ? yHi + 13 : yHi - 6;
+          dctx.font = labPx + "px sans-serif";
+          dctx.fillStyle = A(col, 0.95);
+          dctx.fillText(parts.join(" · "), x1 + 5, ly);
+          window.__shStats.labels++;
+        }
+      }
+      /* --- INFORMATION label (box ke bottom-center) --- */
+      if (cfg.infoOn && cfg.gfxPaneLabels) {
+        const rp = Math.round((hi - lo) / pip);
+        if (rp >= (parseInt(cfg.infoNum, 10) || 0)) {
+          const txt = cfg.infoMode === "price" ? shFmtP(hi) + " / " + shFmtP(lo) : cfg.infoMode === "both" ? rp + " pips · " + shFmtP(hi) + "/" + shFmtP(lo) : rp + " pips";
+          const ipx = {small: 11, medium: 13, large: 15}[cfg.infoSize] || 11;
+          dctx.font = ipx + "px sans-serif"; dctx.textAlign = "center";
+          dctx.fillStyle = A(col, 0.95);
+          dctx.fillText(txt, (x1 + x2) / 2, yB - 6);
+          dctx.textAlign = "left";
+          window.__shStats.infos++;
+        }
+      }
+      /* --- ALERTS VISUALISED markers --- */
+      if (cfg.alertStartEnd) {
+        const ys = Y(cs[i0].open), ye = Y(cs[i1 - 1].close);
+        if (ys != null) dotMark(x1, ys, col);
+        if (ye != null) dotMark(x2, ye, col);
+      }
+      if (cfg.alertOrBreak && boPt) {
+        const bx = X(cs[boPt.i].time), by = Y(boPt.dir > 0 ? cs[boPt.i].high : cs[boPt.i].low);
+        if (bx != null && by != null) alertMark(bx, by, "#f7931a");
+      }
+      if (cfg.alertCrossHL) {
+        const nextStart = (zi + 1 < list.length) ? list[zi + 1].s0 : Infinity;
+        const lim = Math.min(cs.length, i1 + 500);
+        for (let j = i1; j < lim; j++) {
+          if (cs[j].time >= nextStart) break;
+          let dir = 0;
+          if (cs[j].close > hi) dir = 1; else if (cs[j].close < lo) dir = -1;
+          if (!dir) continue;
+          const bx = X(cs[j].time), by = Y(dir > 0 ? cs[j].high : cs[j].low);
+          if (bx != null && by != null) alertMark(bx, by, "#a259ff");
+          break;
+        }
+      }
+      dctx.restore();
+    });
+    /* --- CANDLE section: latest N sessions ki OHLC candle --- */
+    if (cfg.candleOn && cfg.plots.plotCandle !== false && computed.length) {
+      const cUp = cfg.candleScheme === "session" ? col : cfg.candleScheme === "white" ? "#ffffff" : cfg.candleScheme === "black" ? "#111111" : (cfg.candleUp || "#089981");
+      const cDn = cfg.candleScheme === "session" ? col : cfg.candleScheme === "white" ? "#9a9a9a" : cfg.candleScheme === "black" ? "#555555" : (cfg.candleDown || "#f23645");
+      computed.slice(-Math.max(1, parseInt(cfg.candleHist, 10) || 1)).forEach(z2 => {
+        const cx = (z2.x1 + z2.x2) / 2;
+        if (cx < -20 || cx > W + 20) return;
+        const yHi2 = Y(z2.hi), yLo2 = Y(z2.lo), yO = Y(z2.open), yC = Y(z2.close);
+        if (yHi2 == null || yLo2 == null || yO == null || yC == null) return;
+        const up = z2.close >= z2.open;
+        const cc = up ? cUp : cDn;
+        dctx.save();
+        dctx.strokeStyle = A(cc, 0.95);
+        dctx.lineWidth = cfg.candleMode === "hl" ? 3 : 1.5;
+        dctx.beginPath(); dctx.moveTo(cx, yHi2); dctx.lineTo(cx, yLo2); dctx.stroke();
+        if (cfg.candleMode !== "hl") {
+          dctx.fillStyle = A(cc, cfg.candleScheme === "session" ? (up ? 0.95 : 0.55) : 0.95);
+          const by1 = Math.min(yO, yC), bh = Math.max(2, Math.abs(yC - yO));
+          dctx.fillRect(cx - 5, by1, 10, bh);
+          dctx.strokeStyle = A(cc, 0.9); dctx.lineWidth = 1; dctx.strokeRect(cx - 5, by1, 10, bh);
+        }
+        dctx.restore();
+        window.__shStats.candles++;
+      });
+    }
+  });
+  window.__shLatestInfo = latestInfo; // Section 66: status line value ke liye
+  /* --- Labels on price scale (latest instance ke hi/lo tags) --- */
+  if (cfg.scaleLabels) {
+    let xTag = 6;
+    try { const psw = chart.priceScale("right").width(); if (csEffective().scalePlacement !== "left") xTag = Math.max(6, W - psw + 6); } catch(e) {}
+    dctx.save();
+    dctx.font = "11px sans-serif";
+    latestInfo.filter(Boolean).forEach(z2 => {
+      [z2.hi, z2.lo].forEach(pv => {
+        const yy = Y(pv); if (yy == null || yy < 8 || yy > H - 8) return;
+        const tw = dctx.measureText(shFmtP(pv)).width;
+        dctx.fillStyle = A(z2.color, 0.95);
+        dctx.beginPath();
+        if (dctx.roundRect) dctx.roundRect(xTag, yy - 9, tw + 10, 18, 4); else dctx.rect(xTag, yy - 9, tw + 10, 18);
+        dctx.fill();
+        dctx.fillStyle = "#fff";
+        dctx.fillText(shFmtP(pv), xTag + 5, yy + 4);
+      });
+    });
+    dctx.restore();
+  }
+  /* --- Data table (chart ke top-left) --- */
+  if (cfg.dataTable && cfg.gfxTables) {
+    const rows = latestInfo.filter(Boolean).map(z2 => {
+      let txt = z2.name + ": " + shFmtP(z2.hi) + " / " + shFmtP(z2.lo) + " · " + Math.round((z2.hi - z2.lo) / pip) + " pips";
+      if (z2.orHi != null && z2.orLo != null) txt += " · OR " + shFmtP(z2.orHi) + "/" + shFmtP(z2.orLo);
+      return {name: z2.name, color: z2.color, txt};
+    });
+    if (rows.length) {
+      dctx.save();
+      dctx.font = "11px sans-serif";
+      let wMax = 0; rows.forEach(r => { wMax = Math.max(wMax, dctx.measureText(r.txt).width); });
+      const lh = 16, pad = 8, tx = 10, ty = 62;
+      dctx.fillStyle = "rgba(10,10,12,0.72)";
+      dctx.beginPath();
+      if (dctx.roundRect) dctx.roundRect(tx, ty, wMax + pad * 2, rows.length * lh + pad * 2, 6); else dctx.rect(tx, ty, wMax + pad * 2, rows.length * lh + pad * 2);
+      dctx.fill();
+      rows.forEach((r, ri) => {
+        const yy = ty + pad + lh * (ri + 1) - 4;
+        dctx.fillStyle = A(r.color, 1);
+        dctx.fillText(r.name, tx + pad, yy);
+        dctx.fillStyle = "rgba(255,255,255,0.92)";
+        dctx.fillText(r.txt.slice(r.name.length), tx + pad + dctx.measureText(r.name).width, yy);
+      });
+      window.__shStats.tableRows = rows.length;
+      dctx.restore();
+    }
+  }
+}
+
 function drawSessions() { // Section 63 core + 64 colors + 65 Style features + 66 TV-complete (vis/plots/gfx/info/alerts/precision/scale tags)
   const cs = state.candles;
   window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, candles: 0, flags: 0, tboxes: 0, tableRows: 0, infos: 0, alertsVis: 0, plots: 0, instances: []};
@@ -6489,6 +7151,8 @@ function drawDrawings() {
   if (settings.ict && !indHidden("ict")) drawICT();
   window.__fxStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, candles: 0, flags: 0, tboxes: 0, tableRows: 0, infos: 0, alertsVis: 0, plots: 0, instances: []}; // Section 63/65/66 stats reset (hide par stale na rahe)
   if (settings.sessions && !indHidden("sessions")) drawSessions();
+  window.__shStats = {boxes: 0, labels: 0, ors: 0, fibs: 0, targets: 0, candles: 0, flags: 0, tboxes: 0, tableRows: 0, infos: 0, alertsVis: 0, plots: 0, instances: []}; // Section 70 stats reset
+  if (settings.shahid && !indHidden("shahid")) drawShahidSessions();
   if (csEffective().highLow) drawHighLowLabels();
   if (!drawHidden) {
     drawings.forEach(drawOne);
@@ -8783,6 +9447,17 @@ $("sessionsBtn").addEventListener("click", () => {
 });
 syncSessionsBtn();
 
+/* ================= Shahid Session toggle (Section 70) ================= */
+function syncShahidBtn() { const b = $("shahidBtn"); if (b) b.classList.toggle("active", !!settings.shahid); }
+$("shahidBtn").addEventListener("click", () => {
+  settings.shahid = !settings.shahid;
+  saveSettings(); syncShahidBtn(); drawDrawings(); renderIndLegend();
+  toast(settings.shahid
+    ? "Shahid Session ON — london / new york / london close boxes dikhenge. Legend gear (⚙) se sessions customize karo. Replay me future sessions nahi dikhte"
+    : "Shahid Session OFF");
+});
+syncShahidBtn();
+
 /* Symbol Search ke broker tabs modal ke andar delegated handler se chalte hain (search section dekho) */
 
 /* ================= Paper Trading (localStorage) ================= */
@@ -9525,6 +10200,47 @@ fitChart();
 loadSymbol(state.symbol, state.tf);
 refreshTickers();
 setInterval(refreshTickers, 12000);
+/* Section 71: topbar (timeframe wali layer) chhote screen par asal me scrollable —
+   mouse wheel upar-down = sideways scroll, mouse pakad kar drag = scroll (drag ke baad click suppress). Touch par native pan-x. */
+(function () {
+  const tb = $("topbar"); if (!tb) return;
+  const upd71 = () => tb.classList.toggle("tb-drags", tb.scrollWidth > tb.clientWidth + 4);
+  upd71(); window.addEventListener("resize", upd71); setTimeout(upd71, 1500);
+  tb.addEventListener("wheel", e => {
+    if (tb.scrollWidth <= tb.clientWidth) return;
+    const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (!d) return;
+    tb.scrollLeft += d;
+    e.preventDefault();
+  }, { passive: false });
+  let drag71 = null;
+  tb.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || e.button !== 0) return; // touch: browser ka native horizontal pan
+    if (tb.scrollWidth <= tb.clientWidth) return;
+    drag71 = { x: e.clientX, sl: tb.scrollLeft, moved: false };
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag71) return;
+    const dx = e.clientX - drag71.x;
+    if (!drag71.moved && Math.abs(dx) < 5) return;
+    drag71.moved = true;
+    tb.scrollLeft = drag71.sl - dx;
+    tb.classList.add("tb-grabbing");
+  });
+  const end71 = () => {
+    if (!drag71) return;
+    const wasDrag = drag71.moved;
+    drag71 = null;
+    tb.classList.remove("tb-grabbing");
+    if (wasDrag) { // drag ke baad aane wala click button tak na jaye (galti se TF/indicator na khule)
+      const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
+      tb.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => tb.removeEventListener("click", stop, { capture: true }), 120);
+    }
+  };
+  window.addEventListener("pointerup", end71);
+  window.addEventListener("pointercancel", end71);
+})();
 </script>
 </body>
 </html>
