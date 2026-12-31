@@ -96,3 +96,21 @@ No proprietary/paid TV endpoints invented; sirf public documented specs + is rep
 - server.py: GET /api/screener — Binance public ticker/24hr top-30 USDT (stablecoin/leveraged excluded) + parallel 1h klines se RSI14/MA20, 60s cache.
 - Client: ▦ Screener button + modal (search/filter/sort/signals), watchlist merge via /api/tickers (dedupe, RSI/MA "—"), row-click chart switch, 30s auto-refresh jab modal khula.
 - test77 21/21 PASS (38 rows); regressions test74 28/28, test75 56/56, test76 19/19. Screener matrix status: [Missing] → [Partial-Done lite] (premium universe/fundamentals nahi — free feeds hi hain).
+
+## M5-lite Multi-Chart — DONE dono milestones ke baad (Section 78, local; push pending ask)
+- Items 1-5 (user ki 100-list se): 2-Pane + 4-Grid overlay (single chart untouched), Sync Lock (symbol/TF propagation, per-pane unlock), Crosshair + Visible-Range sync, drag-resize splitters (V+H).
+- Per-pane candles only (/api/klines reuse); indicators/drawings/replay single-mode rehte hain (honest lite). Pane chart-type selector + per-pane indicators baad ke polish items.
+- test78 20/20 PASS; regressions 74/75/76/77 clean. Matrix status: Multi-chart [Missing] → [Partial-Done lite]; MTF/HTF overlay (list items 21-22) abhi bhi [Missing] — M4 alag se bachega.
+- §79 (items 6-10): pane fullscreen, layout presets (2v/3 + persisted auto-restore), active-pane routing (unlock mode), per-pane TF select, Chart PDF/print report. test79 16/16 PASS.
+
+## Post-§79 Additions (§80–§88, Items 11–100) — LOCAL, unpushed
+- Indicators panel ab 50 (+ TSI, UO, CMO, Aroon, Visual Builder, Chaikin, A/D, PVT, BB%B, Divergence Marks, Volume Profile, HTF EMA/SMA/RSI/SR) + sessions 2 = 52 total.
+- Drawings ab 44 (+ Gann Box/Square, Fib Spiral/Wedge/Arcs, Speed Resistance, Elliott Triangle, ABCD, Gartley/Bat/Cypher) + magnet strength setting.
+- Alerts Pro: multi-condition (Price+RSI AND/OR), repeat, RSI/level, %move, drawing-line alerts, expiry, sound choices, history log, distance %, multi-symbol ticker alerts, WL bell quick-alert.
+- Screener Pro: presets, MA-% col, RSI heat-bar, top badges, row star, add-all-filtered. Watchlist Pro: groups, search, sort, export/import, bell, range mini-bar, refresh btn.
+- Replay Pro: loop, date-jump, progress, ArrowLeft. Backtest Pro: extra stats (AvgWin/Loss, consec, Long/Short win%), CSV export, result persist/restore.
+- Paper: auto-strategy lite (EMA/RSI), close-all, P/L chip, custom capital reset, trades CSV.
+- Market Extras: market chips, session countdown, Symbol Info + range gauge, correlation tool, ticker tape, drawings-wala PNG.
+- UI/Mobile: mobile bottom bar, touch-action, rotate hint, focus mode, theme/compact toggles, redo btn, drawer auto-close, dblclick-fit, PWA manifest+icons, static-file mimetypes fix (server).
+- Backup/Profile: full JSON backup+restore, last-backup reminder, chart CSV, drawings export, profile name+chip, PIN lock (LITE — koi server auth nahi).
+- Honest lites: #69 Paper Auto = lite rules only; #100 Login = profile+PIN lite (koi accounts server nahi); Pine Script + news/calendar abhi bhi blocked (API key/proprietary).

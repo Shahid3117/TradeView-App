@@ -2244,3 +2244,155 @@ User ne bola "tumko jo sahi lage oo kr lo" — M2 push ke liye token chahiye hot
 - Regressions 0 fails: test74 28/28, test75 56/56, test76 19/19. `node --check` + python syntax OK; served==disk md5 `4ec8ce96…`.
 - Preview: `section77-screener.png`.
 - **Local only** — §76 (M2) ke saath ek hi push me jayega (naya PAT chahiye hoga, purana revoke wala kaam nahi karega).
+
+## Section 78 (Milestone M5-lite) — Multi-Chart: 2 Pane / 4 Grid + Sync Lock + Crosshair Sync + Pane Resize
+
+User ask: 100-ideas list ke items **1–5** ("1 se 5 tak ka kaam karo… website ko accha se accha banana hai"). Audit ne ise sabse risky (single-chart globals) bola tha — isliye **strictly additive overlay design**: 1-Pane mode = purana single chart bilkul untouched; multi mode `chartWrap` ke upar ek z-40 overlay grid hai (exit par sab waisa hi).
+
+### Kya add hua (items 1–5)
+1. **2-Pane** — topbar me naya `1 Pane / 2 Pane / 4 Grid` select; 2-pane side-by-side, har pane apna Lightweight-Charts instance + apni candles (`/api/klines` reuse, server me koi change nahi).
+2. **4-Grid** — 2×2 (row/column splitters ke saath).
+3. **Sync Lock** — ON (default): main chart ka symbol/TF badalte hi saare pane wahi ho jate hain (700ms poll propagation; pane-head click lock mode me main se hokar sab par lagta hai). OFF: har pane apna symbol/TF (pane head par naam/TF click = prompt edit). Preference `tv_multi_lock` persisted.
+4. **Crosshair + Range Sync** — ek pane par crosshair dusre par bhi same time par (close-price lookup); visible time-range bhi sync (event + tick master-pane0). Toggle `tv_multi_cross` persisted.
+5. **Pane Resize** — beech wali splitter bars drag karke size badlo (flex weights), vertical + horizontal dono.
+
+### Design/engineering notes
+- Pane defaults: `[current symbol, BTCUSDT, ETHUSDT, SOLUSDT, XAUUSD]` unique karke.
+- Live refresh: ~10s par `series.update` merge (visible range disturb nahi hota).
+- Theme: panes settings theme se (dark `#131722` / light `#ffffff`).
+- **Dev me mile 2 bugs fix:** (a) LW v4 API naam `getVisibleRange()` hai (`getVisibleTimeRange` v4 me nahi — test ne pakda); (b) `autoSize:true` pane destroy par async `Object is disposed` pageerror de raha tha → autoSize hata kar **guarded ResizeObserver + dead-pane flags** lagaye (destroy par RO disconnect pehle, phir remove).
+- **Imaandaar lite limits:** multi mode me candles hi hain — indicators/drawings/replay/compare/single-chart features **1-Pane mode** me hain (overlay unhe dhakta hai, kuch break nahi hota). Pane chart-type fixed candles (per-pane type selector baad me kabhi). Symbol/TF edit prompt-based (lite).
+
+### Verification
+- `/tmp/test78.py` **20/20 PASS**: default hidden, 2-pane (pane0=current, pane1=ETHUSDT, sizes 493×742), crosshair detect, splitter drag 493→641px, range sync (pane1 range = pane0), lock-ON SOLUSDT propagation saare panes par, lock-OFF isolation + persisted, pane prompt change sirf usi pane par, 4-grid (2 vertical + 1 horizontal splitter), exit → main canvas wapas visible + symbol switch intact, regression-lite, 0 pageerrors.
+- Regressions 0 fails: test74 28/28, test75 56/56, test76 19/19, test77 21/21. `node --check` OK; served==disk md5 `2448e8ef…`.
+- Previews: `section78-multi2.png`, `section78-multi4.png`.
+- **Local only (push pending ask — naya PAT chahiye hoga).**
+
+## Section 79 (Items 6–10) — Pane Fullscreen, Layout Presets, Active Pane, Per-Pane TF Select, Chart PDF
+
+- **Item 6 Pane Fullscreen:** har pane head me ⛶ button — wahi pane poora, baaki chhupe; dobara dabao to wapas.
+- **Item 7 Layout Presets:** dropdown me ab 5 options — 1 Pane / 2 Pane / **2 Stack** (uper-neeche) / **3 Pane** / 4 Grid. Layout choice `tv_multi_layout` me save, reload par auto-restore.
+- **Item 8 Active Pane:** pane par click = active (neeli outline); Sync-Lock OFF me watchlist/search/screener se symbol badalne par sirf **active pane** badalta hai.
+- **Item 9 Per-pane TF:** pane-head TF ab prompt-button ki jagah **select dropdown** (1m…1M + Custom… prompt). Lock ON me main TF follow, OFF me har pane apna.
+- **Item 10 Chart PDF:** topbar **PDF button** — chart screenshot (LW `takeScreenshot`, fallback canvas composite) + stats table (symbol/TF/price/24h%) print-window me khulta hai, wahan se Print/Save-as-PDF. Popup-block par imaandaar toast.
+
+Verification: test79 **16/16 PASS** (2v stack rects, 3-pane row, fs toggle 994px, active routing SOL sirf pane1 par, TF select 1h sirf pane0, layout pref save/exit=1/reload auto-restore, PDF popup content check, regression-lite, 0 pageerrors). Local only.
+
+## Section 80 (Items 11–20) — +11 indicators: TSI, UO, CMO, Aroon, Visual Builder, Chaikin, A/D, PVT, BB %B+BW, Divergence Marks, Volume Profile Lite
+
+Panel 35 → **46 checkboxes**; sab existing pattern se (META fields → settings modal, legend values, own panes + margins).
+- **11 TSI** (double-EMA momentum + signal), **12 Ultimate Oscillator**, **13 CMO**, **14 Aroon** (up/dn lines), **16 Chaikin Oscillator**, **17 A/D Line + PVT** (2 ids), **18 BB %B + Bandwidth** (2 lines ek pane).
+- **15 Visual Builder (custom1):** settings fields Source (0 Close / 1 RSI / 2 MACD line) + Source Length + Smooth (0 none / 1 SMA / 2 EMA) + Smooth Length — bina code apna indicator pane me.
+- **19 Divergence Marks (divmark):** price pivots vs RSI pivots ke beech bearish/bullish divergence par chart par cello-green/red "Div" arrows (mainSeries markers; har rebuild par reset + re-add, toggle-off par saaf). 1D test par 12 marks mile.
+- **20 Volume Profile Lite (volprofile):** apna canvas layer (`#vpLayer80`) — visible candles ka 24-row volume distribution right side bars + POC/VAH/VAL dashed lines, visible-range change par redraw. Legend me POC price.
+Verification: test80 **16/16 PASS** (46 checkboxes, 9 pane indicators legend, custom1 teeno modes direct-check, divmark shape, VP layer+POC). Screenshot section80-indicators.png. Local only.
+
+## Section 81 (Items 21–30) — HTF overlays/RSI/SR, MTF Dashboard, Futures tiles, badges, favourite TF
+
+- **21–22 HTF EMA/SMA overlay + HTF RSI pane:** naye indicators `htfema/htfsma/htfrsi` — settings me "HTF minutes" (240=4h, 1440=1D, 10080=1W) + length; HTF candles `/api/klines` se lazy-cache (`htfCache81`), aligned step-values main candles par; fetch complete hone par auto-rebuild.
+- **23 MTF Dashboard:** topbar **MTF button** → modal table (current + BTC/ETH/XAU × 15m/1h/4h/1D): trend ▲▼ (EMA50) + RSI14 har cell me.
+- **24 HTF S/R:** indicator `htfsr` — daily pivots se sabse paas ki 3 resistance + 3 support dashed price-lines (D-H/D-L), toggle-off par saaf.
+- **25 Premium Chip:** perp symbols (OKX/GATE/BITGET/MEXC gold, `.P`) par header me **Prem ±%** chip (perp vs spot tickers se, ~12s refresh).
+- **26–28 Futures tiles:** server `GET /api/perpdata` (Binance USD-M fapi public: premiumIndex funding/mark + openInterest + globalLongShortAccountRatio, 30s cache) + topbar **Futures button** modal (Funding/Mark/Premium/OI/L-S ratio). Sandbox se fapi unreachable hai isliye yahan honest "nahi mila" status aata hai — endpoint/format sahi hai.
+- **29 Source Badge:** symbol ke paas **LIVE/DELAYED/ARCHIVE** chip (Binance=LIVE, Yahoo=DELAYED, broker deep-history=ARCHIVE).
+- **30 Favourite TFs:** TF button par **Alt+click** = favourite toggle (`tv_fav_tfs`), chips TF-strip ke paas, click = TF lagao.
+
+Verification: test81 **14/14 PASS** (perpdata JSON, badge LIVE, HTF cache bhar gaya, S/R 6 lines, MTF rows+RSI, futures status, premium chip +0.63% live, fav TF save+chip+apply, regression 50 indicators). Ek dev-bug fix: badge pehle symExch ke andar tha (loadSymbol textContent use uda deta tha) → sibling kiya. Local only.
+
+## Section 82 — Items 31–40: 11 Naye Drawing Tools + Magnet Strength (LOCAL, test82 8/8 PASS)
+- **31 Gann Box** (`gannbox`, Fib group): box + dono diagonals + ¼/½/¾ grid lines.
+- **32 Gann Square** (`gannsq`, Fib group): concentric squares (1/.75/.5/.25) + diagonals + midlines — fan se alag pattern.
+- **33 Fibonacci Spiral** (`fibspiral`): golden-ratio logarithmic spiral (2.6 turns) p1→p2 radius lite.
+- **34 Fibonacci Wedge** (`fibwedge`): p1 se 5 rays (0.236/0.382/0.5/0.618/1.618 ratios, 2.2× extension).
+- **35 Fibonacci Arcs** (`fibarcs`): concentric circles 0.236…2.618 × radius — pixel-space circles (lite).
+- **36 Speed Resistance Lines** (`speedres`, Trend group): ⅓/⅔ horizontal lines + 3 rays from p1.
+- **37 Elliott Triangle** (`elltri`, Patterns, 5 pts): A–B–C–D–E labels + contracting A→E / B→D dashed extensions.
+- **38 ABCD** (`abcd`, Patterns, 4 pts): A/B/C/D labels + C→D dashed projection.
+- **39 Harmonic patterns** (`harmg` Gartley / `harmb` Bat / `harmc` Cypher, Patterns, 5 pts X-A-B-C-D): D-target vertical dashed + label (Gartley/Bat 0.786/0.886 × XA; Cypher lite me same display).
+- **40 Magnet strength**: Weak-mode snap radius ab `tv_magnet_str` (default 0.18 = candle range 18%) — **Shift+click magnet button** 0.08→0.18→0.30→0.45 cycle, toast hint. Strong mode unchanged.
+- Registration: DRAW_LABELS (33→44), TOOL_GROUPS flyouts (trend/fib/patterns), DEF_COLORS, PTSARR_TYPES + TOOL_NEED (abcd:4, elltri/harm*:5), drawOne cases, hitDrawing (6 naye 2-pt tools gannfan branch me). 
+- Files: sirf `static/index.html` (md5 `39bbfaa4…`). Test: `test82.py` 8/8 (11 tools registrations; UI se speedres + ABCD create; 9 programmatic render; magnet str save + mode unchanged; 17 chart types intact; 0 errors). Screenshot `section82-drawings.png`.
+
+## Section 83 — Items 41–50: Alerts Pro (LOCAL, test83 22/22 PASS)
+- **41 Multi-condition**: price alert ke saath dusri RSI shart + AND/OR logic (modal me "Dusri shart" row).
+- **42 Repeating alerts**: 🔁 Repeat — trigger ke baad alert rehta hai, price dusri side jaye tabhi dobara bajta hai (spam-proof crossing logic).
+- **43 Alert History**: har trigger `tv_alert_log` me (max 50) — Alerts side-panel me "Alert History" section + clear (×) button.
+- **44 Sound choices**: Beep / Double Beep / Chime / Silent (`tv_alert_sound`) + modal me 🔔 Test button.
+- **45 Drawing-line alerts**: hline/trend/ray/extline/infoline select karke lagao — price line cross kare tab alert; **line move karo to alert bhi move** (uid se follow); drawing delete ho to alert auto-remove + log.
+- **46 % Move alerts**: ±X% in 15m/1h/4h/1D.
+- **47 RSI-level alerts**: standalone RSI ≥/≤ value alert (Wilder RSI14 live candles se).
+- **48 Expiry**: Never / 1 din / 1 hafta — expire alerts auto-prune + toast.
+- **49 Distance %**: Alerts list me current-symbol price alerts par "≈ +x.xx% door" (5s refresh).
+- **50 Notification toggle**: browser notification ON/OFF (`tv_alert_notif`) + Test button se notification bhi test.
+- Backward-compatible: purane `{symbol,price,cond}` alerts bina `kind` ke bhi chalte hain (default price/one-shot). Modal me Type select (Price/RSI/%Move/Drawing) se rows toggle.
+- Files: sirf `static/index.html` (md5 `3432c5b5…`). Test: `test83.py` 22/22 (modal UI se price+drawing alerts; repeat cross-logic 3 checks; multi AND; expiry prune; sound/notif save; history clear; 0 errors).
+
+## Section 84 — Items 51–60: Screener Pro + Watchlist Pro (LOCAL, test84 21/21 PASS)
+- **51 Screener presets**: 💾 Preset save (naam prompt) — search+filter yaad; chips se apply/delete (`tv_scr_presets`).
+- **52 MA-se-% column**: naya sortable column — price MA20 se kitne % upar/neeche (client-side compute).
+- **53 RSI heat-bar**: RSI cell me rang-biranga mini bar (🟢≤30 🟠mid 🔴≥70).
+- **54 Top badges**: sabse bada gainer 🏆 / loser 💀 badge.
+- **55 Row ⭐**: har screener row par star — click = watchlist add/remove (chart nahi khulta, capture handler).
+- **56 Filtered sab add**: "＋ Filtered sab Watchlist me" button — abhi dikh rahi rows saari watchlist me.
+- **57 Watchlist groups (folders)**: 📁 select + ＋Group + 🗑 delete; har group apni list (`tv_wl_groups` + active yad); purani list Default me migrate.
+- **58 WL search**: "Watchlist me filter…" input — type karte hi rows filter.
+- **59 WL sort**: Manual / %↓ / %↑ / A–Z select (ticker re-render par bhi view re-apply hota hai).
+- **60 Export/Import**: ⬇ Export (JSON download, group ke symbols) / ⬆ Import (.json/.csv/.txt merge, dedupe).
+- Files: sirf `static/index.html` (md5 `b395caf5…`), server unchanged. Test: `test84.py` 21/21 (UI se star/add-all/preset/group/search/sort/export-download/import; 0 errors). Screenshot `section84-screener.png`.
+
+## Section 85 — Items 61–70: Replay/Backtest Pro + Paper Auto LITE (LOCAL, test85 21/21 PASS)
+- **61 Replay Loop**: 🔁 toggle — end par aaye to start se dobara (`tv_replay_loop`).
+- **62 Replay date-jump**: bar me datetime input — us date ki candle par jump.
+- **63 Replay progress**: "Bar 151/1000 · 15%" chip replayDate ke paas.
+- **64 Extra backtest stats**: Avg Win, Avg Loss, Max Consec Wins/Losses, Long/Short Win% (trades table se compute, Run ke baad auto-append).
+- **65 Trades CSV export**: ⬇ button — poori trades table CSV download.
+- **66 Result persist**: last run (stats+trades) `tv_bt_last85` me — reload/panel reopen par wapas dikhta hai "purana result" note ke saath.
+- **67 Paper Close All**: ek click me sab open positions band (total P/L toast).
+- **68 Paper P/L chip**: topbar me live unrealized P/L chip (sirf jab position open) — click = Paper tab khulta hai.
+- **69 Paper Auto-Strategy LITE**: 🤖 rule select (EMA 9/21 cross / RSI ≤30 buy ≥70 close) — har nayi candle par auto paper trade, `tv_paper_auto` save.
+- **70 ArrowLeft step-back** replay me (Space + → pehle se the); Shift+→ pause pehle se.
+- Bug-fix note: `priceFor` renderPaper-local hai — §85 ka apna `priceFor85` helper lagaya (pehli test run me 3 fails isi se the, fix ke baad 21/21).
+- Files: sirf `static/index.html` (md5 `cd61e5f7…`, fix ke baad naya md5 report-check me). Test: `test85.py` 21/21.
+
+## Section 86 — Items 71–80: Market Extras (LOCAL, test86 15/15 PASS)
+- **71 Market chips**: topbar me ₿24×7 / NSE / Sydney·Tokyo·London·NY 🟢🔴 dots (UTC/IST hisaab, 20s refresh).
+- **72 Session countdown**: "⏳ New York khulta hai me 01:21:47" — agla session boundary 1s tick.
+- **73 Symbol Info modal** (ℹ️): exchange/currency/source/TF + ticker 24h H/L/Change/Volume + loaded-candles range.
+- **74 Range gauge**: 24h low→high gradient bar par price marker + "% par hai" text (ticker na ho to loaded-range fallback).
+- **75 Correlation tool**: info modal se dusra symbol → same-TF log-returns Pearson r + verdict (test: BTC vs ETH r=0.90).
+- **76 Ticker tape**: 📟 toggle marquee strip (BTC/ETH/SOL/DOGE/XAU/NIFTY, 20s refresh, hover pause, `tv_tape86`).
+- **77 Multi-symbol alerts**: dusre symbols ke price alerts bhi ticker-stream (4s) se bajte hain — chart kisi aur symbol par ho tab bhi (+log/sound/notification).
+- **78 Watchlist 🔔**: row bell → prompt price, ya khaali = ±1% dono-side pair alerts.
+- **79 Drawings-ke-saath PNG**: shotMenu me naya item — chart + drawLayer composite download (`chart-with-drawings.png`).
+- **80 WL range mini-bar**: har watchlist row me 24h low–high position mini bar.
+- Files: sirf `static/index.html` (md5 `8fc34e96…`). Test: `test86.py` 15/15 (chips/countdown/info/gauge/correlation r=0.90/tape/bell pair+single/multi-symbol fire/PNG signature; 0 errors). Screenshot `section86-tape.png`.
+
+## Section 87 — Items 81–90: UI/UX + Mobile (LOCAL, test87 24/24 PASS — desktop+mobile contexts)
+- **81 Mobile bottom bar**: ≤880px par fixed-style bottom patty (Indicators/Alert/Search/Shot/Watchlist/Settings, flow me order:99 taaki hamesha dikhe).
+- **82 touch-action:none** chartWrap+drawLayer par + overscroll-behavior none — phone par pull-refresh/scroll-jank band.
+- **83 Rotate hint**: portrait phone par "landscape ghumao" chip (✕ dismiss).
+- **84 Focus mode**: ⤢ topbar button — topbar+watchlist chhup jata hai, sirf chart; Esc ya chip se wapas.
+- **85 Theme quick-toggle**: ☀️/🌙 topbar button (settings.theme flip + save + apply).
+- **86 Redo button** ↪ undo ke paas.
+- **87 Mobile drawer auto-close**: ≤880px par symbol pick karte hi watchlist drawer band; drawer bottom ab 88px (mobBar+statusbar ke upar).
+- **88 Compact topbar**: ⇅ toggle — buttons chhote (`tv_compact87` save).
+- **89 Double-click chart = fit** (drawing chal raha ho / multi-mode me nahi).
+- **90 PWA lite**: manifest.json + icon-192/512 (app ke bars wala design) + theme-color/mobile metas + 📲 Install button (beforeinstallprompt par dikhta hai).
+- **Server fix**: `/static/*` ab sahi mimetypes deta hai (pehle sab text/html — icons/manifest toot rahe the) via `mimetypes.guess_type`.
+- Files: `static/index.html` (md5 baad me) + `static/manifest.json` + `static/icon-192.png` + `icon-512.png` + `server.py` (mimetype). Test: `test87.py` 24/24 (desktop 16 + mobile 390px context 8: bar/hint/dismiss/alert-modal/drawer open+auto-close/shot menu; 0 errors). Screenshot `section87-mobile.png`.
+
+## Section 88 — Items 91–100: Paper+Backup+Profile LITE (LOCAL, test88 22/22 PASS) — 6–100 COMPLETE
+- **91 Paper custom capital**: Reset par prompt (amount) — naye capital ke saath fresh account (purana fixed ₹100k wala handler capture me replace).
+- **92 Paper trades CSV**: band trades ki CSV download (paper tab me button).
+- **93 Poora backup download**: saari `tv_*` keys ek JSON (`tradeview-backup-YYYYMMDD-HHMM.json`) — PIN hash kabhi shaamil nahi.
+- **94 Backup restore**: file select → 2-step arm confirm → keys overwrite + reload.
+- **95 Last-backup info**: modal me "Aakhri backup: … (x din pehle)" + 7 din se purana ho to warning.
+- **96 Backup modal + 💾 topbar button**: Profile/PIN + Backup + Quick Exports ek jagah.
+- **97 Chart data CSV**: loaded candles (time, OHLC, volume) download.
+- **98 Drawings JSON export**: current symbol ki drawings file.
+- **99 Watchlist ↻ refresh button**: wl-head me manual ticker refresh.
+- **100 Profile + PIN lite-login**: naam save (topbar 👤 initials chip), 4–6 digit PIN lock — reload par auto-lock, galat PIN block, PIN badalne par purana verify. Honest lite: koi server auth nahi, data browser me hi hai isliye PIN sirf kholne se rokta hai.
+- Test bug jo mila+fix: backup button handler modal kholta hi nahi tha (sirf info update) — fix ke baad 22/22.
+- Files: sirf `static/index.html`. Test: `test88.py` 22/22 (backup download/restore+reload/chart CSV 1001 lines/drawings/paper CSV/capital 5000/PIN set-lock-wrong-correct-change-autolock; 0 errors).
+- **Milestone: Items 6–100 (§79–§88) poore. Push abhi baaki (user PAT + go-ahead chahiye).**

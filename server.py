@@ -2,6 +2,7 @@
 """TradeView backend: free market data proxy (Binance Vision + Yahoo Finance).
 Serves the frontend and proxies public data APIs (no API key needed)."""
 import os, re, json, time, io, zipfile, calendar, datetime, urllib.request, urllib.parse, urllib.error
+import mimetypes as _mt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from concurrent.futures import ThreadPoolExecutor
 
@@ -1612,6 +1613,41 @@ def get_screener():
     _SCR_CACHE["data"] = data
     return data
 
+# ---------------- Section 81 (items 26-28): Futures public data (Binance USD-M fapi, no key) ----------------
+FAPI_BASE = "https://fapi.binance.com"
+_PERP_CACHE = {}
+
+def get_perpdata(base):
+    now = time.time()
+    ent = _PERP_CACHE.get(base)
+    if ent and now - ent[0] < 30:
+        return ent[1]
+    sym = (base or "BTCUSDT").upper()
+    out = {"ok": True, "symbol": sym, "source": "Binance Futures (public fapi)", "updatedAt": int(now),
+           "fundingRate": None, "markPrice": None, "indexPrice": None, "openInterest": None, "longShortRatio": None}
+    try:
+        pi = fetch_json(FAPI_BASE + "/fapi/v1/premiumIndex?symbol=" + urllib.parse.quote(sym), timeout=12)
+        out["fundingRate"] = float(pi.get("lastFundingRate"))
+        out["markPrice"] = float(pi.get("markPrice"))
+        out["indexPrice"] = float(pi.get("indexPrice"))
+    except Exception:
+        pass
+    try:
+        oi = fetch_json(FAPI_BASE + "/fapi/v1/openInterest?symbol=" + urllib.parse.quote(sym), timeout=12)
+        out["openInterest"] = float(oi.get("openInterest"))
+    except Exception:
+        pass
+    try:
+        ls = fetch_json(FAPI_BASE + "/futures/data/globalLongShortAccountRatio?symbol=" + urllib.parse.quote(sym) + "&period=5m&limit=1", timeout=12)
+        if ls:
+            out["longShortRatio"] = float(ls[0].get("longShortRatio"))
+    except Exception:
+        pass
+    if out["markPrice"] is None and out["openInterest"] is None:
+        out = {"ok": False, "error": "futures data nahi mila (upstream unreachable ho sakta hai)", "symbol": sym}
+    _PERP_CACHE[base] = (now, out)
+    return out
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -1638,7 +1674,8 @@ class Handler(BaseHTTPRequestHandler):
                 fp = os.path.normpath(os.path.join(STATIC, rel))
                 if os.path.commonpath([fp, STATIC]) != STATIC or not os.path.isfile(fp):
                     return self.send_json({"error": "not found"}, 404)
-                ctype = "application/javascript" if fp.endswith(".js") else "text/html; charset=utf-8"
+                ctype = _mt.guess_type(fp)[0] or "text/html; charset=utf-8"
+                if fp.endswith(".js") and ctype == "text/html; charset=utf-8": ctype = "application/javascript"
                 return self.serve_file(fp, ctype)
             if path == "/api/klines":
                 symbol = (qs.get("symbol") or ["BTCUSDT"])[0]
@@ -1705,6 +1742,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/sync/pull":  # Section 76 (M2)
                 _obj, _st = sync_pull((qs.get("key") or [""])[0])
                 return self.send_json(_obj, _st)
+            if path == "/api/perpdata":  # Section 81 (items 26-28)
+                return self.send_json(get_perpdata((qs.get("symbol") or ["BTCUSDT"])[0]))
             if path == "/api/screener":  # Section 77 (M3)
                 return self.send_json(get_screener())
             if path == "/health":

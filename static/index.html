@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#131722">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradeView">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 <title>BTC/USDT · TradeView</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232962ff'/><rect x='7' y='10' width='4' height='12' fill='%23fff'/><rect x='14' y='6' width='4' height='14' fill='%23fff'/><rect x='21' y='13' width='4' height='9' fill='%23fff'/></svg>">
 <script src="/static/lightweight-charts.js"></script>
@@ -925,8 +932,16 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
     <input id="searchInput" type="text" placeholder="Search symbol…" autocomplete="off" spellcheck="false" readonly>
   </div>
   <span id="symName">BTC/USDT</span>
-  <span id="symExch">—</span>
+  <span id="symExch">—</span><span id="srcBadge81" title="Data source: LIVE (Binance live) / DELAYED (Yahoo) / ARCHIVE (2010-2026 deep history)" style="margin-left:6px;font-size:10px;font-weight:700;border:1px solid;padding:1px 5px;border-radius:4px;vertical-align:middle">LIVE</span><span id="premChip81" title="Perp premium vs spot (Section 81)" style="display:none;margin-left:5px;font-size:11px;font-weight:700;vertical-align:middle"></span>
 
+  <span id="mktChips86" style="margin-left:6px;font-size:10px;color:var(--muted);white-space:nowrap" title="Market status — Crypto 24x7, NSE IST 9:15-15:30, FX sessions UTC (lite)">…</span>
+  <span id="sessCount86" style="margin-left:6px;font-size:10px;color:var(--muted);white-space:nowrap"></span>
+  <button class="tbtn" id="infoBtn86" title="Symbol Info (24h range, exchange, correlation)">ℹ️</button>
+  <button class="tbtn" id="tapeBtn86" title="Ticker tape on/off">📟</button>
+  <button class="tbtn" id="focusBtn87" title="Focus mode — topbar/watchlist chhupao (Esc se wapas)">⤢</button>
+  <button class="tbtn" id="themeBtn87" title="Light/Dark mode">☀️</button>
+  <button class="tbtn" id="compactBtn87" title="Compact topbar (chhote buttons)">⇅</button>
+  <button class="tbtn" id="installBtn87" title="App install karo (home screen)" style="display:none">📲</button><button class="tbtn" id="backupBtn88" title="Backup, Profile aur Data (Section 88)">💾</button><button class="tbtn" id="profileChip88" title="Profile / Backup kholo" style="display:none;font-weight:700">👤</button>
   <button class="tbtn circplus" id="compareBtn" title="Compare symbol (% overlay) — TradingView style">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
   </button>
@@ -943,7 +958,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
     <div id="tfMoreMenu" class="mini-menu">
       <button class="tf-btn wide" data-tf="3M" title="3 months">3M</button>
       <button class="tf-btn wide" data-tf="6M" title="6 months">6M</button>
-      <button class="tf-btn wide" data-tf="12M" title="12 months">12M</button>
+      <button class="tf-btn wide" data-tf="12M" title="12 months">12M</button><span id="favTf81" style="display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle"></span>
     </div>
   </div>
 
@@ -970,6 +985,16 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <option value="kagi">Kagi</option>
       <option value="pnf">Point &amp; Figure</option>
     </select>
+    <select id="multiLayoutSel" title="Multi-chart layout — 1 Pane / 2 Pane / 4 Grid (Section 78)" style="background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:6px;padding:4px 5px;font-size:12px;max-width:92px">
+      <option value="1">1 Pane</option>
+      <option value="2">2 Pane</option>
+      <option value="2v">2 Stack</option>
+      <option value="3">3 Pane</option>
+      <option value="4">4 Grid</option>
+    </select>
+    <button class="tbtn" id="pdfBtn78" title="Chart report — print / PDF (Section 79)" style="font-size:12px">PDF</button>
+    <button class="tbtn" id="mtfBtn81" title="MTF Dashboard — 15m/1h/4h/1D ek table me (Section 81)" style="font-size:12px">MTF</button>
+    <button class="tbtn" id="perpBtn81" title="Futures data — funding / OI / long-short (Section 81)" style="font-size:12px">Futures</button><button class="tbtn" id="paperChip85" style="display:none;font-weight:700" title="Paper P/L — click = Paper tab kholo">📄 Paper</button>
   </div>
 
   <div class="rel">
@@ -1016,6 +1041,21 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="mfi"> MFI (14) <span class="dot" style="background:#3949ab"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="obv"> OBV <span class="dot" style="background:#546e7a"></span></label>
       <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="cmf"> Chaikin MF (20) <span class="dot" style="background:#00897b"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="tsi"> TSI <span class="dot" style="background:#5c6bc0"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="uo"> Ultimate Oscillator <span class="dot" style="background:#00acc1"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="cmo"> CMO <span class="dot" style="background:#8e24aa"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="aroon"> Aroon <span class="dot" style="background:#fb8c00"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="custom1"> Visual Builder (Custom) <span class="dot" style="background:#ec407a"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="chaikin"> Chaikin Oscillator <span class="dot" style="background:#26a65b"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="ad"> A/D Line <span class="dot" style="background:#78909c"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="pvt"> PVT <span class="dot" style="background:#9ccc65"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="bbpct"> BB %B + Bandwidth <span class="dot" style="background:#7e57c2"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="divmark"> Divergence Marks <span class="dot" style="background:#ef5350"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="volprofile"> Volume Profile Lite <span class="dot" style="background:#2962ff"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="htfema"> HTF EMA (4H/D) <span class="dot" style="background:#2962ff"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="htfsma"> HTF SMA (4H/D) <span class="dot" style="background:#ff9800"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="htfrsi"> HTF RSI Pane <span class="dot" style="background:#ab47bc"></span></label>
+      <label class="ind-row"><input type="checkbox" class="ind-chk" data-ind="htfsr"> HTF S/R (Daily) <span class="dot" style="background:#ef5350"></span></label>
       <div class="ind-sec">Overlays</div>
       <button class="tbtn ind-overlay-btn" id="ictBtn" title="ICT / Smart Money Concepts overlay — FVG, Order Blocks, BOS/CHoCH, Killzones">ICT / SMC overlay</button>
       <button class="tbtn ind-overlay-btn" id="sessionsBtn" title="FX Market Sessions — London / New York / Tokyo / Sydney boxes, Opening Range &amp; Fibonacci (legend gear se customize karo)">FX Market Sessions</button>
@@ -1032,7 +1072,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
     <svg viewBox="0 0 24 24"><path d="M11 5v14L3.5 12zM21 5v14l-7.5-7z"/></svg>
     Replay
   </button>
-  <button class="tbtn" id="undoBtn" title="Undo (Ctrl+Z / ⌘Z)" style="font-size:17px">↩</button>
+  <button class="tbtn" id="undoBtn" title="Undo (Ctrl+Z / ⌘Z)" style="font-size:17px">↩</button><button class="tbtn" id="redoBtn87" title="Redo (Ctrl+Shift+Z)" style="font-size:17px">↪</button>
   <button class="tbtn" id="redoBtn" title="Redo (Ctrl+Y / ⌘⇧Z)" style="font-size:17px">↪</button>
 
   <div class="spacer"></div>
@@ -1160,7 +1200,44 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
   </nav>
 
   <div id="mainCol">
+  <div id="tape86"><div id="tapeTrack86"><span style="padding:0 12px;color:var(--muted);font-size:12px">Tape load ho raha hai…</span></div></div>
+  <div id="rotateHint87">📱 Chart ke liye phone landscape ghumao <button id="rotateX87" style="background:none;border:none;color:#fff;font-weight:700;cursor:pointer;font-size:13px">✕</button></div>
+  <button id="focusExit87">✕ Focus band karo</button>
+  <div id="mobBar87">
+    <button data-mob87="ind"><span>📊</span>Indicators</button>
+    <button data-mob87="alert"><span>🔔</span>Alert</button>
+    <button data-mob87="search"><span>🔍</span>Search</button>
+    <button data-mob87="shot"><span>📷</span>Shot</button>
+    <button data-mob87="watch"><span>👁</span>Watchlist</button>
+    <button data-mob87="settings"><span>⚙️</span>Settings</button>
+  </div>
   <main id="chartWrap">
+    <style>
+    .mpane78{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--border2);border-radius:8px;overflow:hidden;background:var(--bg)}
+    .mpane-head78{display:flex;gap:8px;align-items:center;padding:4px 8px;background:var(--panel2);border-bottom:1px solid var(--border2);flex:0 0 auto}
+    .mpane-sym78{background:none;border:none;color:var(--text);font-weight:700;font-size:13px;cursor:pointer;padding:2px 4px;white-space:nowrap}
+    .mpane-sym78:hover{color:#2962ff}
+    .mpane-tf78{background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:5px;font-size:11px;cursor:pointer;padding:2px 7px;white-space:nowrap}
+    .mpane-info78{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mpane-body78{flex:1;position:relative;min-height:0;min-width:0}
+    .msplit-v78{flex:0 0 8px;cursor:col-resize;touch-action:none}
+    .msplit-h78{flex:0 0 8px;cursor:row-resize;touch-action:none}
+    .msplit-v78:hover,.msplit-h78:hover{background:rgba(41,98,255,.45)}
+    .mpane-active78{outline:2px solid #2962ff;outline-offset:-2px}
+    .mpane-fs78{background:none;border:1px solid var(--border2);border-radius:5px;color:var(--text);cursor:pointer;font-size:12px;padding:2px 7px;white-space:nowrap}
+    .mpane-fs78:hover{color:#2962ff}
+    </style>
+    <div id="multiWrap78" style="display:none;position:absolute;inset:0;z-index:40;flex-direction:column;background:var(--bg)">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid var(--border2);background:var(--panel2);color:var(--text);font-size:12px;flex:0 0 auto">
+        <b>Multi-Chart</b>
+        <label style="display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" id="multiLock78" checked> Sync Lock (symbol/TF sab pane me)</label>
+        <label style="display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" id="multiCross78" checked> Crosshair + Range Sync</label>
+        <span id="multiStatus78" style="color:var(--muted)">Pane ke upar wale naam/TF par click karke badlo. Indicators/drawings/replay 1 Pane mode me milenge.</span>
+        <span style="flex:1"></span>
+        <button type="button" id="multiExit78" class="mbtn" style="padding:4px 10px">1 Pane par wapas</button>
+      </div>
+      <div id="multiGrid78" style="flex:1;display:flex;min-height:0;padding:8px;box-sizing:border-box"></div>
+    </div>
     <div id="chart"></div>
     <canvas id="drawLayer"></canvas>
     <div id="replayShade"></div>
@@ -1265,7 +1342,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
         <option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10" selected>10x</option><option value="20">20x</option><option value="50">50x</option>
       </select>
       <span id="replayTf">15m</span>
-      <span id="replayDate"></span>
+      <span id="replayDate"></span><span id="replayProg85" style="font-size:12px;color:var(--muted)"></span>
       <div class="rp-sep"></div>
       <button class="rbtn icon" id="replayBack" title="Peeche step karo">
         <svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM19 5v14L9.5 12z"/></svg>
@@ -1276,6 +1353,8 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <button class="rbtn icon" id="replayStep" title="Aage step karo">
         <svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM5 5v14l9.5-7z"/></svg>
       </button>
+      <button class="rbtn icon" id="replayLoop85" title="Loop ON: end par aakar wapas start se chalega">🔁</button>
+      <input type="datetime-local" id="replayJump85" title="Is date/time par jump karo (Enter dabao)" style="height:32px;background:#242935;border:1px solid #363a45;color:#d1d4dc;border-radius:6px;padding:0 6px;font-size:12px">
     </div>
     <div class="rp-spacer right">
       <button class="rbtn icon" id="replayCloseBtn" title="Replay band karo">✕</button>
@@ -1349,6 +1428,7 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
         <div class="bt-stats-wrap">
           <div id="btStats"><div class="bt-empty">Strategy select karke <b>Run Backtest</b> dabao — yahan Net Profit, Profit Factor, Max Drawdown, Win Rate jaisi TradingView wali report ayegi.</div></div>
         </div>
+        <div id="btExtra85"></div>
         <div class="bt-equity">
           <div class="bt-eq-title">Equity Curve <span id="btEqFinal"></span></div>
           <canvas id="btEquity"></canvas>
@@ -1368,7 +1448,13 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
           <div class="bt-field"><label>Quantity</label><input id="paperQty" type="number" value="1" step="any" min="0"></div>
           <div class="paper-btns"><button id="paperBuy" class="buybtn">Buy / Long</button><button id="paperSell" class="sellbtn">Sell / Short</button></div>
           <button id="paperClose" class="dp-btn">Close Position</button>
+          <button id="paperCloseAll85" class="dp-btn">Close All Positions</button>
+          <button id="paperCsv88" class="dp-btn">⬇ Paper Trades CSV</button>
           <button id="paperReset" class="dp-btn">Reset Paper Account</button>
+          <div class="bt-field" style="margin-top:8px"><label>🤖 Auto Paper Strategy (lite)</label>
+            <select id="paperAutoRule85" class="ctl"><option value="off">OFF — manual hi</option><option value="ema">EMA 9/21 Cross (auto buy/close)</option><option value="rsi">RSI kharido ≤30 / becho ≥70</option></select>
+          </div>
+          <p class="bt-note">Auto ON ho to har nayi candle par rule check hoga — paperQty utni hi qty lagegi. Sirf current symbol par.</p>
           <p class="bt-note">Ye nakli (paper) trading hai — asli paisa nahi lagta. Live price par trade hoga, P/L live update hoga, sab isi browser me save rahega.</p>
         </div>
         <div class="paper-stats">
@@ -1391,10 +1477,26 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <button class="side-tab" data-sidetab="objects">Objects</button>
     </div>
     <div id="sideWatchlist" style="display:flex;flex-direction:column;min-height:0;flex:1">
-    <div class="wl-head"><h3>Watchlist</h3><span id="wlCount"></span></div>
+    <div class="wl-head"><h3>Watchlist</h3><span id="wlCount"></span><button id="wlRefresh88" title="Prices abhi refresh karo" style="margin-left:auto;background:none;border:1px solid var(--border2);border-radius:6px;color:var(--text);cursor:pointer;font-size:13px;padding:2px 8px">↻</button></div>
     <div class="wl-add">
       <input id="wlInput" type="text" placeholder="Symbol add karo (e.g. SOLUSDT)" spellcheck="false">
       <button id="wlAdd">+</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;padding:6px 8px 0;flex-wrap:wrap">
+      <select id="wlGroup84" title="Watchlist group (folder) badlo" style="flex:1;min-width:90px;padding:5px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);font-size:12px"></select>
+      <button type="button" id="wlGroupNew84" title="Nayi group banao" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);cursor:pointer;font-size:12px">＋ Group</button>
+      <button type="button" id="wlGroupDel84" title="Abhi wali group delete karo (Default nahi delete hoti)" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);cursor:pointer;font-size:12px">🗑</button>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;padding:6px 8px 0">
+      <input id="wlSearch84" type="text" placeholder="Watchlist me filter…" autocomplete="off" style="flex:1;min-width:0;padding:5px 7px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);font-size:12px">
+      <select id="wlSort84" title="List ka order" style="padding:5px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);font-size:12px">
+        <option value="manual">Manual order</option><option value="pctDesc">% ↓ zyada pehle</option><option value="pctAsc">% ↑ kam pehle</option><option value="az">A–Z</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:5px;padding:6px 8px 2px">
+      <button type="button" id="wlExport84" title="Is group ki list file me download karo" style="flex:1;padding:4px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);cursor:pointer;font-size:12px">⬇ Export</button>
+      <button type="button" id="wlImport84" title="Watchlist file (.json/.csv/.txt) import karo — symbols is group me merge honge" style="flex:1;padding:4px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);cursor:pointer;font-size:12px">⬆ Import</button>
+      <input type="file" id="wlImportFile84" accept=".json,.csv,.txt" style="display:none">
     </div>
     <div class="wl-cols"><span>Symbol</span><span class="r">Price / Chg%</span><span></span></div>
     <div id="wlRows"></div>
@@ -1660,10 +1762,39 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
   <div class="modal">
     <h3>Price Alert</h3>
     <div class="sub" id="alertSub">Alert lagao — price touch hote hi notification milega</div>
-    <div class="frow"><label>Condition</label>
+    <div class="frow" id="aRowPriceCond83"><label>Condition</label>
       <select id="alertCondSel" class="ctl"><option value="above">Price upar jaye (Above)</option><option value="below">Price neeche jaye (Below)</option></select>
     </div>
-    <div class="frow"><label>Price</label><input type="number" id="alertPriceInput" step="any"></div>
+    <div class="frow" id="aRowPrice83"><label>Price</label><input type="number" id="alertPriceInput" step="any"></div>
+    <div class="frow"><label>Type / Shart</label>
+      <select id="alertKind83" class="ctl"><option value="price">💲 Sirf Price</option><option value="rsi">📊 RSI Level</option><option value="pct">% Move (kuch minutes me)</option><option value="drawing">✏️ Drawing Line (hline/trend)</option></select>
+    </div>
+    <div class="frow" id="aRowRsi83" style="display:none"><label>RSI</label>
+      <select id="alertRsiOp83" class="ctl" style="width:auto"><option value="above">≥ upar jaye</option><option value="below">≤ neeche jaye</option></select>
+      <input type="number" id="alertRsiVal83" step="any" min="0" max="100" value="30" style="width:80px">
+    </div>
+    <div class="frow" id="aRowPct83" style="display:none"><label>Move</label>
+      <input type="number" id="alertPctVal83" step="any" min="0" value="2" style="width:70px"><span>% chal gaya in</span>
+      <select id="alertPctMins83" class="ctl" style="width:auto"><option value="15">15 min</option><option value="60">1 ghanta</option><option value="240">4 ghante</option><option value="1440" selected>1 din</option></select>
+    </div>
+    <div class="frow" id="aRowDraw83" style="display:none"><label>Line</label>
+      <select id="alertDrawSel83" class="ctl"></select>
+    </div>
+    <div class="frow" id="aRowCond2_83"><label>Dusri shart</label>
+      <input type="checkbox" id="alertCond2Chk83"><span>RSI bhi</span>
+      <select id="alertCond2Op83" class="ctl" style="width:auto"><option value="above">≥</option><option value="below">≤</option></select>
+      <input type="number" id="alertCond2Val83" step="any" min="0" max="100" value="30" style="width:70px">
+      <select id="alertLogic83" class="ctl" style="width:auto"><option value="and">AND (dono)</option><option value="or">OR (koi ek)</option></select>
+    </div>
+    <div class="frow"><label>Options</label>
+      <input type="checkbox" id="alertRepeat83"><span title="Alert bajne ke baad bhi rahega — price wapas dusri side jaye tab dobara bajega">🔁 Repeat</span>
+      <select id="alertExpire83" class="ctl" style="width:auto"><option value="never">Kabhi expire nahi</option><option value="1d">1 din baad expire</option><option value="1w">1 hafta baad expire</option></select>
+    </div>
+    <div class="frow"><label>Sound</label>
+      <select id="alertSoundSel83" class="ctl" style="width:auto"><option value="beep">Beep</option><option value="double">Double Beep</option><option value="chime">Chime 🎶</option><option value="silent">Silent 🔇</option></select>
+      <input type="checkbox" id="alertNotif83" checked><span>Browser notification</span>
+      <button class="mbtn" id="alertTest83" type="button">🔔 Test</button>
+    </div>
     <div class="mbtns"><button class="mbtn" data-close="alertModal">Cancel</button><button class="mbtn primary" id="alertAddBtn">Alert Lagao</button></div>
   </div>
 </div>
@@ -1680,6 +1811,92 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
     <div class="mbtns"><span class="sub" id="indSetHint" style="margin:0"></span><span style="flex:1"></span><select id="indSetDefaultsSel" class="mbtn" style="display:none" title="Defaults"><option value="">Defaults</option><option value="default">Default settings</option></select><button type="button" class="mbtn" id="indSetCancel" style="display:none">Cancel</button><button type="button" class="mbtn" id="indSetReset">Reset defaults</button><button type="button" class="mbtn primary" id="indSetDone" data-close="indSettingsModal">Done</button><button type="button" class="mbtn" id="indSetPin" style="display:none" title="Pin panel — bahar click karne se band nahi hoga">📌</button><button type="button" class="mbtn" id="indSetCloseX" style="display:none" data-close="indSettingsModal" title="Close">✕</button></div>
   </div>
 </div>
+<div class="modal-back" id="mtfModal81">
+  <div class="modal" style="width:min(720px,95vw)">
+    <h3>🕐 MTF Dashboard</h3>
+    <div class="indset-note" style="line-height:1.6">Har symbol ka **trend (EMA50 ke upar/neeche)** + **RSI(14)** chaar timeframes par. Cell par click nahi hota — ye sirf ek-nazar overview hai; chart kholne ke liye symbol select karo (main chart par).</div>
+    <div style="overflow:auto;border:1px solid var(--border2);border-radius:9px;margin-top:10px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr><th style="text-align:left;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--border2)">Symbol</th><th style="padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--border2)">15m</th><th style="padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--border2)">1h</th><th style="padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--border2)">4h</th><th style="padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--border2)">1D</th></tr></thead>
+        <tbody id="mtfTbody81"><tr><td colspan="5" style="padding:14px;color:var(--muted)">Data aa raha hai…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="indset-note" id="mtfStatus81" style="margin-top:8px">Status: —</div>
+    <div class="mbtns" style="flex-wrap:wrap;gap:8px">
+      <button type="button" class="mbtn" id="mtfRefresh81">↻ Refresh</button>
+      <span style="flex:1"></span><button type="button" class="mbtn" data-close="mtfModal81">Band karo</button>
+    </div>
+  </div>
+</div>
+<div class="modal-back" id="perpModal81">
+  <div class="modal" style="width:min(460px,95vw)">
+    <h3>⚡ Futures Data <span style="font-size:12px;color:var(--muted)">(current symbol ka perp)</span></h3>
+    <div class="indset-note" style="line-height:1.6">Binance Futures public API se: funding rate, mark price, premium, open interest, long/short ratio. Symbol ka base (jaise BTC) usi ka USDT perp use hota hai.</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px">
+      <tr><td style="padding:7px 10px;border:1px solid var(--border2);background:var(--panel2)">Funding Rate</td><td id="perpFund81" style="padding:7px 10px;border:1px solid var(--border2);font-weight:700">—</td></tr>
+      <tr><td style="padding:7px 10px;border:1px solid var(--border2);background:var(--panel2)">Mark Price</td><td id="perpMark81" style="padding:7px 10px;border:1px solid var(--border2);font-weight:700">—</td></tr>
+      <tr><td style="padding:7px 10px;border:1px solid var(--border2);background:var(--panel2)">Premium (Mark vs Index)</td><td id="perpPrem81" style="padding:7px 10px;border:1px solid var(--border2);font-weight:700">—</td></tr>
+      <tr><td style="padding:7px 10px;border:1px solid var(--border2);background:var(--panel2)">Open Interest</td><td id="perpOi81" style="padding:7px 10px;border:1px solid var(--border2);font-weight:700">—</td></tr>
+      <tr><td style="padding:7px 10px;border:1px solid var(--border2);background:var(--panel2)">Long/Short Ratio</td><td id="perpLs81" style="padding:7px 10px;border:1px solid var(--border2);font-weight:700">—</td></tr>
+    </table>
+    <div class="indset-note" id="perpStatus81" style="margin-top:8px">Status: —</div>
+    <div class="mbtns" style="flex-wrap:wrap;gap:8px">
+      <button type="button" class="mbtn" id="perpRefresh81">↻ Refresh</button>
+      <span style="flex:1"></span><button type="button" class="mbtn" data-close="perpModal81">Band karo</button>
+    </div>
+  </div>
+</div>
+<div class="modal-back" id="backupModal88">
+  <div class="modal" style="width:min(540px,94vw)">
+    <h3>💾 Backup, Profile aur Data</h3>
+    <div class="sub">Saara data (settings, watchlist, drawings, alerts, paper) isi browser me save hota hai — backup file bana kar rakho, browser data saaf hua to wapas aa jayega.</div>
+    <div style="border:1px solid var(--border2);border-radius:9px;padding:10px 12px;margin:8px 0">
+      <b>👤 Profile (lite login)</b>
+      <div class="frow" style="margin-top:6px"><label>Naam</label><input type="text" id="profName88" placeholder="Jaise: Shahid Trader" maxlength="24" style="flex:1"><button type="button" class="mbtn" id="profSave88">Save</button></div>
+      <div class="frow"><label>PIN Lock</label><input type="password" id="pinNew88" inputmode="numeric" maxlength="6" placeholder="4-6 digit PIN" style="width:130px"><button type="button" class="mbtn" id="pinSet88">PIN set karo</button><button type="button" class="mbtn" id="pinLockNow88">🔒 Lock now</button></div>
+      <div class="indset-note">Lite lock hai — asli server login nahi (data sirf is browser me hai, isliye PIN sirf kholne se rokta hai). PIN backup me shaamil nahi hota.</div>
+    </div>
+    <div style="border:1px solid var(--border2);border-radius:9px;padding:10px 12px;margin:8px 0">
+      <b>🗂 Poora Backup (JSON)</b>
+      <div class="indset-note" id="backupInfo88" style="margin:6px 0">—</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="mbtn primary" id="backupNew88">⬇ Backup download</button>
+        <button type="button" class="mbtn" id="backupRestoreBtn88">⬆ Restore file se</button>
+        <input type="file" id="backupFile88" accept=".json" style="display:none">
+      </div>
+      <div class="indset-note" style="margin-top:6px">Restore = file ke saare settings is browser me overwrite honge (2-step confirm, phir page reload).</div>
+    </div>
+    <div style="border:1px solid var(--border2);border-radius:9px;padding:10px 12px;margin:8px 0">
+      <b>📤 Quick Exports</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="mbtn" id="chartCsv88">📊 Chart data CSV</button>
+        <button type="button" class="mbtn" id="drawExport88">✏️ Drawings JSON</button>
+      </div>
+      <div class="indset-note" style="margin-top:6px">Chart CSV = abhi loaded candles (time, OHLC, volume). Drawings JSON = is symbol ki saari drawings.</div>
+    </div>
+    <div class="mbtns"><span style="flex:1"></span><button class="mbtn" data-close="backupModal88">Band karo</button></div>
+  </div>
+</div>
+
+<div class="modal-back" id="infoModal86">
+  <div class="modal" style="width:min(480px,94vw)">
+    <h3>ℹ️ Symbol Info</h3>
+    <div class="sub" id="infoSub86">—</div>
+    <div id="infoBody86" style="font-size:13px;line-height:1.9"></div>
+    <div style="margin-top:6px">
+      <div class="mut" style="font-size:12px">Price 24h low–high range me kahan hai?</div>
+      <div id="infoGauge86" style="position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#dc2626,#d97706,#16a34a);margin:4px 0 2px"></div>
+      <div class="mut" id="infoGaugeTxt86" style="font-size:12px">—</div>
+    </div>
+    <div class="frow" style="margin-top:10px"><label>Correlation</label>
+      <input type="text" id="corrSym86" value="BTCUSDT" style="width:130px;text-transform:uppercase" placeholder="Dusra symbol">
+      <button type="button" class="mbtn" id="corrBtn86">📐 Correlation</button>
+    </div>
+    <div class="indset-note" id="corrOut86">Current symbol vs dusra symbol — same TF par loaded window ke returns ka Pearson correlation.</div>
+    <div class="mbtns"><span style="flex:1"></span><button class="mbtn" data-close="infoModal86">Band karo</button></div>
+  </div>
+</div>
+
 <div class="modal-back" id="screenerModal">
   <div class="modal" style="width:min(900px,96vw)">
     <h3>📊 Screener <span style="font-size:12px;color:var(--muted)">(lite)</span></h3>
@@ -1697,11 +1914,17 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
       <button type="button" class="mbtn" id="scrRefreshBtn">↻ Refresh</button>
       <span class="indset-note" id="scrUpdated">Updated: —</span>
     </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
+      <span style="font-size:12px;color:var(--muted)">⭐ Presets:</span>
+      <span id="scrPresets84" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span>
+      <button type="button" class="mbtn" id="scrPresetSave84" title="Abhi wali search+filter ko naam dekar save karo">💾 Preset save</button>
+      <button type="button" class="mbtn" id="scrAddAll84" title="Jo rows abhi dikh rahi hain un sabko watchlist me add karo">＋ Filtered sab Watchlist me</button>
+    </div>
     <div style="max-height:52vh;overflow:auto;border:1px solid var(--border2);border-radius:9px">
       <table id="scrTable" style="width:100%;border-collapse:collapse;font-size:13px">
         <thead><tr id="scrHeadRow">
           <th data-k="symbol">Symbol</th><th data-k="price">Price</th><th data-k="changePct">24h %</th>
-          <th data-k="quoteVolume">Volume</th><th data-k="rsi">RSI(14) 1h</th><th data-k="ma20">MA20 1h</th><th>Signal</th>
+          <th data-k="quoteVolume">Volume</th><th data-k="rsi">RSI(14) 1h</th><th data-k="ma20">MA20 1h</th><th data-k="distMA">MA se %</th><th>Signal</th>
         </tr></thead>
         <tbody id="scrTbody"><tr><td colspan="7" style="padding:14px;color:var(--muted)">Data load ho raha hai…</td></tr></tbody>
       </table>
@@ -1852,8 +2075,18 @@ body.pane-btns-mouseover62 #chartWrap:not(.cs-hover62) .ind-lacts{display:none}
 <div id="shotMenu" role="menu">
   <div class="ctx-item" data-shot="download"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>Download PNG</div>
   <div class="ctx-item" data-shot="copy"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy image to clipboard</div>
+  <div class="ctx-item" data-shot="drawings">✏️ Download — drawings ke saath PNG</div>
 </div>
 
+<div id="lock88" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,12,16,.94);backdrop-filter:blur(6px);align-items:center;justify-content:center">
+  <div style="text-align:center;color:#d1d4dc;max-width:320px;padding:20px">
+    <div style="font-size:42px">🔒</div>
+    <h3 style="margin:8px 0 4px">TradeView Lock hai</h3>
+    <div style="color:#9aa0ad;font-size:13px;margin-bottom:12px" id="lockWho88">PIN daalo kholne ke liye</div>
+    <input type="password" id="lockPin88" inputmode="numeric" maxlength="6" placeholder="PIN" style="width:100%;text-align:center;font-size:20px;letter-spacing:8px;padding:10px;border-radius:9px;border:1px solid #363a45;background:#171a22;color:#fff">
+    <button id="lockGo88" class="mbtn primary" style="margin-top:12px;width:100%">🔓 Unlock</button>
+  </div>
+</div>
 <div id="toasts"></div>
 
 <script>
@@ -2309,6 +2542,16 @@ function updatePaneMargins() {
   if (state.indicators.mfi) panes.push(["mfi", 0.16]);
   if (state.indicators.obv) panes.push(["obv", 0.13]);
   if (state.indicators.cmf) panes.push(["cmf", 0.13]);
+  if (state.indicators.tsi) panes.push(["tsi", 0.16]); // Section 80
+  if (state.indicators.uo) panes.push(["uo", 0.16]);
+  if (state.indicators.cmo) panes.push(["cmo", 0.16]);
+  if (state.indicators.aroon) panes.push(["aroon", 0.16]);
+  if (state.indicators.custom1) panes.push(["custom1", 0.16]);
+  if (state.indicators.chaikin) panes.push(["chaikin", 0.13]);
+  if (state.indicators.ad) panes.push(["ad", 0.13]);
+  if (state.indicators.pvt) panes.push(["pvt", 0.13]);
+  if (state.indicators.bbpct) panes.push(["bbpct", 0.16]);
+  if (state.indicators.htfrsi) panes.push(["htfrsi", 0.16]); // Section 81
   let offset = 0.015;
   const assign = {};
   [...panes].reverse().forEach(([id, h]) => { assign[id] = {top: 1-(offset+h), bottom: offset}; offset += h; });
@@ -2416,6 +2659,9 @@ function stochCalc(cs, p=14) {
 
 function addIndicators() {
   rsiSeries61 = stochSeries61 = atrSeries61 = null; // Section 61
+  try { if (mainSeries) mainSeries.setMarkers([]); } catch(e){} // Section 80: divergence markers har rebuild par reset (neeche se re-add)
+  vpOn80 = false; if (vpLayer80) vpLayer80.style.display = "none"; // Section 80
+  try { htfSrLines81.forEach(l => { try { mainSeries.removePriceLine(l); } catch(e){} }); htfSrLines81.length = 0; } catch(e){} // Section 81
   const vals = closes(); if (!vals.length) return;
   const ind = { ...(state.indicators || {}) }; IND_LEGEND_KEYS.forEach(k => { if (indHidden(k)) ind[k] = false; }); const c = pal();
   const addLine = (data, opts) => { const s = chart.addLineSeries(opts); s.setData(data); indicatorSeries.push(s); return s; };
@@ -2513,6 +2759,51 @@ function addIndicators() {
   if (ind.obv) addLine(lineData(obvCalc(state.candles)), {color:indCol("obv","#546e7a"), lineWidth:indWid("obv",1), priceScaleId:"obv", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false, priceFormat:{type:"volume"}});
   if (ind.cmf) { const s = addLine(lineData(cmfCalc(state.candles, indParam("cmf","period",20))), {color:indCol("cmf","#00897b"), lineWidth:indWid("cmf",1), priceScaleId:"cmf", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false, priceFormat:{type:"price", precision:2, minMove:0.01}});
     [0.1,-0.1].forEach(p => s.createPriceLine({price:p, color:"rgba(150,150,160,0.45)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""})); }
+  if (ind.tsi) { const t = tsiCalc(state.candles, indParam("tsi","fast",25), indParam("tsi","slow",13), indParam("tsi","signal",13));
+    addLine(lineData(t.line), {color:indCol("tsi","#5c6bc0"), lineWidth:indWid("tsi",1), priceScaleId:"tsi", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+    addLine(lineData(t.signal), {color:"#ef5350", lineWidth:1, priceScaleId:"tsi", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false}); }
+  if (ind.uo) { const s = addLine(lineData(uoCalc(state.candles, indParam("uo","w1",4), indParam("uo","w2",7), indParam("uo","w3",28))), {color:indCol("uo","#00acc1"), lineWidth:indWid("uo",1), priceScaleId:"uo", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+    [70,30].forEach(p => s.createPriceLine({price:p, color:"rgba(150,150,160,0.55)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""})); }
+  if (ind.cmo) { const s = addLine(lineData(cmoCalc(state.candles, indParam("cmo","period",14))), {color:indCol("cmo","#8e24aa"), lineWidth:indWid("cmo",1), priceScaleId:"cmo", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+    s.createPriceLine({price:0, color:"rgba(150,150,160,0.55)", lineStyle:2, lineWidth:1, axisLabelVisible:true, title:""}); }
+  if (ind.aroon) { const ar = aroonCalc(state.candles, indParam("aroon","period",14));
+    addLine(lineData(ar.up), {color:indCol("aroon","#fb8c00"), lineWidth:indWid("aroon",1), priceScaleId:"aroon", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+    addLine(lineData(ar.dn), {color:"#ef5350", lineWidth:1, priceScaleId:"aroon", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false}); }
+  if (ind.custom1) addLine(lineData(custom1Calc(state.candles, indParam("custom1","mode",0), indParam("custom1","len",14), indParam("custom1","smooth",1), indParam("custom1","slen",9))), {color:indCol("custom1","#ec407a"), lineWidth:indWid("custom1",1), priceScaleId:"custom1", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.chaikin) addLine(lineData(chaikinCalc(state.candles, indParam("chaikin","fast",3), indParam("chaikin","slow",10))), {color:indCol("chaikin","#26a65b"), lineWidth:indWid("chaikin",1), priceScaleId:"chaikin", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.ad) addLine(lineData(adLineCalc(state.candles)), {color:indCol("ad","#78909c"), lineWidth:indWid("ad",1), priceScaleId:"ad", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.pvt) addLine(lineData(pvtCalc(state.candles)), {color:indCol("pvt","#9ccc65"), lineWidth:indWid("pvt",1), priceScaleId:"pvt", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.bbpct) { const bp = bbpctCalc(vals, indParam("bbpct","period",20), indParam("bbpct","mult",2));
+    addLine(lineData(bp.map(x => x ? x.pct : null)), {color:indCol("bbpct","#7e57c2"), lineWidth:indWid("bbpct",1), priceScaleId:"bbpct", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+    addLine(lineData(bp.map(x => x ? x.bw : null)), {color:"#ef5350", lineWidth:1, priceScaleId:"bbpct", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false}); }
+  if (ind.divmark) { try { mainSeries.setMarkers(divMarkers80(state.candles, vals, indParam("divmark","rsiLen",14), indParam("divmark","pivot",5))); } catch(e){} }
+  if (ind.volprofile) { vpOn80 = true; const lv80 = vpEnsureLayer80(); if (lv80) lv80.style.display = "";
+    if (!vpSubscribed80) { vpSubscribed80 = true;
+      try { chart.timeScale().subscribeVisibleTimeRangeChange(() => vpSchedule80()); } catch(e){}
+      try { new ResizeObserver(() => vpSchedule80()).observe($("chartWrap")); } catch(e){} }
+    vpSchedule80(); }
+  if (ind.htfema || ind.htfsma || ind.htfrsi || ind.htfsr) { const tfStrs81 = new Set();
+    if (ind.htfema) tfStrs81.add(htfStr81(indParam("htfema", "tfMin", 240)));
+    if (ind.htfsma) tfStrs81.add(htfStr81(indParam("htfsma", "tfMin", 240)));
+    if (ind.htfrsi) tfStrs81.add(htfStr81(indParam("htfrsi", "tfMin", 240)));
+    if (ind.htfsr) tfStrs81.add("1d");
+    tfStrs81.forEach(t => ensureHtf81(t)); }
+  if (ind.htfema) addLine(lineData(htfAligned81(htfStr81(indParam("htfema","tfMin",240)), "ema", indParam("htfema","len",50))), {color:indCol("htfema","#2962ff"), lineWidth:indWid("htfema",1), priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.htfsma) addLine(lineData(htfAligned81(htfStr81(indParam("htfsma","tfMin",240)), "sma", indParam("htfsma","len",50))), {color:indCol("htfsma","#ff9800"), lineWidth:indWid("htfsma",1), priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.htfrsi) addLine(lineData(htfAligned81(htfStr81(indParam("htfrsi","tfMin",240)), "rsi", indParam("htfrsi","len",14))), {color:indCol("htfrsi","#ab47bc"), lineWidth:indWid("htfrsi",1), priceScaleId:"htfrsi", priceLineVisible:false, lastValueVisible:csEffective().indFinValue!==false, crosshairMarkerVisible:false});
+  if (ind.htfsr) { const hc81 = htfCache81[state.symbol + "|1d"];
+    if (hc81 && hc81.length > 35) { const lb81 = Math.min(hc81.length, Math.max(20, parseInt(indParam("htfsr","days",120), 10) || 120));
+      const win81 = hc81.slice(-lb81); const piv81 = 5; const highs81 = [], lows81 = [];
+      for (let i2 = piv81; i2 < win81.length - piv81; i2++) { let isH = true, isL = true;
+        for (let j2 = 1; j2 <= piv81; j2++) { if (win81[i2].high < win81[i2-j2].high || win81[i2].high < win81[i2+j2].high) isH = false;
+          if (win81[i2].low > win81[i2-j2].low || win81[i2].low > win81[i2+j2].low) isL = false; }
+        if (isH) highs81.push(win81[i2].high); if (isL) lows81.push(win81[i2].low); }
+      const cur81 = vals[vals.length - 1] || 0;
+      const pick81 = (arr, nn) => { const sorted = arr.slice().sort((a, b) => Math.abs(a - cur81) - Math.abs(b - cur81)); const out = [];
+        sorted.forEach(p => { if (out.length < nn && !out.some(q => Math.abs(q - p) / p < 0.003)) out.push(p); }); return out; };
+      pick81(highs81, 3).forEach(p => { try { htfSrLines81.push(mainSeries.createPriceLine({price: p, color: "#ef5350", lineStyle: 2, lineWidth: 1, title: "D-H", axisLabelVisible: true})); } catch(e){} });
+      pick81(lows81, 3).forEach(p => { try { htfSrLines81.push(mainSeries.createPriceLine({price: p, color: "#26a69a", lineStyle: 1, lineWidth: 1, title: "D-L", axisLabelVisible: true})); } catch(e){} });
+    } }
   if (ind.atr) {
     const lp = vals[vals.length-1] || 0;
     const pfa = {type:"price", precision: Math.min(8, Math.max(2, (fmt(lp).split(".")[1] || "").length)), minMove: 0.01};
@@ -2631,7 +2922,197 @@ function updateCountdown() {
 }
 
 /* ================= Indicator Legend (Status Line) — Section 48 ================= */
-const IND_LEGEND_KEYS = ["volume","sma20","sma50","sma200","ema20","ema50","ema100","ema9","ema200","vwap","supertrend","psar","bb","rsi","macd","stoch","atr","wma","hma","dema","tema","vwma","ichimoku","donchian","keltner","adx","cci","willr","roc","mom","ao","stochrsi","mfi","obv","cmf","ict","sessions","shahid"];
+/* ---------- Section 80 (items 11-20): TSI/UO/CMO/Aroon/Visual Builder/Chaikin/AD/PVT/BB%B + Divergence + VP-lite ---------- */
+function tsiCalc(cs, fast=25, slow=13, sig=13) { const cl = cs.map(c => c.close); const n = cl.length;
+  const d = new Array(n).fill(0), ad = new Array(n).fill(0);
+  for (let i = 1; i < n; i++) { const ch = cl[i] - cl[i-1]; d[i] = ch; ad[i] = Math.abs(ch); }
+  const ed = emaCalc(d, fast), ea = emaCalc(ad, fast);
+  const line = cl.map((_, i) => (ed[i] != null && ea[i] != null) ? (ea[i] === 0 ? 0 : 100 * ed[i] / ea[i]) : null);
+  const signal = emaCalc(line.map(v => v == null ? 0 : v), sig).map((v, i) => line[i] == null ? null : v);
+  return {line, signal}; }
+function uoCalc(cs, w1=4, w2=7, w3=28) { const n = cs.length; const mf = new Array(n).fill(0), vf = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) { const c = cs[i]; const hl = c.high - c.low;
+    mf[i] = hl === 0 ? 0 : (((c.close - c.low) - (c.high - c.close)) / hl) * (c.volume || 0); vf[i] = c.volume || 0; }
+  const sum = (a, i, w) => { let s = 0; for (let j = Math.max(0, i - w + 1); j <= i; j++) s += a[j] || 0; return s; };
+  return cs.map((_, i) => { if (i < w3 - 1) return null; const a1 = sum(mf,i,w1), v1 = sum(vf,i,w1), a2 = sum(mf,i,w2), v2 = sum(vf,i,w2), a3 = sum(mf,i,w3), v3 = sum(vf,i,w3);
+    if (!v1 || !v2 || !v3) return null; return 100 * (4 * (a1/v1) + 2 * (a2/v2) + (a3/v3)) / 7; }); }
+function cmoCalc(cs, p=14) { const out = new Array(cs.length).fill(null);
+  for (let i = p; i < cs.length; i++) { let up = 0, dn = 0;
+    for (let j = i - p + 1; j <= i; j++) { const ch = cs[j].close - cs[j-1].close; if (ch > 0) up += ch; else dn -= ch; }
+    out[i] = (up + dn) === 0 ? 0 : 100 * (up - dn) / (up + dn); } return out; }
+function aroonCalc(cs, p=14) { const up = new Array(cs.length).fill(null), dn = new Array(cs.length).fill(null);
+  for (let i = p; i < cs.length; i++) { let hi = -Infinity, lo = Infinity, hiI = i, loI = i;
+    for (let j = i - p; j <= i; j++) { if (cs[j].high > hi) { hi = cs[j].high; hiI = j; } if (cs[j].low < lo) { lo = cs[j].low; loI = j; } }
+    up[i] = 100 * (p - (i - hiI)) / p; dn[i] = 100 * (p - (i - loI)) / p; } return {up, dn}; }
+function adLineCalc(cs) { const out = new Array(cs.length).fill(null); let a = 0;
+  for (let i = 0; i < cs.length; i++) { const c = cs[i]; const hl = c.high - c.low;
+    a += hl === 0 ? 0 : (((c.close - c.low) - (c.high - c.close)) / hl) * (c.volume || 0); out[i] = a; } return out; }
+function chaikinCalc(cs, f=3, s=10) { const ad = adLineCalc(cs); const ef = emaCalc(ad, f), es = emaCalc(ad, s);
+  return ad.map((_, i) => (ef[i] != null && es[i] != null) ? ef[i] - es[i] : null); }
+function pvtCalc(cs) { const out = new Array(cs.length).fill(null); let a = 0;
+  for (let i = 0; i < cs.length; i++) { if (i > 0 && cs[i-1].close) a += (cs[i].volume || 0) * (cs[i].close - cs[i-1].close) / cs[i-1].close; out[i] = a; } return out; }
+function bbpctCalc(vals, p=20, mult=2) { const b = bbCalc(vals, p, mult);
+  return vals.map((v, i) => { if (b.up[i] == null || b.lo[i] == null || b.up[i] === b.lo[i]) return null;
+    return {pct: 100 * (v - b.lo[i]) / (b.up[i] - b.lo[i]), bw: b.mid[i] ? 100 * (b.up[i] - b.lo[i]) / b.mid[i] : null}; }); }
+function custom1Calc(cs, mode=0, len=14, smooth=1, slen=9) { const vals2 = cs.map(c => c.close);
+  let base;
+  if (mode === 1) base = rsiCalc(vals2, Math.max(2, len || 14));
+  else if (mode === 2) { const ef = emaCalc(vals2, 12), es = emaCalc(vals2, 26);
+    base = vals2.map((_, i) => (ef[i] != null && es[i] != null) ? ef[i] - es[i] : null); }
+  else base = vals2.slice();
+  const filled = base.slice(); let last = null;
+  for (let i = 0; i < filled.length; i++) { if (filled[i] != null) last = filled[i]; else if (last != null) filled[i] = last; }
+  let sm;
+  if (smooth === 2) sm = emaCalc(filled, Math.max(1, slen || 9));
+  else if (smooth === 1) sm = smaCalc(filled, Math.max(1, slen || 9));
+  else sm = filled;
+  return base.map((v, i) => v == null ? null : sm[i]); }
+function divMarkers80(cs, vals, rsiLen=14, piv=5) { const rsi = rsiCalc(vals, Math.max(2, rsiLen || 14));
+  const isHi = i => { for (let j = 1; j <= piv; j++) { if (i - j < 0 || i + j >= cs.length) return false;
+    if (cs[i].high < cs[i-j].high || cs[i].high < cs[i+j].high) return false; } return true; };
+  const isLo = i => { for (let j = 1; j <= piv; j++) { if (i - j < 0 || i + j >= cs.length) return false;
+    if (cs[i].low > cs[i-j].low || cs[i].low > cs[i+j].low) return false; } return true; };
+  const marks = []; let lastHi = -1, lastLo = -1, lastHiRsi = null, lastLoRsi = null;
+  for (let i = piv; i < cs.length - piv; i++) { if (rsi[i] == null) continue;
+    if (isHi(i)) { if (lastHi >= 0 && cs[i].high > cs[lastHi].high && rsi[i] < lastHiRsi)
+      marks.push({time: cs[i].time, position: "aboveBar", shape: "arrowDown", color: "#ef5350", text: "Div"});
+      lastHi = i; lastHiRsi = rsi[i]; }
+    if (isLo(i)) { if (lastLo >= 0 && cs[i].low < cs[lastLo].low && rsi[i] > lastLoRsi)
+      marks.push({time: cs[i].time, position: "belowBar", shape: "arrowUp", color: "#26a69a", text: "Div"});
+      lastLo = i; lastLoRsi = rsi[i]; } }
+  return marks.slice(-12); }
+let vpLayer80 = null, vpOn80 = false, vpSubscribed80 = false;
+const vp80 = {_raf: null};
+function vpEnsureLayer80() { if (vpLayer80) return vpLayer80;
+  const cv = document.createElement("canvas"); cv.id = "vpLayer80";
+  cv.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:6";
+  const dl = $("drawLayer");
+  if (dl && dl.parentNode) dl.parentNode.insertBefore(cv, dl.nextSibling); else $("chartWrap").appendChild(cv);
+  vpLayer80 = cv; return cv; }
+function vpCompute80(range) { const csAll = state.candles || []; if (!csAll.length) return null;
+  const rows = Math.max(8, Math.min(48, parseInt(indParam("volprofile", "rows", 24), 10) || 24));
+  const vaPct = Math.max(10, Math.min(95, parseFloat(indParam("volprofile", "vaPct", 70)) || 70));
+  let cs = csAll;
+  if (range && range.from != null) cs = csAll.filter(c => c.time >= range.from && c.time <= range.to);
+  if (cs.length < 10) cs = csAll.slice(-300);
+  let hi = -Infinity, lo = Infinity;
+  cs.forEach(c => { hi = Math.max(hi, c.high); lo = Math.min(lo, c.low); });
+  if (!isFinite(hi) || hi <= lo) return null;
+  const bins = new Array(rows).fill(0); const step = (hi - lo) / rows;
+  cs.forEach(c => { const v = c.volume || 0; if (!v) return; const mid = (c.high + c.low) / 2;
+    let b = Math.floor((mid - lo) / step); if (b >= rows) b = rows - 1; if (b < 0) b = 0; bins[b] += v; });
+  const priceOf = b => lo + step * (b + 0.5);
+  let poc = 0; bins.forEach((v, i) => { if (v > bins[poc]) poc = i; });
+  const total = bins.reduce((a, b) => a + b, 0) || 1;
+  let vaLo = poc, vaHi = poc, vaVol = bins[poc];
+  while (vaVol < total * vaPct / 100 && (vaLo > 0 || vaHi < rows - 1)) {
+    const dn = vaLo > 0 ? bins[vaLo - 1] : -1, up = vaHi < rows - 1 ? bins[vaHi + 1] : -1;
+    if (up >= dn) { vaHi++; vaVol += Math.max(0, up); } else { vaLo--; vaVol += Math.max(0, dn); } }
+  return {bins, rows, step, lo, pocPrice: priceOf(poc), vaHiPrice: priceOf(vaHi), vaLoPrice: priceOf(vaLo), vaHi, vaLo, poc}; }
+function drawVp80() { if (!vpOn80 || !vpLayer80) return; try {
+  const wrap = $("chartWrap"); if (!wrap) return;
+  const W = wrap.clientWidth, H = wrap.clientHeight; if (W < 50 || H < 50) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (vpLayer80.width !== Math.round(W * dpr)) { vpLayer80.width = Math.round(W * dpr); vpLayer80.height = Math.round(H * dpr); }
+  const g = vpLayer80.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  let range = null; try { range = chart.timeScale().getVisibleRange(); } catch(e){}
+  const vp = vpCompute80(range); if (!vp) return;
+  let psW = 72; try { const ps = chart.priceScale("right"); if (ps && ps.width) psW = ps.width(); } catch(e){}
+  const xRight = W - psW, maxBarW = Math.min(W * 0.26, 220);
+  const maxV = Math.max(...vp.bins, 1);
+  const yOf = price => { try { const y = mainSeries.priceToCoordinate(price); return y == null ? null : y; } catch(e){ return null; } };
+  for (let b = 0; b < vp.rows; b++) { const v = vp.bins[b]; if (!v) continue;
+    const y1 = yOf(vp.lo + vp.step * (b + 1)), y2 = yOf(vp.lo + vp.step * b); if (y1 == null || y2 == null) continue;
+    g.fillStyle = b === vp.poc ? "rgba(41,98,255,.85)" : (b >= vp.vaLo && b <= vp.vaHi ? "rgba(41,98,255,.35)" : "rgba(120,130,150,.30)");
+    g.fillRect(xRight - maxBarW * v / maxV, y1, maxBarW * v / maxV, Math.max(1, y2 - y1)); }
+  const line = (price, color, label) => { const y = yOf(price); if (y == null) return;
+    g.strokeStyle = color; g.beginPath(); g.moveTo(0, y); g.lineTo(xRight, y); g.stroke();
+    g.fillStyle = color; g.font = "11px sans-serif"; g.fillText(label + " " + fmt(price), 8, y - 4); };
+  line(vp.pocPrice, "#2962ff", "POC"); line(vp.vaHiPrice, "rgba(41,98,255,.7)", "VAH"); line(vp.vaLoPrice, "rgba(41,98,255,.7)", "VAL");
+} catch(e){} }
+function vpSchedule80() { if (vp80._raf) return; vp80._raf = requestAnimationFrame(() => { vp80._raf = null; drawVp80(); }); }
+/* ---------- Section 81 (items 21-30): HTF cache/alignment + MTF dashboard + futures tiles + badges + favourite TF ---------- */
+const htfCache81 = {}; const htfInflight81 = new Set(); const htfSrLines81 = [];
+function htfStr81(tfMin) { const m = {1:"1m",3:"3m",5:"5m",15:"15m",30:"30m",60:"1h",120:"2h",180:"3h",240:"4h",1440:"1d",10080:"1w",43200:"1M"};
+  return m[parseInt(tfMin, 10)] || "4h"; }
+function ensureHtf81(tfStr) { const key = state.symbol + "|" + tfStr;
+  if (htfCache81[key] || htfInflight81.has(key)) return !!htfCache81[key];
+  htfInflight81.add(key);
+  fetch(`/api/klines?symbol=${encodeURIComponent(state.symbol)}&interval=${encodeURIComponent(tfStr)}`, {cache: "no-store"})
+    .then(r => r.json()).then(j => { htfInflight81.delete(key);
+      htfCache81[key] = ((j && j.candles) || []).map(c => ({time: +c.time, open: +c.open, high: +c.high, low: +c.low, close: +c.close, volume: +c.volume || 0})).filter(c => isFinite(c.time));
+      try { addIndicators(); } catch(e){} }).catch(() => { htfInflight81.delete(key); });
+  return false; }
+function htfAligned81(tfStr, kind, len) { const hc = htfCache81[state.symbol + "|" + tfStr]; const cs = state.candles;
+  const out = new Array(cs.length).fill(null); if (!hc || !hc.length) return out;
+  const hv = hc.map(c => c.close);
+  const series = kind === "ema" ? emaCalc(hv, len) : kind === "sma" ? smaCalc(hv, len) : rsiCalc(hv, len);
+  let j = -1;
+  for (let i = 0; i < cs.length; i++) { while (j + 1 < hc.length && hc[j+1].time <= cs[i].time) j++; out[i] = j >= 0 ? series[j] : null; }
+  return out; }
+function srcBadge81() { const el = $("srcBadge81"); if (!el) return;
+  const sym = state.symbol || "";
+  let txt = "DELAYED", col = "#b58900";
+  if (["OANDA:XAUUSD", "FOREXCOM:XAUUSD", "FXCM:XAUUSD"].includes(sym)) { txt = "ARCHIVE"; col = "#2962ff"; }
+  else if ((typeof isCrypto === "function" && isCrypto(sym)) || sym.endsWith("USDT") || sym === "XAUUSD" || sym.includes(":XAUUSDT")) { txt = "LIVE"; col = "#26a69a"; }
+  el.textContent = txt; el.style.color = col; el.style.borderColor = col; }
+const PERP_SPOT81 = {"OKX:XAUUSDT": "XAUUSD", "GATE:XAUUSDT": "XAUUSD", "BITGET:XAUUSDT": "XAUUSD", "MEXC:XAUUSDT": "XAUUSD"};
+let premTick81 = 0;
+function premUpdate81() { const chip = $("premChip81"); if (!chip) return;
+  const sym = state.symbol || ""; let spot = PERP_SPOT81[sym] || null;
+  if (!spot && sym.endsWith(".P")) spot = sym.slice(0, -2);
+  if (!spot || spot === sym) { chip.style.display = "none"; return; }
+  fetch("/api/tickers?symbols=" + encodeURIComponent(sym + "," + spot), {cache: "no-store"}).then(r => r.json()).then(j => {
+    const a = j[sym], b = j[spot]; if (!a || !b || !b.price) { chip.style.display = "none"; return; }
+    const prem = (a.price - b.price) / b.price * 100;
+    chip.style.display = ""; chip.textContent = "Prem " + (prem >= 0 ? "+" : "") + prem.toFixed(2) + "%";
+    chip.style.color = prem >= 0 ? "#26a69a" : "#ef5350"; }).catch(() => { chip.style.display = "none"; }); }
+function perpBase81(sym) { let s = (sym || state.symbol || "").split(":").pop().replace(/\.P$/, "").replace(/PERP$/, "");
+  if (s === "XAUUSD") s = "XAUUSDT"; if (!s.endsWith("USDT")) s = s + "USDT"; return s; }
+async function loadPerp81() { const st = $("perpStatus81"); const base = perpBase81();
+  ["perpFund81", "perpMark81", "perpPrem81", "perpOi81", "perpLs81"].forEach(id => { const e = $(id); if (e) e.textContent = "…"; });
+  if (st) st.textContent = "Status: " + base + " ka futures data aa raha hai…";
+  try { const r = await fetch("/api/perpdata?symbol=" + encodeURIComponent(base), {cache: "no-store"});
+    const j = await r.json().catch(() => ({}));
+    const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    if (!j.ok) throw new Error(j.error || "data nahi mila");
+    set("perpFund81", j.fundingRate != null ? (j.fundingRate * 100).toFixed(4) + "%" : "—");
+    set("perpMark81", j.markPrice != null ? fmt(j.markPrice) : "—");
+    set("perpPrem81", (j.markPrice != null && j.indexPrice) ? ((j.markPrice - j.indexPrice) / j.indexPrice * 100).toFixed(3) + "%" : "—");
+    set("perpOi81", j.openInterest != null ? fmtCompact(j.openInterest) : "—");
+    set("perpLs81", j.longShortRatio != null ? Number(j.longShortRatio).toFixed(2) : "—");
+    if (st) st.textContent = "Status: " + base + " futures data load ho gaya ✓ (" + new Date().toLocaleTimeString() + ")";
+  } catch(e) { if (st) st.textContent = "Status: futures data nahi mila (" + e.message + ") — Binance Futures public API is environment se unreachable ho sakta hai"; } }
+function openPerp81() { const m = $("perpModal81"); if (m) m.classList.add("open"); loadPerp81(); }
+async function loadMtf81() { const tb = $("mtfTbody81"), st = $("mtfStatus81"); if (!tb) return;
+  const syms = []; [state.symbol, "BTCUSDT", "ETHUSDT", "XAUUSD"].forEach(s => { if (s && !syms.includes(s)) syms.push(s); });
+  const tfs = ["15m", "1h", "4h", "1d"];
+  if (st) st.textContent = "Status: har TF ka data aa raha hai…";
+  const jobs = [];
+  syms.forEach(s => tfs.forEach(tf => jobs.push(fetch(`/api/klines?symbol=${encodeURIComponent(s)}&interval=${tf}`, {cache: "no-store"})
+    .then(r => r.json()).then(j => [s, tf, (j && j.candles) || []]).catch(() => [s, tf, []]))));
+  const res = await Promise.all(jobs);
+  const map = {}; res.forEach(([s, tf, cs]) => { map[s + "|" + tf] = cs; });
+  const cell = cs => { if (!cs || cs.length < 55) return "—";
+    const cl = cs.map(c => +c.close); const ema = emaCalc(cl, 50); const rsi = rsiCalc(cl, 14);
+    const last = cl[cl.length - 1], e = ema[ema.length - 1], r = rsi[rsi.length - 1];
+    if (e == null || r == null) return "—";
+    const up89 = last >= e;
+    return `<span style="color:${up89 ? "#26a69a" : "#ef5350"};font-weight:700">${up89 ? "▲" : "▼"}</span> RSI ${r.toFixed(0)}`; };
+  tb.innerHTML = syms.map(s => `<tr><td style="text-align:left;padding:7px 10px;border-bottom:1px solid var(--border2)"><b>${displaySymbol(s)}</b></td>` + tfs.map(tf => `<td style="text-align:center;padding:7px 10px;border-bottom:1px solid var(--border2)">${cell(map[s + "|" + tf])}</td>`).join("") + "</tr>").join("");
+  if (st) st.textContent = "Status: " + syms.length + " symbols × 4 TF load ho gaye ✓ — cell = trend (EMA50) + RSI14";
+}
+function openMtf81() { const m = $("mtfModal81"); if (m) m.classList.add("open"); loadMtf81(); }
+function favTfs81() { try { const a = JSON.parse(localStorage.getItem("tv_fav_tfs") || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function renderFavTf81() { const box = $("favTf81"); if (!box) return; box.innerHTML = "";
+  favTfs81().forEach(tf => { const b = document.createElement("button"); b.type = "button"; b.textContent = "★" + tf;
+    b.title = "Favourite timeframe " + tf; b.style.cssText = "background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:5px;font-size:11px;cursor:pointer;padding:2px 6px";
+    b.addEventListener("click", () => loadSymbol(state.symbol, tf)); box.appendChild(b); }); }
+function toggleFavTf81(tf) { let a = favTfs81();
+  if (a.includes(tf)) a = a.filter(x => x !== tf); else a.push(tf);
+  try { localStorage.setItem("tv_fav_tfs", JSON.stringify(a)); } catch(e){}
+  renderFavTf81(); toast(a.includes(tf) ? tf + " favourite me add hua ★" : tf + " favourite se hata"); }
+const IND_LEGEND_KEYS = ["volume","sma20","sma50","sma200","ema20","ema50","ema100","ema9","ema200","vwap","supertrend","psar","bb","rsi","macd","stoch","atr","wma","hma","dema","tema","vwma","ichimoku","donchian","keltner","adx","cci","willr","roc","mom","ao","stochrsi","mfi","obv","cmf","tsi","uo","cmo","aroon","custom1","chaikin","ad","pvt","bbpct","divmark","volprofile","htfema","htfsma","htfrsi","htfsr","ict","sessions","shahid"];
 const IND_LEGEND_META = {
   volume:     {title:"Volume", fields:[], styleable:false},
   sma20:      {title:"SMA 20", fields:[{name:"length",label:"Length",def:20}]},
@@ -2668,6 +3149,21 @@ const IND_LEGEND_META = {
   mfi:        {title:"MFI", fields:[{name:"period",label:"Length",def:14}]},
   obv:        {title:"OBV", fields:[]},
   cmf:        {title:"Chaikin MF", fields:[{name:"period",label:"Length",def:20}]},
+  tsi:        {title:"TSI", fields:[{name:"fast",label:"Fast Length",def:25},{name:"slow",label:"Slow Length",def:13},{name:"signal",label:"Signal Length",def:13}]},
+  uo:         {title:"Ultimate Oscillator", fields:[{name:"w1",label:"Period 1",def:4},{name:"w2",label:"Period 2",def:7},{name:"w3",label:"Period 3",def:28}]},
+  cmo:        {title:"CMO", fields:[{name:"period",label:"Length",def:14}]},
+  aroon:      {title:"Aroon", fields:[{name:"period",label:"Length",def:14}]},
+  custom1:    {title:"Visual Builder", fields:[{name:"mode",label:"Source: 0 Close · 1 RSI · 2 MACD line",def:0,step:1},{name:"len",label:"Source Length (RSI mode)",def:14},{name:"smooth",label:"Smooth: 0 none · 1 SMA · 2 EMA",def:1,step:1},{name:"slen",label:"Smooth Length",def:9}]},
+  chaikin:    {title:"Chaikin Oscillator", fields:[{name:"fast",label:"Fast Length",def:3},{name:"slow",label:"Slow Length",def:10}]},
+  ad:         {title:"Accumulation/Distribution", fields:[]},
+  pvt:        {title:"Price Volume Trend", fields:[]},
+  bbpct:      {title:"BB %B + Bandwidth", fields:[{name:"period",label:"Length",def:20},{name:"mult",label:"StdDev",def:2,step:0.5}]},
+  divmark:    {title:"Divergence Marks", fields:[{name:"rsiLen",label:"RSI Length",def:14},{name:"pivot",label:"Pivot Bars",def:5}]},
+  volprofile: {title:"Volume Profile Lite", fields:[{name:"rows",label:"Price Rows",def:24},{name:"vaPct",label:"Value Area %",def:70}]},
+  htfema:     {title:"HTF EMA", fields:[{name:"tfMin",label:"HTF minutes (240=4h, 1440=1D, 10080=1W)",def:240},{name:"len",label:"Length",def:50}]},
+  htfsma:     {title:"HTF SMA", fields:[{name:"tfMin",label:"HTF minutes (240=4h, 1440=1D, 10080=1W)",def:240},{name:"len",label:"Length",def:50}]},
+  htfrsi:     {title:"HTF RSI", fields:[{name:"tfMin",label:"HTF minutes (240=4h, 1440=1D, 10080=1W)",def:240},{name:"len",label:"RSI Length",def:14}]},
+  htfsr:      {title:"HTF S/R (Daily)", fields:[{name:"days",label:"Lookback Days",def:120}]},
   ict:        {title:"ICT / SMC", fields:[], styleable:false, paramsText:() => "FVG · OB · BOS/CHoCH · Killzones"},
   sessions:   {title:"FX Market Sessions", fields:[], styleable:false, paramsText:() => { const c = fxSessionsCfg(); if (c.statusInputs === false) return ""; const names = c.sessions.filter(s => s.on && s.name).map(s => s.name).join(" · "); return (names || "No session on") + ` · hist ${c.hist}`; }},
   shahid:     {title:"Shahid Session", fields:[], styleable:false, paramsText:() => { const c = shSessionsCfg(); if (c.statusInputs === false) return ""; const names = c.sessions.filter(s => s.on && s.name).map(s => s.name).join(" · "); return (names || "No session on") + ` · hist ${c.hist}`; }},
@@ -2730,6 +3226,21 @@ function indValueText(key) {
       case "mfi": { const v = indLastVal(mfiCalc(cs, indParam(key,"period",14))); return v == null ? "" : v.toFixed(1); }
       case "obv": { const v = indLastVal(obvCalc(cs)); return v == null ? "" : fmtCompact(v); }
       case "cmf": { const v = indLastVal(cmfCalc(cs, indParam(key,"period",20))); return v == null ? "" : v.toFixed(2); }
+      case "tsi": { const v = indLastVal(tsiCalc(cs, indParam(key,"fast",25), indParam(key,"slow",13), indParam(key,"signal",13)).line); return v == null ? "" : v.toFixed(1); }
+      case "uo": { const v = indLastVal(uoCalc(cs, indParam(key,"w1",4), indParam(key,"w2",7), indParam(key,"w3",28))); return v == null ? "" : v.toFixed(1); }
+      case "cmo": { const v = indLastVal(cmoCalc(cs, indParam(key,"period",14))); return v == null ? "" : v.toFixed(1); }
+      case "aroon": { const v = indLastVal(aroonCalc(cs, indParam(key,"period",14)).up); return v == null ? "" : v.toFixed(0); }
+      case "custom1": { const v = indLastVal(custom1Calc(cs, indParam(key,"mode",0), indParam(key,"len",14), indParam(key,"smooth",1), indParam(key,"slen",9))); return v == null ? "" : String(parseFloat(v.toFixed(4))); }
+      case "chaikin": { const v = indLastVal(chaikinCalc(cs, indParam(key,"fast",3), indParam(key,"slow",10))); return v == null ? "" : String(parseFloat(v.toFixed(2))); }
+      case "ad": { const v = indLastVal(adLineCalc(cs)); return v == null ? "" : fmtCompact(v); }
+      case "pvt": { const v = indLastVal(pvtCalc(cs)); return v == null ? "" : fmtCompact(v); }
+      case "bbpct": { const bp = bbpctCalc(vals, indParam(key,"period",20), indParam(key,"mult",2)); const e2 = bp[bp.length - 1]; return !e2 || e2.pct == null ? "" : e2.pct.toFixed(0) + " %B"; }
+      case "divmark": { const m = divMarkers80(cs, vals, indParam(key,"rsiLen",14), indParam(key,"pivot",5)); return m.length ? m.length + " Div" : ""; }
+      case "volprofile": { const vp = vpCompute80(null); return vp ? "POC " + fmt(vp.pocPrice) : ""; }
+      case "htfema": { const v = indLastVal(htfAligned81(htfStr81(indParam(key,"tfMin",240)), "ema", indParam(key,"len",50))); return v == null ? "" : fmt(v); }
+      case "htfsma": { const v = indLastVal(htfAligned81(htfStr81(indParam(key,"tfMin",240)), "sma", indParam(key,"len",50))); return v == null ? "" : fmt(v); }
+      case "htfrsi": { const v = indLastVal(htfAligned81(htfStr81(indParam(key,"tfMin",240)), "rsi", indParam(key,"len",14))); return v == null ? "" : v.toFixed(1); }
+      case "htfsr": return htfSrLines81.length ? htfSrLines81.length + " levels" : "";
       case "sessions": return fxStatusValueText(); // Section 66
       case "shahid": return shStatusValueText(); // Section 70
       default: return "";
@@ -3350,9 +3861,12 @@ function renderWatchlist() {
   $("wlRows").innerHTML = watchlist.map(s => {
     const t = tickData[s];
     const chg = t ? t.changePct : null;
+    const rngBar = (t && t.high != null && t.low != null && t.high > t.low && t.price != null)
+      ? `<div style="height:4px;background:var(--border2);border-radius:2px;position:relative;margin-top:3px;width:54px" title="24h low-high me price position"><span style="position:absolute;left:${Math.max(0, Math.min(100, (t.price - t.low) / (t.high - t.low) * 100))}%;top:-1px;width:3px;height:6px;background:var(--text);border-radius:1px"></span></div>` : "";
     return `<div class="wl-row ${s===state.symbol?"active":""}" data-sym="${s}">
       <div><div class="s">${displaySymbol(s)}</div><div class="n">${NAME_MAP[s] || (isCrypto(s)?"Crypto":"")}</div></div>
-      <div><div class="p">${t?fmt(t.price):"—"}</div><div class="c ${chg==null?"":chg>=0?"up":"down"}">${chg==null?"":(chg>=0?"+":"")+chg.toFixed(2)+"%"}</div></div>
+      <div><div class="p">${t?fmt(t.price):"—"}</div><div class="c ${chg==null?"":chg>=0?"up":"down"}">${chg==null?"":(chg>=0?"+":"")+chg.toFixed(2)+"%"}</div>${rngBar}</div>
+      <button class="x" data-bell86="${s}" title="Is symbol par quick alert lagao" style="font-size:11px">🔔</button>
       <button class="x" data-remove="${s}" title="Remove">×</button></div>`;
   }).join("") || `<div style="padding:16px;color:var(--muted)">Watchlist khali hai — upar symbol add karo.</div>`;
 }
@@ -3545,18 +4059,31 @@ function scrFiltered77() { let out = scr77.rows.slice();
     return dir * (x - y); });
   return out; }
 function scrRender77() { const tb = $("scrTbody"); if (!tb) return;
+  scr77.rows.forEach(r => { r.distMA = (r.price != null && r.ma20) ? (r.price - r.ma20) / r.ma20 * 100 : null; }); // Section 84 (item 52)
   const rows = scrFiltered77();
   document.querySelectorAll("#scrHeadRow th[data-k]").forEach(th => {
     const base = th.textContent.replace(/\s*[▲▼]$/, "");
     th.textContent = base + (th.dataset.k === scr77.sortKey ? (scr77.sortDir < 0 ? " ▼" : " ▲") : ""); });
-  if (!rows.length) { tb.innerHTML = `<tr><td colspan="7" style="padding:14px;color:var(--muted)">Koi symbol match nahi hua — filter/search badlo ya Refresh dabao.</td></tr>`; return; }
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="8" style="padding:14px;color:var(--muted)">Koi symbol match nahi hua — filter/search badlo ya Refresh dabao.</td></tr>`; return; }
+  let topGain = null, topLose = null; // Section 84 (item 54)
+  scr77.rows.forEach(r => { if (r.changePct == null) return;
+    if (!topGain || r.changePct > topGain.changePct) topGain = r;
+    if (!topLose || r.changePct < topLose.changePct) topLose = r; });
   tb.innerHTML = rows.map(r => { const chg = r.changePct; const chgCol = chg == null ? "" : chg >= 0 ? "#16a34a" : "#dc2626";
     const chgTxt = chg == null ? "—" : (chg >= 0 ? "+" : "") + Number(chg).toFixed(2) + "%";
     const nm = (typeof NAME_MAP !== "undefined" && NAME_MAP[r.symbol]) || "";
-    return `<tr data-sym="${r.symbol}"><td><b>${displaySymbol(r.symbol)}</b>${nm ? ` <span style="color:var(--muted);font-size:11px">${nm}</span>` : ""} <span style="color:var(--muted);font-size:10px">${r.market || ""}</span></td>` +
-      `<td>${scrFmtPrice77(r.price)}</td><td style="color:${chgCol};font-weight:600">${chgTxt}</td>` +
-      `<td>${scrFmtVol77(r.quoteVolume)}</td><td>${r.rsi != null ? r.rsi : "—"}</td><td>${scrFmtPrice77(r.ma20)}</td>` +
-      `<td style="text-align:left">${scrSignal77(r)}</td></tr>`; }).join(""); }
+    const inWl = (typeof watchlist !== "undefined" && watchlist.includes(r.symbol)); // Section 84 (item 55)
+    const star = `<button type="button" data-star84="${r.symbol}" title="${inWl ? "Watchlist me hai — click karke hatao" : "Watchlist me add karo"}" style="background:none;border:none;cursor:pointer;font-size:15px;color:${inWl ? "#f5c518" : "var(--muted)"};padding:0 2px;vertical-align:middle">${inWl ? "★" : "☆"}</button>`;
+    const badge = (topGain && r.symbol === topGain.symbol && topGain.changePct > 0) ? ` <span style="background:#16a34a;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px">🏆 Top Gainer</span>`
+      : (topLose && r.symbol === topLose.symbol && topLose.changePct < 0) ? ` <span style="background:#dc2626;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px">💀 Top Loser</span>` : "";
+    const rsiCell = r.rsi == null ? "—" : (() => { const v = Math.max(0, Math.min(100, Number(r.rsi))); // Section 84 (item 53)
+      const col = r.rsi >= 70 ? "#dc2626" : r.rsi <= 30 ? "#16a34a" : "#d97706";
+      return `<span style="display:inline-block;width:44px;height:7px;background:var(--border2);border-radius:4px;vertical-align:middle;margin-right:5px"><span style="display:block;width:${v}%;height:100%;background:${col};border-radius:4px"></span></span>${r.rsi}`; })();
+    const distCell = r.distMA == null ? "—" : `<span style="color:${r.distMA >= 0 ? "#16a34a" : "#dc2626"};font-weight:600">${r.distMA >= 0 ? "+" : ""}${r.distMA.toFixed(2)}%</span>`;
+    return `<tr data-sym="${r.symbol}"><td><b>${displaySymbol(r.symbol)}</b>${nm ? ` <span style="color:var(--muted);font-size:11px">${nm}</span>` : ""} <span style="color:var(--muted);font-size:10px">${r.market || ""}</span>${badge}</td>
+      <td>${scrFmtPrice77(r.price)}</td><td style="color:${chgCol};font-weight:600">${chgTxt}</td>` +
+      `<td>${scrFmtVol77(r.quoteVolume)}</td><td>${rsiCell}</td><td>${scrFmtPrice77(r.ma20)}</td><td>${distCell}</td>` +
+      `<td style="text-align:left">${scrSignal77(r)} ${star}</td></tr>`; }).join(""); }
 async function scrLoad77() { const st = $("scrStatusLine"), up = $("scrUpdated");
   if (st) st.textContent = "Status: data aa raha hai… (Binance top-30 + aapki watchlist)";
   const rows = [];
@@ -3578,6 +4105,224 @@ async function scrLoad77() { const st = $("scrStatusLine"), up = $("scrUpdated")
   if (st && rows.length) st.textContent = "Status: " + rows.length + " symbols load ho gaye ✓ — row par click karke chart kholo"; }
 function openScreener77() { const m = $("screenerModal"); if (m) m.classList.add("open"); scrLoad77(); }
 setInterval(() => { const m = $("screenerModal"); if (m && m.classList.contains("open")) scrLoad77(); }, 30000); // Section 77: khule modal me 30s auto-refresh
+/* ---------- Section 78 (M5 lite): Multi-Chart 2 Pane / 4 Grid + Sync Lock + Crosshair Sync + Pane Resize ----------
+   Strictly additive: 1-Pane = purana single chart bilkul waisa hi. Multi mode ek overlay grid hai —
+   har pane apna LW chart + candles (/api/klines reuse). Indicators/drawings/replay single mode ke hain (honest lite). */
+const multi78 = {on: false, layout: 1, panes: [], syncing: false, timer: null, tick: 0, seenSymbol: "", seenTf: "", lastSync: null, lockOn: true, crossOn: true, _r0: null};
+window.multi78 = multi78;
+function multiTheme78() { let dark = true; try { dark = !((typeof settings !== "undefined" && settings && settings.theme) === "light"); } catch(e){}
+  return dark ? {bg: "#131722", grid: "#1e222d", text: "#d1d4dc", border: "#2a2e39"} : {bg: "#ffffff", grid: "#e6e8ef", text: "#131722", border: "#d6dae3"}; }
+function multiCloseAt78(p, t) { const a = p.candles; if (!a || !a.length) return null;
+  let lo = 0, hi = a.length - 1, ans = a[a.length - 1];
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (a[mid].time <= t) { ans = a[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return ans.close; }
+function multiMapCandles78(j) { const arr = Array.isArray(j) ? j : (j && j.candles);
+  if (!Array.isArray(arr)) return [];
+  return arr.map(c => ({time: Math.floor(+c.time), open: +c.open, high: +c.high, low: +c.low, close: +c.close}))
+    .filter(c => isFinite(c.time) && isFinite(c.close)).sort((a, b) => a.time - b.time); }
+async function loadPane78(p) { if (p.dead) return; try {
+    const r = await fetch(`/api/klines?symbol=${encodeURIComponent(p.symbol)}&interval=${encodeURIComponent(p.tf)}`, {cache: "no-store"});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "data nahi mila");
+    const cs = multiMapCandles78(j);
+    if (p.dead) return;
+    if (!cs.length) throw new Error("candles khali");
+    p.candles = cs; p.series.setData(cs);
+    if (p.headInfo) p.headInfo.textContent = (j.source || "") + " · " + p.tf;
+  } catch(e) { if (p.headInfo) p.headInfo.textContent = "data fail (" + e.message + ")"; } }
+async function refreshPane78(p) { try {
+    const r = await fetch(`/api/klines?symbol=${encodeURIComponent(p.symbol)}&interval=${encodeURIComponent(p.tf)}`, {cache: "no-store"});
+    const j = await r.json().catch(() => ({})); if (!r.ok) return;
+    const cs = multiMapCandles78(j); if (!cs.length || p.dead) return;
+    const last = p.candles && p.candles[p.candles.length - 1];
+    if (!last) { p.candles = cs; p.series.setData(cs); return; }
+    const tail = cs.filter(c => c.time >= last.time);
+    tail.forEach(c => { try { p.series.update(c); } catch(e){} });
+    p.candles = p.candles.filter(c => c.time < last.time).concat(tail);
+  } catch(e){} }
+function paneHead78(p) { if (p.headSym) p.headSym.textContent = displaySymbol(p.symbol);
+  if (p.headTf) { if (p.headTf.tagName === "SELECT") { const has = [...p.headTf.options].some(o => o.value === p.tf);
+      p.headTf.value = has ? p.tf : "__custom"; p.headTf.title = "Timeframe: " + p.tf; }
+    else p.headTf.textContent = p.tf; } }
+function createPane78(idx, symbol, tf) {
+  const th = multiTheme78();
+  const body = document.createElement("div"); body.className = "mpane-body78";
+  const ch = LightweightCharts.createChart(body, {
+    layout: { background: { color: th.bg }, textColor: th.text, fontSize: 12 },
+    grid: { vertLines: { color: th.grid }, horzLines: { color: th.grid } },
+    rightPriceScale: { borderColor: th.border },
+    timeScale: { borderColor: th.border, timeVisible: true, secondsVisible: false },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: "rgba(120,130,150,.80)", width: 1, style: LightweightCharts.LineStyle.Dashed, labelVisible: true, labelBackgroundColor: "#2962ff" },
+      horzLine: { color: "rgba(120,130,150,.80)", width: 1, style: LightweightCharts.LineStyle.Dashed, labelVisible: true, labelBackgroundColor: "#2962ff" } },
+  });
+  const series = ch.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350" });
+  const p = {i: idx, symbol, tf, chart: ch, series, candles: [], el: null, headSym: null, headTf: null, headInfo: null, body};
+  p._ro = new ResizeObserver(() => { if (p.dead) return; try { const r = body.getBoundingClientRect();
+    if (r.width > 10 && r.height > 10) ch.resize(Math.floor(r.width), Math.floor(r.height)); } catch(e){} });
+  try { p._ro.observe(body); } catch(e){}
+  ch.subscribeCrosshairMove(param => { if (!multi78.on || multi78.syncing || !multi78.crossOn) return;
+    multi78.lastSync = param.time || null; multi78.syncing = true;
+    try { multi78.panes.forEach(o => { if (o === p) return;
+      if (!param.time) { try { o.chart.clearCrosshairPosition(); } catch(e){} return; }
+      const c = multiCloseAt78(o, param.time); if (c != null) { try { o.chart.setCrosshairPosition(param.time, c, o.series); } catch(e){} } }); }
+    finally { multi78.syncing = false; } });
+  ch.timeScale().subscribeVisibleTimeRangeChange(range => { if (!multi78.on || multi78.syncing || !multi78.crossOn || !range) return;
+    multi78.syncing = true;
+    try { multi78.panes.forEach(o => { if (o !== p) { try { o.chart.timeScale().setVisibleRange(range); } catch(e){} } }); }
+    finally { multi78.syncing = false; } });
+  return p;
+}
+function mkSplitter78(axis, targets, parent) {
+  const sp = document.createElement("div"); sp.className = axis === "v" ? "msplit-v78" : "msplit-h78";
+  sp.addEventListener("pointerdown", e => { e.preventDefault(); try { sp.setPointerCapture(e.pointerId); } catch(err){}
+    const total = parseFloat(targets[0].dataset.w || 1) + parseFloat(targets[1].dataset.w || 1);
+    const w0 = parseFloat(targets[0].dataset.w || 1);
+    const rect = parent.getBoundingClientRect(); const span = Math.max(60, axis === "v" ? rect.width : rect.height);
+    const startPos = axis === "v" ? e.clientX : e.clientY;
+    const move = ev => { const d = (((axis === "v" ? ev.clientX : ev.clientY) - startPos) / span) * total;
+      const wa = Math.min(total - 0.15, Math.max(0.15, w0 + d)); const wb = total - wa;
+      targets[0].dataset.w = wa; targets[1].dataset.w = wb;
+      targets[0].style.flex = wa + " 1 0%"; targets[1].style.flex = wb + " 1 0%"; };
+    const up = () => { sp.removeEventListener("pointermove", move); sp.removeEventListener("pointerup", up); sp.removeEventListener("pointercancel", up); };
+    sp.addEventListener("pointermove", move); sp.addEventListener("pointerup", up); sp.addEventListener("pointercancel", up); });
+  return sp;
+}
+function buildMulti78(layout) {
+  destroyMulti78(false);
+  const grid = $("multiGrid78"); if (!grid) return; grid.innerHTML = "";
+  const cand = []; [state.symbol, "BTCUSDT", "ETHUSDT", "SOLUSDT", "XAUUSD"].forEach(s => { if (s && !cand.includes(s)) cand.push(s); });
+  const mkRow = (i1, i2) => {
+    const row = document.createElement("div");
+    row.style.cssText = "flex:1 1 0%;display:flex;min-height:0;min-width:0"; row.dataset.w = "1";
+    const a = mkPaneEl(i1), b = mkPaneEl(i2);
+    row.appendChild(a.el); row.appendChild(mkSplitter78("v", [a.el, b.el], row)); row.appendChild(b.el);
+    return row;
+  };
+  function mkPaneEl(idx) {
+    const wrap = document.createElement("div"); wrap.className = "mpane78";
+    wrap.style.flex = "1 1 0%"; wrap.dataset.w = "1";
+    const p = createPane78(idx, cand[idx % cand.length], state.tf);
+    const head = document.createElement("div"); head.className = "mpane-head78";
+    const symB = document.createElement("button"); symB.type = "button"; symB.className = "mpane-sym78"; symB.title = "Symbol badlo";
+    const tfB = document.createElement("select"); tfB.className = "mpane-tf78"; tfB.title = "Timeframe badlo";
+    ["1m", "3m", "5m", "15m", "30m", "45m", "1h", "2h", "3h", "4h", "1d", "1w", "1M", "__custom"].forEach(v => {
+      const o = document.createElement("option"); o.value = v; o.textContent = v === "__custom" ? "Custom…" : v; tfB.appendChild(o); });
+    const fsB = document.createElement("button"); fsB.type = "button"; fsB.className = "mpane-fs78";
+    fsB.textContent = "⛶"; fsB.title = "Pane fullscreen (Section 79)";
+    const info = document.createElement("span"); info.className = "mpane-info78";
+    head.appendChild(symB); head.appendChild(tfB); head.appendChild(info); head.appendChild(fsB);
+    wrap.appendChild(head);
+    wrap.appendChild(p.body);
+    p.el = wrap; p.headSym = symB; p.headTf = tfB; p.headInfo = info;
+    symB.addEventListener("click", () => { const s = prompt("Pane symbol (jaise BTCUSDT, XAUUSD, ^NSEI):", p.symbol); if (!s) return;
+      const v = s.trim().toUpperCase(); if (!v) return;
+      if (multi78.lockOn) { loadSymbol(v, state.tf); } else { p.symbol = v; paneHead78(p); loadPane78(p); } });
+    tfB.addEventListener("change", () => { let v = tfB.value;
+      if (v === "__custom") { const t = prompt("Pane timeframe (jaise 15m, 1h, 4h, 1d):", p.tf); if (!t) { paneHead78(p); return; } v = t.trim(); }
+      if (!v) { paneHead78(p); return; }
+      if (multi78.lockOn) { loadSymbol(state.symbol, v); } else { p.tf = v; paneHead78(p); loadPane78(p); } });
+    fsB.addEventListener("click", () => toggleFsPane78(p));
+    wrap.addEventListener("pointerdown", () => setActivePane78(p));
+    multi78.panes.push(p);
+    return p;
+  }
+  if (layout === 2) {
+    grid.style.flexDirection = "row";
+    const r = mkRow(0, 1); grid.appendChild(r);
+  } else if (layout === "2v") {
+    grid.style.flexDirection = "column";
+    const mkSingle = (idx) => { const row = document.createElement("div");
+      row.style.cssText = "flex:1 1 0%;display:flex;min-height:0;min-width:0"; row.dataset.w = "1";
+      const a = mkPaneEl(idx); row.appendChild(a.el); return row; };
+    const r1 = mkSingle(0), r2 = mkSingle(1);
+    grid.appendChild(r1); grid.appendChild(mkSplitter78("h", [r1, r2], grid)); grid.appendChild(r2);
+  } else if (layout === 3) {
+    grid.style.flexDirection = "row";
+    const p0 = mkPaneEl(0), p1 = mkPaneEl(1), p2 = mkPaneEl(2);
+    grid.appendChild(p0.el); grid.appendChild(mkSplitter78("v", [p0.el, p1.el], grid));
+    grid.appendChild(p1.el); grid.appendChild(mkSplitter78("v", [p1.el, p2.el], grid)); grid.appendChild(p2.el);
+  } else {
+    grid.style.flexDirection = "column";
+    const r1 = mkRow(0, 1), r2 = mkRow(2, 3);
+    grid.appendChild(r1); grid.appendChild(mkSplitter78("h", [r1, r2], grid)); grid.appendChild(r2);
+  }
+  multi78.fsPane = null;
+  if (multi78.panes[0]) setActivePane78(multi78.panes[0]);
+  multi78.panes.forEach(p => { paneHead78(p); loadPane78(p); });
+}
+function destroyMulti78(clearDom) { multi78.panes.forEach(p => { p.dead = true; try { p._ro && p._ro.disconnect(); } catch(e){} try { p.chart.remove(); } catch(e){} }); multi78.panes = [];
+  if (clearDom !== false) { const g = $("multiGrid78"); if (g) g.innerHTML = ""; } }
+function applyAllSymbols78(s) { multi78.seenSymbol = s; multi78.panes.forEach(p => { p.symbol = s; paneHead78(p); loadPane78(p); }); }
+function applyAllTf78(tf) { multi78.seenTf = tf; multi78.panes.forEach(p => { p.tf = tf; paneHead78(p); loadPane78(p); }); }
+function setActivePane78(p) { if (!p) return; multi78.activeIdx = p.i;
+  multi78.panes.forEach(o => { try { o.el.classList.toggle("mpane-active78", o === p); } catch(e){} }); }
+function toggleFsPane78(p) { const grid = $("multiGrid78"); if (!grid || !p) return;
+  const on = multi78.fsPane !== p;
+  multi78.fsPane = on ? p : null;
+  multi78.panes.forEach(o => { if (o.el) o.el.style.display = (!on || o === p) ? "" : "none"; });
+  grid.querySelectorAll(".msplit-v78,.msplit-h78").forEach(s => { s.style.display = on ? "none" : ""; });
+  const st = $("multiStatus78");
+  if (st) st.textContent = on ? displaySymbol(p.symbol) + " fullscreen — ⛶ dobara dabao to wapas" : "Saare pane wapas"; }
+function enterMulti78(layout) { const w = $("multiWrap78"); if (!w) return;
+  layout = (layout === "2v") ? "2v" : (parseInt(layout, 10) || 1);
+  multi78.on = true; multi78.layout = layout; multi78._r0 = null; multi78.tick = 0;
+  multi78.seenSymbol = state.symbol; multi78.seenTf = state.tf;
+  const lk = $("multiLock78"), cr = $("multiCross78");
+  multi78.lockOn = lk ? lk.checked : true; multi78.crossOn = cr ? cr.checked : true;
+  w.style.display = "flex";
+  buildMulti78(layout);
+  if (multi78.timer) clearInterval(multi78.timer);
+  multi78.timer = setInterval(multiTick78, 700);
+  const st = $("multiStatus78");
+  if (st) st.textContent = ({"2": "2 panes", "2v": "2 stacked panes", "3": "3 panes", "4": "4 panes"})[layout] + " · naam/TF badlo pane-head se · bars kheench kar size · ⛶ fullscreen · indicators/drawings 1 Pane me";
+}
+function exitMulti78() { multi78.on = false;
+  if (multi78.timer) { clearInterval(multi78.timer); multi78.timer = null; }
+  destroyMulti78(true);
+  const w = $("multiWrap78"); if (w) w.style.display = "none";
+  const sel = $("multiLayoutSel"); if (sel) sel.value = "1";
+  try { localStorage.setItem("tv_multi_layout", "1"); } catch(e){}
+  setTimeout(() => { try { window.dispatchEvent(new Event("resize")); } catch(e){} }, 60);
+}
+function multiTick78() { if (!multi78.on) return;
+  if (multi78.lockOn) {
+    if (state.symbol && state.symbol !== multi78.seenSymbol) applyAllSymbols78(state.symbol);
+    if (state.tf && state.tf !== multi78.seenTf) applyAllTf78(state.tf);
+  } else { if (state.symbol && state.symbol !== multi78.seenSymbol) { const ap = multi78.panes[multi78.activeIdx || 0] || multi78.panes[0];
+      if (ap && ap.symbol !== state.symbol) { ap.symbol = state.symbol; paneHead78(ap); loadPane78(ap); } }
+    multi78.seenSymbol = state.symbol; multi78.seenTf = state.tf; }
+  if (multi78.crossOn && multi78.panes.length > 1) { try {
+    const r0 = multi78.panes[0].chart.timeScale().getVisibleRange();
+    if (r0 && (!multi78._r0 || r0.from !== multi78._r0.from || r0.to !== multi78._r0.to)) {
+      multi78._r0 = {from: r0.from, to: r0.to};
+      multi78.panes.slice(1).forEach(o => { try { o.chart.timeScale().setVisibleRange(r0); } catch(e){} }); } } catch(e){} }
+  multi78.tick++;
+  if (multi78.tick % 15 === 0) multi78.panes.forEach(p => refreshPane78(p));
+}
+/* ---------- Section 79 (item 10): Chart PDF report — chart image + stats, print/PDF window ---------- */
+function chartPdf79() { try {
+  let url = ""; try { const c = chart.takeScreenshot(); url = c.toDataURL("image/png"); } catch(e){}
+  if (!url) { const cs = document.querySelectorAll("#chart canvas");
+    if (cs.length) { const c0 = cs[0]; const cv = document.createElement("canvas"); cv.width = c0.width; cv.height = c0.height;
+      const g = cv.getContext("2d"); cs.forEach(c => { try { g.drawImage(c, 0, 0); } catch(e){} }); url = cv.toDataURL("image/png"); } }
+  if (!url) { toast("Report nahi bana — chart abhi load nahi hua?", "err"); return; }
+  const t = (typeof tickData !== "undefined" && tickData[state.symbol]) || null;
+  const last = state.candles && state.candles[state.candles.length - 1];
+  const chg = t && t.changePct != null ? (t.changePct >= 0 ? "+" : "") + Number(t.changePct).toFixed(2) + "%" : "—";
+  const price = last ? last.close : (t ? t.price : "—");
+  const rows = [["Symbol", displaySymbol(state.symbol)], ["Timeframe", state.tf], ["Price (last close)", price],
+    ["24h change", chg], ["Date/Time", new Date().toLocaleString()], ["Source", "TradeView — free public feeds"]];
+  const w = window.open("", "_blank");
+  if (!w) { toast("Popup block hai — browser me popup allow karke dobara try karo", "err"); return; }
+  w.document.write("<html><head><title>Chart Report</title><style>body{font-family:sans-serif;margin:24px;color:#111}img{max-width:100%;border:1px solid #ccc}table{border-collapse:collapse;margin-top:14px}td{border:1px solid #ddd;padding:6px 12px}td:first-child{background:#f3f4f6;font-weight:600}</style></head><body><h2>" + displaySymbol(state.symbol) + " — Chart Report</h2><img src=\"" + url + "\"><table>" + rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("") + "</table><p style=\"color:#666;font-size:12px\">Ye report TradeView ne banayi hai (free public data). Print / Save as PDF browser se karo.</p></body></html>");
+  w.document.close();
+  setTimeout(() => { try { w.print(); } catch(e){} }, 600);
+  toast("Chart report khul gayi — wahan se Print/PDF save karo", "ok");
+} catch(e) { toast("PDF report fail: " + e.message, "err"); } }
+/* ---------- Section 82 (item 40): magnet strength slider-itte (Shift+click magnet button) ---------- */
+function magnetWeakFactor82() { try { const v = parseFloat(localStorage.getItem("tv_magnet_str") || "0.18");
+  return isFinite(v) ? Math.min(0.6, Math.max(0.03, v)) : 0.18; } catch(e){ return 0.18; } }
 function pickSymbol(s) {
   closeSearch();
   srModalInput.value = "";
@@ -4666,13 +5411,37 @@ $("alertBtn").addEventListener("click", () => {
   $("alertModal").classList.add("open");
 });
 $("alertAddBtn").addEventListener("click", () => {
-  const price = parseFloat($("alertPriceInput").value);
-  if (!price || price <= 0) { toast("Sahi price daalo", "err"); return; }
   try { if (window.Notification && Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch(e) {}
-  alerts.push({symbol: state.symbol, price, cond: $("alertCondSel").value});
-  saveAlerts(); refreshAlertBtn();
+  const kind = ($("alertKind83") && $("alertKind83").value) || "price";
+  const a = { symbol: state.symbol, kind, createdAt: Date.now(), repeat: !!($("alertRepeat83") && $("alertRepeat83").checked) };
+  const exp = $("alertExpire83") ? $("alertExpire83").value : "never";
+  if (exp === "1d") a.expiresAt = Date.now() + 864e5; else if (exp === "1w") a.expiresAt = Date.now() + 7 * 864e5;
+  if (kind === "rsi") {
+    const v = parseFloat($("alertRsiVal83").value); if (!(v >= 0 && v <= 100)) { toast("Sahi RSI value daalo (0–100)", "err"); return; }
+    a.op = $("alertRsiOp83").value; a.val = v;
+  } else if (kind === "pct") {
+    const v = parseFloat($("alertPctVal83").value); if (!(v > 0)) { toast("Sahi % value daalo", "err"); return; }
+    a.pct = v; a.mins = parseInt($("alertPctMins83").value, 10) || 1440;
+  } else if (kind === "drawing") {
+    const idx = parseInt(($("alertDrawSel83") || {}).value, 10);
+    const d = drawings[idx]; if (!d) { toast("Pehle ek hline/trendline banao, phir yahan select karo", "err"); return; }
+    if (!d.uid) d.uid = "d" + Date.now().toString(36) + Math.floor(Math.random() * 999);
+    try { saveDrawings(); } catch(e) {}
+    a.uid = d.uid;
+  } else {
+    const price = parseFloat($("alertPriceInput").value);
+    if (!price || price <= 0) { toast("Sahi price daalo", "err"); return; }
+    a.price = price; a.cond = $("alertCondSel").value;
+    if ($("alertCond2Chk83") && $("alertCond2Chk83").checked) {
+      const v2 = parseFloat($("alertCond2Val83").value);
+      if (!(v2 >= 0 && v2 <= 100)) { toast("RSI shart ki value sahi daalo (0–100)", "err"); return; }
+      a.cond2 = { kind: "rsi", op: $("alertCond2Op83").value, val: v2 };
+      a.logic = $("alertLogic83").value;
+    }
+  }
+  alerts.push(a); saveAlerts(); refreshAlertBtn();
   $("alertModal").classList.remove("open");
-  toast(`Alert set: <b>${displaySymbol(state.symbol)}</b> ${$("alertCondSel").value === "above" ? "≥" : "≤"} ${fmt(price)}`, "ok");
+  toast(`Alert set: <b>${displaySymbol(state.symbol)}</b> ${alertDescribe83(a)}`, "ok");
 });
 function beep() {
   try {
@@ -4685,17 +5454,89 @@ function beep() {
     o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.55);
   } catch(e){}
 }
+/* ---------- Section 83: Alerts Pro helpers + engine ---------- */
+let alertLog83 = []; try { const _al = JSON.parse(localStorage.getItem("tv_alert_log") || "[]"); if (Array.isArray(_al)) alertLog83 = _al; } catch(e) {}
+function alertLogPush83(msg, sym, price) { try { alertLog83.unshift({ t: Date.now(), sym: sym || state.symbol, msg, price: (price === undefined ? null : price) }); alertLog83 = alertLog83.slice(0, 50); localStorage.setItem("tv_alert_log", JSON.stringify(alertLog83)); } catch(e) {} }
+function alertNotif83() { try { return localStorage.getItem("tv_alert_notif") !== "0"; } catch(e) { return true; } }
+function alertSoundKind83() { try { return localStorage.getItem("tv_alert_sound") || "beep"; } catch(e) { return "beep"; } }
+function playAlertSound83() { const k = alertSoundKind83(); if (k === "silent") return;
+  const tone = (f, t0, dur) => { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(0.001, ctx.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + t0 + 0.04); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t0 + dur); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + 0.05); } catch(e) {} };
+  if (k === "double") { tone(880, 0, 0.35); tone(880, 0.45, 0.4); }
+  else if (k === "chime") { tone(660, 0, 0.3); tone(990, 0.22, 0.5); }
+  else tone(880, 0, 0.4); }
+function rsiNow83() { try { const cs = state.candles || []; if (cs.length < 15) return null;
+  let g = 0, l = 0; const n = cs.length - 1;
+  for (let i = 1; i <= 14 && i <= n; i++) { const d = cs[i].close - cs[i-1].close; if (d > 0) g += d; else l -= d; }
+  if (!l) return 100; let rsi = 100 - 100 / (1 + g / l);
+  for (let i = 15; i <= n; i++) { const d = cs[i].close - cs[i-1].close; g = (g * 13 + (d > 0 ? d : 0)) / 14; l = (l * 13 + (d < 0 ? -d : 0)) / 14; if (!l) return 100; rsi = 100 - 100 / (1 + g / l); }
+  return rsi; } catch(e) { return null; } }
+function pctRefPrice83(mins) { try { const cs = state.candles || []; if (!cs.length) return null; const target = cs[cs.length-1].time - (mins || 1440) * 60; let ref = cs[0]; for (const c of cs) { if (c.time <= target) ref = c; else break; } return ref.close; } catch(e) { return null; } }
+function drawingPrice83(d) { try { const cs = state.candles || []; if (!cs.length || !d) return null;
+  if (d.type === "hline" && d.p1) return d.p1.price;
+  const p1 = d.p1, p2 = d.p2; if (!p1 || !p2) return null;
+  if (p2.time === p1.time) return p1.price;
+  return p1.price + (p2.price - p1.price) * (cs[cs.length-1].time - p1.time) / (p2.time - p1.time); } catch(e) { return null; } }
+function alertDescribe83(a) { try { const k = a.kind || "price";
+  if (k === "rsi") return `RSI ${a.op === "below" ? "≤" : "≥"} ${a.val}` + (a.repeat ? " 🔁" : "");
+  if (k === "pct") return `±${a.pct}% move (${a.mins}m)` + (a.repeat ? " 🔁" : "");
+  if (k === "drawing") { const d = (drawings || []).find(x => x.uid === a.uid); const p = d ? drawingPrice83(d) : null; return `drawing line @ ${p != null ? fmt(p) : "—"}`; }
+  let s = `${a.cond === "above" ? "≥" : "≤"} ${fmt(a.price)}`;
+  if (a.cond2) s += ` ${a.logic === "or" ? "OR" : "AND"} RSI ${a.cond2.op === "below" ? "≤" : "≥"} ${a.cond2.val}`;
+  return s + (a.repeat ? " 🔁" : ""); } catch(e) { return ""; } }
 function checkAlerts(price) {
   if (replay.on || !alerts.length || price == null) return; // replay me purani price par alert nahi baja
-  const hit = alerts.filter(a => a.symbol === state.symbol && (a.cond === "above" ? price >= a.price : price <= a.price));
-  if (!hit.length) return;
-  alerts = alerts.filter(a => !hit.includes(a)); saveAlerts(); refreshAlertBtn();
-  hit.forEach(a => toast(`🔔 <b>Alert!</b> ${displaySymbol(a.symbol)} price ${fmt(price)} (${a.cond} ${fmt(a.price)})`, "ok"));
-  try {
-    if (window.Notification && Notification.permission === "granted")
-      new Notification("Price Alert — " + displaySymbol(state.symbol), {body: `Price ${fmt(price)} (${state.symbol} ${hit[0].cond} ${fmt(hit[0].price)})`});
-  } catch(e) {}
-  if (!settings.cs || settings.cs.alertSound !== false) beep();
+  const now = Date.now(); let pruned = 0;
+  alerts = alerts.filter(a => { if (a.expiresAt && a.expiresAt < now) { pruned++; return false; } return true; });
+  if (pruned) { saveAlerts(); toast(`⏰ ${pruned} expire ho gaya alert hata diya`); }
+  if (!alerts.length) return;
+  const rsi = rsiNow83(); const fired = [];
+  alerts.forEach(a => {
+    if (a.symbol !== state.symbol) return;
+    let trig = false, why = "";
+    const kind = a.kind || "price";
+    if (kind === "drawing") {
+      const d = (drawings || []).find(x => x.uid && x.uid === a.uid);
+      if (!d) { a._gone = true; return; }
+      const lp = drawingPrice83(d); if (lp == null) { a._prev = price; return; }
+      const prev = a._prev;
+      if (prev != null && ((prev < lp && price >= lp) || (prev > lp && price <= lp))) { trig = true; why = `Drawing line ${fmt(lp)} cross`; }
+      a._prev = price;
+    } else if (kind === "rsi") {
+      if (rsi == null) return;
+      const over = a.op === "below" ? rsi <= a.val : rsi >= a.val;
+      if (a.repeat) { if (a._side !== 1 && over) trig = true; }
+      else if (over) trig = true;
+      a._side = over ? 1 : -1;
+      if (trig) why = `RSI ${rsi.toFixed(1)} (${a.op === "below" ? "≤" : "≥"} ${a.val})`;
+    } else if (kind === "pct") {
+      const ref = pctRefPrice83(a.mins || 1440); if (ref == null) return;
+      const pct = (price - ref) / ref * 100;
+      if (Math.abs(pct) >= (a.pct || 1) && (!a.repeat || !a._lastTrig || now - a._lastTrig > 60000)) { trig = true; why = `Move ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}% (${a.mins || 1440}m me)`; }
+    } else { // price kind (+ optional dusri shart)
+      const pTrig = a.cond === "above" ? price >= a.price : price <= a.price;
+      if (a.cond2 && a.cond2.kind === "rsi" && rsi != null) {
+        const c2 = a.cond2.op === "below" ? rsi <= a.cond2.val : rsi >= a.cond2.val;
+        const comb = a.logic === "or" ? (pTrig || c2) : (pTrig && c2);
+        if (a.repeat) { if (a._side !== 1 && comb) trig = true; a._side = comb ? 1 : -1; }
+        else trig = comb;
+        if (trig) why = `Price ${a.cond} ${fmt(a.price)} + RSI ${rsi.toFixed(1)}`;
+      } else if (a.repeat) {
+        if (a._side !== 1 && pTrig) trig = true;
+        a._side = pTrig ? 1 : -1;
+        if (trig) why = `Price ${a.cond} ${fmt(a.price)}`;
+      } else if (pTrig) { trig = true; why = `Price ${a.cond} ${fmt(a.price)}`; }
+    }
+    if (trig) { fired.push({ a, why }); a._lastTrig = now; }
+  });
+  const gone = alerts.filter(a => a._gone);
+  if (gone.length) { alerts = alerts.filter(a => !a._gone); gone.forEach(() => alertLogPush83("✏️ Drawing delete ho gayi — uska alert hata diya", state.symbol, price)); saveAlerts(); }
+  if (!fired.length) { if (gone.length) refreshAlertBtn(); return; }
+  const oneShot = fired.filter(f => !f.a.repeat);
+  if (oneShot.length) { alerts = alerts.filter(a => !oneShot.some(f => f.a === a)); saveAlerts(); }
+  fired.forEach(f => { const why = f.why || fmt(price); toast(`🔔 <b>Alert!</b> ${displaySymbol(f.a.symbol)} — ${why}`, "ok"); alertLogPush83(`${displaySymbol(f.a.symbol)}: ${why}`, f.a.symbol, price); });
+  try { if (alertNotif83() && window.Notification && Notification.permission === "granted") new Notification("TradeView Alert — " + displaySymbol(state.symbol), { body: fired[0].why || ("Price " + fmt(price)) }); } catch(e) {}
+  try { if (!settings.cs || settings.cs.alertSound !== false) playAlertSound83(); } catch(e) {}
+  refreshAlertBtn(); renderAlertsList();
 }
 
 /* ================= Drawings ================= */
@@ -4902,9 +5743,9 @@ const TOOL_ICONS = {
 };
 const TOOL_GROUPS = {
   cursor: {label:"Cursor", tools:[["cross","Crosshair"],["dot","Dot"],["arrow","Arrow"],["eraser","Eraser — click karke drawing delete"]]},
-  trend: {label:"Trend Lines", tools:[["trend","Trend Line"],["ray","Ray"],["infoline","Info Line"],["extline","Extended Line"],["hline","Horizontal Line"],["hray","Horizontal Ray"],["vline","Vertical Line"],["channel","Parallel Channel"],["gannfan","Gann Fan"],["regression","Regression Trend"]]},
-  fib: {label:"Fibonacci & Gann", tools:[["fib","Fib Retracement"],["fibext","Trend-Based Fib Extension"],["fork","Pitchfork"],["fibtz","Fibonacci Time Zone"]]},
-  patterns: {label:"Patterns", tools:[["xabcd","XABCD / Harmonic"],["hs","Head & Shoulders"],["elliott","Elliott Impulse Wave"]]},
+  trend: {label:"Trend Lines", tools:[["trend","Trend Line"],["ray","Ray"],["infoline","Info Line"],["extline","Extended Line"],["hline","Horizontal Line"],["hray","Horizontal Ray"],["vline","Vertical Line"],["channel","Parallel Channel"],["speedres","Speed Resistance Lines"],["gannfan","Gann Fan"],["regression","Regression Trend"]]},
+  fib: {label:"Fibonacci & Gann", tools:[["fib","Fib Retracement"],["fibext","Trend-Based Fib Extension"],["fork","Pitchfork"],["fibtz","Fibonacci Time Zone"],["gannbox","Gann Box"],["gannsq","Gann Square"],["fibspiral","Fibonacci Spiral"],["fibwedge","Fibonacci Wedge"],["fibarcs","Fibonacci Arcs"]]},
+  patterns: {label:"Patterns", tools:[["xabcd","XABCD / Harmonic"],["hs","Head & Shoulders"],["elliott","Elliott Impulse Wave"],["abcd","ABCD"],["elltri","Elliott Triangle"],["harmg","Gartley"],["harmb","Bat"],["harmc","Cypher"]]},
   predict: {label:"Prediction & Measurement", tools:[["long","Long Position"],["short","Short Position"],["pricerange","Price Range"],["daterange","Date Range"]]},
   shapes: {label:"Brushes & Shapes", tools:[["brush","Brush (freehand)"],["highlighter","Highlighter"],["rect","Rectangle"],["circle","Circle"],["triangle","Triangle"],["path","Path (polyline)"]]},
   text: {label:"Text & Annotation", tools:[["text","Text"],["note","Anchored Note"],["callout","Callout"],["pricelabel","Price Label"]]},
@@ -5200,7 +6041,7 @@ function snapTP(tp) {
     // Weak magnet: sirf price snap, aur tabhi jab cursor nearest OHLC ke kaafi paas ho
     // (candle range ka ~18% ke andar) — warna point jahan click kiya wahi rahega.
     const range = Math.max(c.high - c.low, Math.abs(c.close - c.open), 1e-9);
-    if (Math.abs(nearest - tp.price) > range * 0.18) return tp;
+    if (Math.abs(nearest - tp.price) > range * magnetWeakFactor82()) return tp; // Section 82 (item 40)
     return {time: tp.time, price: nearest};
   }
   // Strong magnet: nearest candle ka time + nearest OHLC price hamesha snap
@@ -5208,9 +6049,9 @@ function snapTP(tp) {
 }
 const evtTP = e => { const tp = eventTP(e); return tp ? snapTP(tp) : null; };
 const PTS3_TYPES = ["channel", "fork", "triangle", "long", "short"];
-const PTSARR_TYPES = ["xabcd", "hs", "elliott", "path", "brush", "highlighter"];
+const PTSARR_TYPES = ["xabcd", "hs", "elliott", "path", "brush", "highlighter", "abcd", "elltri", "harmg", "harmb", "harmc"]; // Section 82
 const PT1_TYPES = ["hline", "vline", "text", "hray", "pricelabel", "note", "callout", "icon"];
-const TOOL_NEED = {trend:2, ray:2, infoline:2, extline:2, fib:2, fibext:2, rect:2, circle:2, long:3, short:3, pricerange:2, daterange:2, channel:3, fork:3, triangle:3, xabcd:5, hs:6, elliott:5};
+const TOOL_NEED = {trend:2, ray:2, infoline:2, extline:2, fib:2, fibext:2, rect:2, circle:2, long:3, short:3, pricerange:2, daterange:2, channel:3, fork:3, triangle:3, xabcd:5, hs:6, elliott:5, abcd:4, elltri:5, harmg:5, harmb:5, harmc:5};
 function drawingPoints(d) {
   if (!d) return [];
   if (Array.isArray(d.pts)) return d.pts.filter(Boolean);
@@ -5628,6 +6469,7 @@ function computeMeasure(p1, p2) {
 }
 const DEF_COLORS = {trend:"#2962ff", ray:"#2962ff", hline:"#ff9800", vline:"#787b86", rect:"#2962ff", channel:"#26a69a", fib:"#26a69a", text:"#d1d4dc", measure:"#d1d4dc", long:"#26a69a", short:"#ef5350", infoline:"#2962ff", extline:"#2962ff", hray:"#ff9800", fibext:"#ab47bc", gannfan:"#2962ff", regression:"#26a69a", fibtz:"#ab47bc", fork:"#2962ff", xabcd:"#ab47bc", hs:"#2962ff", elliott:"#ff9800", pricerange:"#2962ff", daterange:"#2962ff", brush:"#2962ff", highlighter:"#ffd54f", circle:"#2962ff", triangle:"#2962ff", path:"#2962ff", note:"#ffd54f", callout:"#2962ff", pricelabel:"#2962ff", icon:"#ffffff"};
 const defColorOf = d => DEF_COLORS[d.type] || "#2962ff";
+Object.assign(DEF_COLORS, {gannbox:"#2962ff", gannsq:"#5c6bc0", fibspiral:"#26a69a", fibwedge:"#26a69a", fibarcs:"#26a69a", speedres:"#ff9800", elltri:"#ab47bc", abcd:"#00acc1", harmg:"#ef5350", harmb:"#ec407a", harmc:"#8e24aa"}); // Section 82
 const FILL_TYPES = ["rect", "circle", "triangle", "channel", "fib", "pricerange", "daterange"];
 const FILL_DEFAULTS = {rect: 0.14, circle: 0.14, triangle: 0.14, channel: 0.13, fib: 0.07, pricerange: 0.10, daterange: 0.10};
 function drawOne(d) {
@@ -5655,6 +6497,39 @@ function drawOne(d) {
         const L = ["X", "A", "B", "C", "D"];
         dctx.font = "bold 12px sans-serif"; dctx.fillStyle = col;
         d.pts.forEach((p, i) => { const q = pt(p); if (q) dctx.fillText(L[i] || "", q[0] + 5, q[1] - 7); });
+      } else if (d.type === "abcd") { // Section 82 (item 38)
+        const L = ["A", "B", "C", "D"];
+        dctx.font = "bold 12px sans-serif"; dctx.fillStyle = col;
+        d.pts.forEach((p, i2) => { const q = pt(p); if (q) dctx.fillText(L[i2] || "", q[0] + 5, q[1] - 7); });
+        if (qs.length >= 4) { const c3 = qs[2], d4 = qs[3];
+          dctx.setLineDash([6, 4]); dctx.beginPath(); dctx.moveTo(c3[0], c3[1]);
+          dctx.lineTo(d4[0] + (d4[0] - c3[0]) * 0.7, d4[1] + (d4[1] - c3[1]) * 0.7); dctx.stroke();
+          dctx.setLineDash(d.style === "dashed" ? [7, 5] : d.style === "dotted" ? [2, 4] : []); }
+      } else if (d.type === "elltri") { // Section 82 (item 37)
+        const L = ["A", "B", "C", "D", "E"];
+        dctx.font = "bold 12px sans-serif"; dctx.fillStyle = col;
+        d.pts.forEach((p, i2) => { const q = pt(p); if (q) dctx.fillText(L[i2] || "", q[0] + 5, q[1] - 7); });
+        if (qs.length >= 5) { const ext82 = q => [q[0], q[1]]; void ext82;
+          const eAE = [qs[4][0] + (qs[4][0] - qs[0][0]) * 1.2, qs[4][1] + (qs[4][1] - qs[0][1]) * 1.2];
+          const eBD = [qs[3][0] + (qs[3][0] - qs[1][0]) * 1.2, qs[3][1] + (qs[3][1] - qs[1][1]) * 1.2];
+          dctx.setLineDash([6, 4]); dctx.beginPath();
+          dctx.moveTo(qs[0][0], qs[0][1]); dctx.lineTo(eAE[0], eAE[1]);
+          dctx.moveTo(qs[1][0], qs[1][1]); dctx.lineTo(eBD[0], eBD[1]);
+          dctx.stroke(); dctx.setLineDash(d.style === "dashed" ? [7, 5] : d.style === "dotted" ? [2, 4] : []); }
+      } else if (d.type === "harmg" || d.type === "harmb" || d.type === "harmc") { // Section 82 (item 39)
+        const L = ["X", "A", "B", "C", "D"];
+        const ratioD = d.type === "harmb" ? 0.886 : 0.786;
+        const nm = d.type === "harmg" ? "Gartley" : d.type === "harmb" ? "Bat" : "Cypher";
+        dctx.font = "bold 12px sans-serif"; dctx.fillStyle = col;
+        d.pts.forEach((p, i2) => { const q = pt(p); if (q) dctx.fillText(L[i2] || "", q[0] + 5, q[1] - 7); });
+        if (d.pts.length >= 5) { const Xp = d.pts[0], Ap = d.pts[1], Dp = d.pts[4];
+          const targetPrice = Ap.price + (Xp.price - Ap.price) * ratioD;
+          const ty = Y(targetPrice), dq = pt(Dp);
+          if (ty != null && dq) { dctx.setLineDash([6, 4]); dctx.beginPath();
+            dctx.moveTo(dq[0], dq[1]); dctx.lineTo(dq[0], ty); dctx.stroke();
+            dctx.setLineDash(d.style === "dashed" ? [7, 5] : d.style === "dotted" ? [2, 4] : []);
+            dctx.fillStyle = col; dctx.font = "bold 11px sans-serif";
+            dctx.fillText(nm + " D-target " + ratioD, dq[0] + 6, Math.min(dq[1], ty) - 6); } }
       } else if (d.type === "hs") {
         dctx.font = "bold 11px sans-serif"; dctx.fillStyle = col;
         d.pts.forEach((p, i) => {
@@ -6042,6 +6917,53 @@ function drawOne(d) {
         dctx.beginPath();
         dctx.moveTo(a[0] - dx / len * ext, a[1] - dy / len * ext);
         dctx.lineTo(b[0] + dx / len * ext, b[1] + dy / len * ext);
+        dctx.stroke();
+      } else if (d.type === "gannbox") { // Section 82 (item 31)
+        const xL = Math.min(a[0], b[0]), xR = Math.max(a[0], b[0]), yT = Math.min(a[1], b[1]), yB = Math.max(a[1], b[1]);
+        dctx.strokeRect(xL, yT, xR - xL, yB - yT);
+        dctx.beginPath();
+        dctx.moveTo(xL, yT); dctx.lineTo(xR, yB);
+        dctx.moveTo(xL, yB); dctx.lineTo(xR, yT);
+        [0.25, 0.5, 0.75].forEach(f => { const gx = xL + (xR - xL) * f, gy = yT + (yB - yT) * f;
+          dctx.moveTo(gx, yT); dctx.lineTo(gx, yB); dctx.moveTo(xL, gy); dctx.lineTo(xR, gy); });
+        dctx.stroke();
+      } else if (d.type === "gannsq") { // Section 82 (item 32)
+        const xL = Math.min(a[0], b[0]), xR = Math.max(a[0], b[0]), yT = Math.min(a[1], b[1]), yB = Math.max(a[1], b[1]);
+        const cx = (xL + xR) / 2, cy = (yT + yB) / 2, hw = (xR - xL) / 2, hh = (yB - yT) / 2;
+        [1, 0.75, 0.5, 0.25].forEach(f => { dctx.strokeRect(cx - hw * f, cy - hh * f, hw * 2 * f, hh * 2 * f); });
+        dctx.beginPath();
+        dctx.moveTo(xL, yT); dctx.lineTo(xR, yB); dctx.moveTo(xL, yB); dctx.lineTo(xR, yT);
+        dctx.moveTo(cx, yT); dctx.lineTo(cx, yB); dctx.moveTo(xL, cy); dctx.lineTo(xR, cy);
+        dctx.stroke();
+      } else if (d.type === "fibspiral") { // Section 82 (item 33, log-spiral lite)
+        const dx = b[0] - a[0], dy = b[1] - a[1]; const R = Math.hypot(dx, dy);
+        if (R > 4) { const phi = 1.618, turns = 2.6 * Math.PI * 2, steps = 140;
+          const baseAng = Math.atan2(dy, dx);
+          dctx.beginPath();
+          for (let i2 = 0; i2 <= steps; i2++) { const th = turns * i2 / steps;
+            const r = R * 0.55 * Math.pow(phi, th / (Math.PI / 2) - turns / (Math.PI / 2));
+            const ang = baseAng + Math.PI / 2 + th;
+            const x = a[0] + r * Math.cos(ang), y = a[1] + r * Math.sin(ang);
+            if (i2 === 0) dctx.moveTo(x, y); else dctx.lineTo(x, y); }
+          dctx.stroke(); }
+      } else if (d.type === "fibwedge") { // Section 82 (item 34)
+        const ext = 2.2;
+        dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0], b[1]); dctx.stroke();
+        [0.236, 0.382, 0.5, 0.618, 1.618].forEach(fr => {
+          const vx = a[0] + (b[0] - a[0]) * ext, vy = a[1] + (b[1] - a[1]) * fr * ext;
+          dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(vx, vy); dctx.stroke(); });
+      } else if (d.type === "fibarcs") { // Section 82 (item 35, pixel-space circles lite)
+        const R = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (R > 4) { [0.236, 0.382, 0.5, 0.618, 1, 1.618, 2.618].forEach(fr => {
+          const saveW = dctx.lineWidth; if (fr === 1) dctx.lineWidth = (d.width || 2) + 0.5;
+          dctx.beginPath(); dctx.arc(a[0], a[1], R * fr, 0, Math.PI * 2); dctx.stroke(); dctx.lineWidth = saveW; }); }
+      } else if (d.type === "speedres") { // Section 82 (item 36)
+        const y1 = a[1], y2 = b[1];
+        dctx.beginPath();
+        [1/3, 2/3].forEach(f => { const yy = y1 + (y2 - y1) * f; dctx.moveTo(a[0], yy); dctx.lineTo(w, yy); });
+        dctx.moveTo(a[0], y1); dctx.lineTo(b[0], y1 + (y2 - y1) / 3);
+        dctx.moveTo(a[0], y1); dctx.lineTo(b[0], y1 + (y2 - y1) * 2 / 3);
+        dctx.moveTo(a[0], y1); dctx.lineTo(b[0], y2);
         dctx.stroke();
       } else if (d.type === "gannfan") { // Section 75: TV Gann Fan (price/time ratio rays p1 se)
         const stepF = (TF_SECONDS[state.tf] || 0) || barIntervalSec() || 60;
@@ -7851,7 +8773,7 @@ function hitDrawing(e) {
     else if (d.type === "pricelabel") hit = Math.abs(my - pts[0][1]) < 7;
     else if (d.type === "note" || d.type === "callout" || d.type === "icon") hit = Math.abs(mx - pts[0][0]) < 56 && Math.abs(my - pts[0][1]) < 30;
     else if (d.type === "trend" && pts.length === 2) hit = distSeg(mx, my, pts[0][0], pts[0][1], pts[1][0], pts[1][1]) < 8;
-    else if ((d.type === "gannfan" || d.type === "regression") && pts.length === 2) hit = distSeg(mx, my, pts[0][0], pts[0][1], pts[1][0], pts[1][1]) < 8; // Section 75
+    else if ((d.type === "gannfan" || d.type === "regression" || d.type === "gannbox" || d.type === "gannsq" || d.type === "fibspiral" || d.type === "fibwedge" || d.type === "fibarcs" || d.type === "speedres") && pts.length === 2) hit = distSeg(mx, my, pts[0][0], pts[0][1], pts[1][0], pts[1][1]) < 8; // Section 75 + 82
     else if (d.type === "fibtz" && pts.length >= 1) hit = Math.abs(mx - pts[0][0]) < 7; // Section 75
     else if (d.type === "ray" && pts.length === 2) {
       const dx = pts[1][0]-pts[0][0], dy = pts[1][1]-pts[0][1], len = Math.hypot(dx,dy) || 1, ext = Math.hypot(W,H);
@@ -8171,6 +9093,7 @@ function openAlertModalAt(price) {
   $("alertSub").textContent = `${displaySymbol(state.symbol)} — Alert lagao, price touch hote hi notification milega`;
   $("alertPriceInput").value = price != null ? price : (last ? last.close : "");
   if (last && price != null) $("alertCondSel").value = price >= last.close ? "above" : "below";
+  try { if (window.__alertReset83) window.__alertReset83(); } catch(e) {}
   $("alertModal").classList.add("open");
 }
 function toggleCursorLock() {
@@ -9159,18 +10082,32 @@ document.querySelectorAll("[data-sidetab]").forEach(b => b.addEventListener("cli
 }));
 function renderAlertsList() {
   const el = $("alertsList"); if (!el) return;
-  const cnt = $("alertsCount");
-  if (cnt) cnt.textContent = alerts.length ? `(${alerts.length})` : "";
-  el.innerHTML = alerts.length ? alerts.map((a,i) =>
-    `<div class="al-row"><div style="flex:1"><b>${displaySymbol(a.symbol)}</b><div class="mut">${a.cond === "above" ? "Above ≥" : "Below ≤"} ${fmt(a.price)}</div></div><button class="del" data-aldel="${i}" title="Alert delete karo">×</button></div>`).join("")
-    : `<div class="side-empty">Abhi koi alert nahi hai.<br>Upar Alert button se price alert lagao — price touch hote hi notification + beep aayegi.</div>`;
+  const cnt = $("alertsCount"); if (cnt) cnt.textContent = alerts.length ? `(${alerts.length})` : "";
+  const lastC = state.candles && state.candles[state.candles.length - 1]; const lp = lastC ? lastC.close : null;
+  const rows = alerts.map((a, i) => {
+    let title = "", sub = ""; const kind = a.kind || "price";
+    if (kind === "rsi") { title = "RSI Alert"; sub = `RSI ${a.op === "below" ? "≤" : "≥"} ${a.val}`; }
+    else if (kind === "pct") { title = "% Move Alert"; sub = `±${a.pct}% in ${a.mins}m`; }
+    else if (kind === "drawing") { const d = (drawings || []).find(x => x.uid === a.uid); const lp2 = d ? drawingPrice83(d) : null; let lab = d ? d.type : "?"; try { if (d) lab = DRAW_LABELS[d.type] || d.type; } catch(e) {}
+      title = "Drawing Alert"; sub = `${lab} @ ${lp2 != null ? fmt(lp2) : "—"} (line move = alert move)`; }
+    else { title = `${a.cond === "above" ? "Above ≥" : "Below ≤"} ${fmt(a.price)}`;
+      sub = a.cond2 ? `+ RSI ${a.cond2.op === "below" ? "≤" : "≥"} ${a.cond2.val} (${(a.logic || "and").toUpperCase()})` : "";
+      if (lp && a.symbol === state.symbol) { const dist = (a.price - lp) / lp * 100; sub += `${sub ? " · " : ""}≈ ${dist >= 0 ? "+" : ""}${dist.toFixed(2)}% door`; } }
+    const badges = `${a.repeat ? " · 🔁" : ""}${a.expiresAt ? " · ⏰exp." : ""}`;
+    return `<div class="al-row"><div style="flex:1"><b>${displaySymbol(a.symbol)}</b> <span class="mut">${title}</span><div class="mut">${sub}${badges}</div></div><button class="del" data-aldel="${i}" title="Alert delete karo">×</button></div>`;
+  }).join("");
+  const logRows = alertLog83.length ? `<div style="padding:8px 10px 2px;font-weight:700;font-size:12px">Alert History <button class="del" data-allogclear="1" style="float:right" title="History saaf karo">×</button></div>` +
+    alertLog83.slice(0, 15).map(h => `<div class="al-row"><div style="flex:1"><div>${h.msg}</div><div class="mut">${new Date(h.t).toLocaleString()}${h.price != null ? " · " + fmt(h.price) : ""}</div></div></div>`).join("") : "";
+  el.innerHTML = (alerts.length ? rows : `<div class="side-empty">Abhi koi alert nahi hai.<br>Upar Alert button se alert lagao — price / RSI / %move / drawing line touch hote hi notification + sound aayegi.</div>`) + logRows;
 }
 $("alertsList").addEventListener("click", e => {
+  const clr = e.target.closest("[data-allogclear]");
+  if (clr) { alertLog83 = []; try { localStorage.setItem("tv_alert_log", "[]"); } catch(err) {} renderAlertsList(); toast("Alert history saaf ho gayi"); return; }
   const b = e.target.closest("[data-aldel]"); if (!b) return;
   alerts.splice(+b.dataset.aldel, 1); saveAlerts();
   toast("Alert delete ho gaya");
 });
-const DRAW_LABELS = {trend:"Trendline", ray:"Ray", hline:"Horizontal Line", vline:"Vertical Line", rect:"Rectangle", channel:"Parallel Channel", fib:"Fibonacci", text:"Text", measure:"Measure", long:"Long Position", short:"Short Position", infoline:"Info Line", extline:"Extended Line", hray:"Horizontal Ray", fibext:"Fib Extension", fork:"Pitchfork", xabcd:"XABCD Harmonic", hs:"Head & Shoulders", elliott:"Elliott Impulse", pricerange:"Price Range", daterange:"Date Range", brush:"Brush", highlighter:"Highlighter", circle:"Circle", triangle:"Triangle", path:"Path", note:"Anchored Note", callout:"Callout", pricelabel:"Price Label", icon:"Icon", gannfan:"Gann Fan", regression:"Regression Trend", fibtz:"Fibonacci Time Zone"};
+const DRAW_LABELS = {trend:"Trendline", ray:"Ray", hline:"Horizontal Line", vline:"Vertical Line", rect:"Rectangle", channel:"Parallel Channel", fib:"Fibonacci", text:"Text", measure:"Measure", long:"Long Position", short:"Short Position", infoline:"Info Line", extline:"Extended Line", hray:"Horizontal Ray", fibext:"Fib Extension", fork:"Pitchfork", xabcd:"XABCD Harmonic", hs:"Head & Shoulders", elliott:"Elliott Impulse", pricerange:"Price Range", daterange:"Date Range", brush:"Brush", highlighter:"Highlighter", circle:"Circle", triangle:"Triangle", path:"Path", note:"Anchored Note", callout:"Callout", pricelabel:"Price Label", icon:"Icon", gannfan:"Gann Fan", regression:"Regression Trend", fibtz:"Fibonacci Time Zone", gannbox:"Gann Box", gannsq:"Gann Square", fibspiral:"Fibonacci Spiral", fibwedge:"Fibonacci Wedge", fibarcs:"Fibonacci Arcs", speedres:"Speed Resistance", elltri:"Elliott Triangle", abcd:"ABCD", harmg:"Gartley", harmb:"Bat", harmc:"Cypher"};
 function renderObjectTree() {
   const el = $("objectsList"); if (!el) return;
   if (!drawings.length) {
@@ -10907,6 +11844,753 @@ setInterval(refreshTickers, 12000);
   if (tb) tb.addEventListener("click", e => { const tr = e.target.closest("tr[data-sym]"); if (!tr) return;
     if (modal) modal.classList.remove("open");
     pickSymbol(tr.dataset.sym); });
+})();
+(function () { // Section 78 (M5 lite): Multi-Chart wiring — layout select / sync lock / crosshair / exit
+  const sel = $("multiLayoutSel");
+  if (sel) sel.addEventListener("change", () => { const v = sel.value || "1";
+    try { localStorage.setItem("tv_multi_layout", v); } catch(e){}
+    if (v === "1") exitMulti78(); else enterMulti78(v); });
+  const lk = $("multiLock78");
+  if (lk) lk.addEventListener("change", () => { multi78.lockOn = lk.checked;
+    multi78.seenSymbol = state.symbol; multi78.seenTf = state.tf;
+    try { localStorage.setItem("tv_multi_lock", lk.checked ? "1" : "0"); } catch(e){}
+    if (lk.checked) { applyAllSymbols78(state.symbol); applyAllTf78(state.tf); } });
+  const cr = $("multiCross78");
+  if (cr) cr.addEventListener("change", () => { multi78.crossOn = cr.checked; multi78._r0 = null;
+    try { localStorage.setItem("tv_multi_cross", cr.checked ? "1" : "0"); } catch(e){} });
+  const ex = $("multiExit78");
+  if (ex) ex.addEventListener("click", exitMulti78);
+  try { if (lk) lk.checked = localStorage.getItem("tv_multi_lock") !== "0";
+    if (cr) cr.checked = localStorage.getItem("tv_multi_cross") !== "0"; } catch(e){}
+  const pdf = $("pdfBtn78");
+  if (pdf) pdf.addEventListener("click", chartPdf79); // Section 79 (item 10)
+  try { const savedLayout = localStorage.getItem("tv_multi_layout") || "1"; // Section 79 (item 7): layout yaad rahe
+    if (["2", "2v", "3", "4"].indexOf(savedLayout) >= 0) { const iv = setInterval(() => {
+      try { if (typeof state !== "undefined" && state.candles && state.candles.length > 20) { clearInterval(iv);
+        const s2 = $("multiLayoutSel"); if (s2) s2.value = savedLayout; enterMulti78(savedLayout); } } catch(e){ clearInterval(iv); } }, 600); } } catch(e){}
+})();
+(function () { // Section 81 wiring: MTF dashboard / futures modal / badges / favourite TFs (items 21-30)
+  const mb = $("mtfBtn81"); if (mb) mb.addEventListener("click", openMtf81);
+  const pb = $("perpBtn81"); if (pb) pb.addEventListener("click", openPerp81);
+  const pr = $("perpRefresh81"); if (pr) pr.addEventListener("click", loadPerp81);
+  const mr = $("mtfRefresh81"); if (mr) mr.addEventListener("click", loadMtf81);
+  document.addEventListener("click", e => { if (!e.altKey) return;
+    const b = e.target && e.target.closest ? e.target.closest("[data-tf]") : null;
+    if (!b) return; e.preventDefault(); e.stopPropagation(); toggleFavTf81(b.dataset.tf); }, true);
+  renderFavTf81();
+  srcBadge81();
+  setInterval(() => { srcBadge81(); premTick81++; if (premTick81 % 4 === 0) premUpdate81(); }, 3000);
+})();
+(function () { // Section 82 (item 40): Shift+click magnet = weak-snap strength cycle
+  document.addEventListener("click", e => { if (!e.shiftKey) return;
+    const b = e.target && e.target.closest ? e.target.closest("#magnetBtn") : null;
+    if (!b) return; e.preventDefault(); e.stopPropagation();
+    const levels = [0.08, 0.18, 0.30, 0.45];
+    const cur = magnetWeakFactor82(); const nxt = levels.find(v => v > cur + 0.001) || levels[0];
+    try { localStorage.setItem("tv_magnet_str", String(nxt)); } catch(err){}
+    toast("Magnet WEAK range: <b>" + Math.round(nxt * 100) + "%</b> of candle — " + (nxt >= 0.3 ? "zyada chipkega" : "sirf bilkul paas ho to snap"));
+  }, true);
+})();
+(function () { // Section 83: Alerts Pro UI wiring (modal rows, drawing populate, sound/notif settings, list refresh)
+  const $id = id => document.getElementById(id);
+  function syncKind83() { const k = ($id("alertKind83") || {}).value || "price";
+    const show = (id, on) => { const el = $id(id); if (el) el.style.display = on ? "" : "none"; };
+    show("aRowPriceCond83", k === "price"); show("aRowPrice83", k === "price"); show("aRowCond2_83", k === "price");
+    show("aRowRsi83", k === "rsi"); show("aRowPct83", k === "pct"); show("aRowDraw83", k === "drawing");
+    if (k === "drawing") populateDraw83(); }
+  function populateDraw83() { const sel = $id("alertDrawSel83"); if (!sel) return;
+    const cand = []; (drawings || []).forEach((d, i) => { if (["hline", "trend", "ray", "extline", "infoline"].includes(d.type)) cand.push([i, d]); });
+    sel.innerHTML = cand.length ? cand.map(([i, d]) => { let lab = d.type; try { lab = DRAW_LABELS[d.type] || d.type; } catch(e) {}
+      return `<option value="${i}">${lab} #${i + 1} @ ${fmt(d.p1 ? d.p1.price : 0)}</option>`; }).join("") : `<option value="-1">Koi line drawing nahi — pehle hline/trendline banao</option>`; }
+  function reset83() { const k = $id("alertKind83"); if (k) k.value = "price";
+    const s = $id("alertSoundSel83"); if (s) s.value = alertSoundKind83();
+    const n = $id("alertNotif83"); if (n) n.checked = alertNotif83(); syncKind83(); }
+  window.__alertReset83 = reset83;
+  const ab = $id("alertBtn"); if (ab) ab.addEventListener("click", reset83);
+  const ks = $id("alertKind83"); if (ks) ks.addEventListener("change", syncKind83);
+  const ss = $id("alertSoundSel83"); if (ss) ss.addEventListener("change", () => { try { localStorage.setItem("tv_alert_sound", ss.value); } catch(e) {} });
+  const nn = $id("alertNotif83"); if (nn) nn.addEventListener("change", () => { try { localStorage.setItem("tv_alert_notif", nn.checked ? "1" : "0"); } catch(e) {}
+    if (nn.checked) { try { if (window.Notification && Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch(e) {} } });
+  const tb = $id("alertTest83"); if (tb) tb.addEventListener("click", () => { playAlertSound83(); toast("🔔 Alert sound test chal gaya");
+    try { if (alertNotif83() && window.Notification && Notification.permission === "granted") new Notification("TradeView Alert Test", { body: "Notification sahi kaam kar raha hai ✅" }); } catch(e) {} });
+  setInterval(() => { try { renderAlertsList(); } catch(e) {} }, 5000); // door-% fresh rahe
+  syncKind83();
+})();
+(function () { // Section 84 (items 51-60): Screener Pro + Watchlist Pro
+  const $id = id => document.getElementById(id);
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+  const parse = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch(e) { return d; } };
+
+  /* ---- 55: screener row star (capture — row-click se pehle) ---- */
+  function toggleStar84(sym) { try {
+    if (watchlist.includes(sym)) { watchlist = watchlist.filter(s => s !== sym); toast(`${displaySymbol(sym)} watchlist se hata diya`); }
+    else { watchlist.push(sym); if (typeof refreshTickers === "function") refreshTickers(); toast(`⭐ ${displaySymbol(sym)} watchlist me add`, "ok"); }
+    saveWatchlist(); renderWatchlist(); scrRender77(); } catch(e) { toast("Star fail: " + e.message, "err"); } }
+  document.addEventListener("click", e => { const b = e.target && e.target.closest ? e.target.closest("[data-star84]") : null;
+    if (!b) return; e.preventDefault(); e.stopPropagation(); toggleStar84(b.dataset.star84); }, true);
+
+  /* ---- 56: filtered sab watchlist me ---- */
+  const addAll = $id("scrAddAll84");
+  if (addAll) addAll.addEventListener("click", () => { try {
+    const rows = scrFiltered77(); let added = 0;
+    rows.forEach(r => { if (!watchlist.includes(r.symbol)) { watchlist.push(r.symbol); added++; } });
+    saveWatchlist(); renderWatchlist(); scrRender77(); if (typeof refreshTickers === "function") refreshTickers();
+    toast(`⭐ ${added} naye symbols watchlist me add (${rows.length} filtered rows me se)`, "ok"); } catch(e) { toast("Add-all fail: " + e.message, "err"); } });
+
+  /* ---- 51: screener presets ---- */
+  let presets84 = parse("tv_scr_presets", {}); if (!presets84 || typeof presets84 !== "object") presets84 = {};
+  function savePresets84() { store("tv_scr_presets", JSON.stringify(presets84)); }
+  function renderPresets84() { const box = $id("scrPresets84"); if (!box) return;
+    const names = Object.keys(presets84);
+    box.innerHTML = names.length ? names.map(n => `<span style="display:inline-flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--border2);border-radius:12px;padding:2px 4px 2px 9px;font-size:12px"><button type="button" data-preset84="${n.replace(/"/g, "&quot;")}" style="background:none;border:none;color:var(--text);cursor:pointer;font-size:12px;padding:0">${n}</button><button type="button" data-presetdel84="${n.replace(/"/g, "&quot;")}" title="Preset delete" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 3px">×</button></span>`).join("")
+      : `<span style="font-size:12px;color:var(--muted)">koi preset nahi — filter set karke 💾 dabao</span>`; }
+  const pSave = $id("scrPresetSave84");
+  if (pSave) pSave.addEventListener("click", () => { const name = prompt("Preset ka naam:", (scr77.filter || "all") + (scr77.q ? " · " + scr77.q : ""));
+    if (!name) return; presets84[name.trim()] = { q: scr77.q || "", filter: scr77.filter || "all" }; savePresets84(); renderPresets84(); toast(`Preset save: <b>${name}</b>`, "ok"); });
+  const pBox = $id("scrPresets84");
+  if (pBox) pBox.addEventListener("click", e => { const del = e.target.closest("[data-presetdel84]");
+    if (del) { delete presets84[del.dataset.presetdel84]; savePresets84(); renderPresets84(); toast("Preset delete ho gaya"); return; }
+    const ap = e.target.closest("[data-preset84]"); if (!ap) return;
+    const p = presets84[ap.dataset.preset84]; if (!p) return;
+    scr77.q = p.q || ""; scr77.filter = p.filter || "all";
+    const si = $id("scrSearch"); if (si) si.value = scr77.q;
+    const sf = $id("scrFilter"); if (sf) sf.value = scr77.filter;
+    scrRender77(); toast(`Preset apply: <b>${ap.dataset.preset84}</b>`, "ok"); });
+  renderPresets84();
+
+  /* ---- 57: watchlist groups ---- */
+  let groups84 = parse("tv_wl_groups", null);
+  let active84 = localStorage.getItem("tv_wl_group_active") || "Default";
+  if (!groups84 || typeof groups84 !== "object" || !Object.keys(groups84).length) groups84 = { Default: [...watchlist] };
+  if (!Array.isArray(groups84[active84])) active84 = "Default";
+  function syncGroup84() { groups84[active84] = [...watchlist]; store("tv_wl_groups", JSON.stringify(groups84)); store("tv_wl_group_active", active84); }
+  function renderGroupSel84() { const sel = $id("wlGroup84"); if (!sel) return;
+    sel.innerHTML = Object.keys(groups84).map(g => `<option value="${g.replace(/"/g, "&quot;")}"${g === active84 ? " selected" : ""}>📁 ${g} (${(groups84[g] || []).length})</option>`).join(""); }
+  function switchGroup84(name) { if (!groups84[name]) groups84[name] = [];
+    syncGroup84(); active84 = name; watchlist = [...groups84[name]]; store("tv_wl_group_active", active84);
+    saveWatchlist(); renderGroupSel84(); renderWatchlist(); if (typeof refreshTickers === "function") refreshTickers();
+    toast(`📁 Group: <b>${name}</b> (${watchlist.length} symbols)`); }
+  watchlist = [...(groups84[active84] || [])]; saveWatchlist();
+  const gSel = $id("wlGroup84");
+  if (gSel) gSel.addEventListener("change", () => switchGroup84(gSel.value));
+  const gNew = $id("wlGroupNew84");
+  if (gNew) gNew.addEventListener("click", () => { const name = (prompt("Nayi group ka naam:", "Meri List") || "").trim(); if (!name) return;
+    if (groups84[name]) { toast("Yeh group pehle se hai — wahi khol di", "err"); switchGroup84(name); return; }
+    groups84[name] = []; switchGroup84(name); });
+  const gDel = $id("wlGroupDel84");
+  if (gDel) gDel.addEventListener("click", () => { if (active84 === "Default") { toast("Default group delete nahi hoti", "err"); return; }
+    if (Object.keys(groups84).length <= 1) { toast("Aakhri group delete nahi hoti", "err"); return; }
+    delete groups84[active84]; const back = groups84.Default ? "Default" : Object.keys(groups84)[0];
+    active84 = "Default"; watchlist = [...(groups84[back] || [])]; store("tv_wl_groups", JSON.stringify(groups84)); store("tv_wl_group_active", back); active84 = back;
+    saveWatchlist(); renderGroupSel84(); renderWatchlist(); if (typeof refreshTickers === "function") refreshTickers();
+    toast(`Group delete ho gayi — ab: <b>${back}</b>`); });
+  renderGroupSel84();
+
+  /* ---- 58+59: watchlist search filter + sort (DOM view) ---- */
+  function applyWlView84() { try {
+    const qEl = $id("wlSearch84"); const q = qEl ? qEl.value.trim().toUpperCase() : "";
+    const rows = [...document.querySelectorAll(".wl-row[data-sym]")];
+    rows.forEach(r => { const s = r.dataset.sym;
+      r.style.display = (!q || s.toUpperCase().includes(q) || displaySymbol(s).toUpperCase().includes(q)) ? "" : "none"; });
+    const mode = ($id("wlSort84") || {}).value || "manual";
+    if (mode !== "manual" && rows.length > 1) { const cont = $("wlRows"); if (cont) {
+      const sorted = [...rows].sort((a, b) => { const ta = tickData[a.dataset.sym], tb = tickData[b.dataset.sym];
+        const ca = ta && ta.changePct != null ? ta.changePct : null, cb = tb && tb.changePct != null ? tb.changePct : null;
+        if (mode === "pctDesc") return (cb == null ? -1e18 : cb) - (ca == null ? -1e18 : ca);
+        if (mode === "pctAsc") return (ca == null ? 1e18 : ca) - (cb == null ? 1e18 : cb);
+        return a.dataset.sym.localeCompare(b.dataset.sym); });
+      sorted.forEach(r => cont.appendChild(r)); } } } catch(e) {} }
+  const wlSearchEl = $id("wlSearch84");
+  if (wlSearchEl) wlSearchEl.addEventListener("input", applyWlView84);
+  const wlSortEl = $id("wlSort84");
+  if (wlSortEl) wlSortEl.addEventListener("change", () => { store("tv_wl_sort", wlSortEl.value); applyWlView84(); });
+  try { if (wlSortEl) wlSortEl.value = localStorage.getItem("tv_wl_sort") || "manual"; } catch(e) {}
+
+  /* ---- 60: export / import ---- */
+  const expBtn = $id("wlExport84");
+  if (expBtn) expBtn.addEventListener("click", () => { try {
+    const data = { group: active84, exportedAt: new Date().toISOString(), symbols: [...watchlist] };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "watchlist-" + active84.replace(/[^A-Za-z0-9_-]/g, "") + ".json"; a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch(e) {} }, 2000);
+    toast(`⬇ Watchlist export: <b>${active84}</b> (${watchlist.length} symbols)`, "ok"); } catch(e) { toast("Export fail: " + e.message, "err"); } });
+  const impBtn = $id("wlImport84"), impFile = $id("wlImportFile84");
+  if (impBtn && impFile) impBtn.addEventListener("click", () => impFile.click());
+  if (impFile) impFile.addEventListener("change", () => { const f = impFile.files && impFile.files[0]; if (!f) return;
+    f.text().then(txt => { try {
+      let syms = [];
+      try { const j = JSON.parse(txt); const arr = Array.isArray(j) ? j : (j && j.symbols); if (Array.isArray(arr)) syms = arr; } catch(e) {}
+      if (!syms.length) syms = txt.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(s => /^[A-Z0-9.:^=-]{2,20}$/.test(s) && !/^GROUP|EXPORTEDAT|SYMBOLS$/.test(s));
+      let added = 0; syms.forEach(s => { if (!watchlist.includes(s)) { watchlist.push(s); added++; } });
+      saveWatchlist(); syncGroup84(); renderGroupSel84(); renderWatchlist(); if (typeof refreshTickers === "function") refreshTickers();
+      toast(`⬆ Import done: <b>${added}</b> naye symbols "${active84}" me add`, "ok");
+    } catch(e) { toast("Import fail: " + e.message, "err"); } impFile.value = ""; }).catch(() => toast("File padh nahi paye", "err")); });
+
+  /* group-copy sync + wl view re-apply (ticker re-render ke baad bhi view kite) */
+  setInterval(() => { try { syncGroup84(); } catch(e) {} }, 4000);
+  setInterval(applyWlView84, 2000);
+  renderWatchlist(); applyWlView84();
+})();
+(function () { // Section 85 (items 61-70): Replay/Backtest Pro + Paper Auto lite
+  const $id = id => document.getElementById(id);
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch(e) { return d; } };
+
+  /* ---- 61: replay loop ---- */
+  const loop85On = () => { try { return localStorage.getItem("tv_replay_loop") === "1"; } catch(e) { return false; } };
+  try { if (typeof replayStep === "function") { const _origStep85 = replayStep;
+    replayStep = function () { try { if (loop85On() && replay.on && replay.idx >= state.allCandles.length - 1) { replayGoTo(0); return; } } catch(e) {}
+      return _origStep85(); }; } } catch(e) {}
+  const loopBtn = $id("replayLoop85");
+  function loopBtnPaint85() { if (loopBtn) { loopBtn.style.background = loop85On() ? "#2962ff" : ""; loopBtn.style.color = loop85On() ? "#fff" : ""; } }
+  if (loopBtn) loopBtn.addEventListener("click", () => { const v = loop85On() ? "0" : "1"; store("tv_replay_loop", v); loopBtnPaint85();
+    toast(v === "1" ? "🔁 Replay Loop ON — end par start se dobara chalega" : "Replay Loop OFF"); });
+  loopBtnPaint85();
+  const playBtn85 = $id("replayPlay");
+  if (playBtn85) playBtn85.addEventListener("click", () => { try { if (loop85On() && replay.on && replay.idx >= state.allCandles.length - 1) { replayGoTo(0); toggleReplayPlay(); } } catch(e) {} });
+
+  /* ---- 62: replay date-jump ---- */
+  const jumpEl = $id("replayJump85");
+  if (jumpEl) jumpEl.addEventListener("change", () => { try {
+    if (!jumpEl.value || !replay.on) return;
+    const target = Math.floor(new Date(jumpEl.value).getTime() / 1000); if (!(target > 0)) return;
+    const ac = state.allCandles || []; let idx = -1;
+    for (let i = 0; i < ac.length; i++) { if (ac[i].time <= target) idx = i; else break; }
+    if (idx < 0) { toast("Yeh date data se pehle hai — pehli candle par ja raha hoon"); idx = 0; }
+    replayGoTo(idx); toast(`📅 Jump: <b>${fmtDateTime(ac[idx].time)}</b> (bar ${idx + 1}/${ac.length})`);
+  } catch(e) { toast("Jump fail: " + e.message, "err"); } });
+
+  /* ---- 63: progress chip ---- */
+  setInterval(() => { try { const el = $id("replayProg85"); if (!el) return;
+    if (replay.on && state.allCandles && state.allCandles.length > 1) { const len = state.allCandles.length;
+      el.textContent = `· Bar ${replay.idx + 1}/${len} · ${Math.round(replay.idx / (len - 1) * 100)}%`; }
+    else el.textContent = ""; } catch(e) {} }, 400);
+
+  /* ---- 70: ArrowLeft step-back (Space/→ pehle se hai) ---- */
+  document.addEventListener("keydown", e => { try {
+    if (e.key !== "ArrowLeft" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!replay.on) return;
+    const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    e.preventDefault(); stopReplayPlay();
+    const step = parseInt(($id("replayStepSize") || {}).value || "1", 10) || 1;
+    replayGoTo(Math.max(0, replay.idx - step));
+  } catch(err) {} }, true);
+
+  /* ---- 64+66: backtest extra stats + persist ---- */
+  function btParseRows85() { const tb = $id("btTradesBody"); if (!tb) return [];
+    return [...tb.querySelectorAll("tr")].filter(tr => tr.children.length >= 8).map(tr => [...tr.children].map(td => td.textContent.trim())); }
+  function btNum85(s) { const v = parseFloat(String(s || "").replace(/[^0-9.\-]/g, "")); return isNaN(v) ? null : v; }
+  function btExtrasCompute85(rows) { const pnls = rows.map(r => btNum85(r[7])).filter(v => v != null);
+    const wins = pnls.filter(v => v > 0), losses = pnls.filter(v => v < 0);
+    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    let cw = 0, cl = 0, mcw = 0, mcl = 0;
+    pnls.forEach(v => { if (v > 0) { cw++; cl = 0; } else if (v < 0) { cl++; cw = 0; } else { cw = cl = 0; } mcw = Math.max(mcw, cw); mcl = Math.max(mcl, cl); });
+    const sideStats = side => { const rs = rows.filter(r => r[2] === side).map(r => btNum85(r[7])).filter(v => v != null);
+      return rs.length ? (rs.filter(v => v > 0).length / rs.length * 100).toFixed(1) + "%" : "—"; };
+    return [
+      ["Avg Win", wins.length ? money(avg(wins)) : "—", "up"],
+      ["Avg Loss", losses.length ? money(avg(losses)) : "—", "down"],
+      ["Max Consec Wins", String(mcw), "up"],
+      ["Max Consec Losses", String(mcl), "down"],
+      ["Long Win %", sideStats("Long"), ""],
+      ["Short Win %", sideStats("Short"), ""]
+    ]; }
+  function btExtrasRender85(kpis) { const box = $id("btExtra85"); if (!box) return;
+    box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;margin-top:10px">` +
+      kpis.map(([l, v, cls]) => `<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`).join("") +
+      `</div><div style="margin:8px 0 4px;display:flex;gap:8px;align-items:center"><button type="button" class="mbtn" id="btCsv85">⬇ Trades CSV</button><span class="bt-note" id="btLastNote85"></span></div>`;
+    const cb = $id("btCsv85"); if (cb) cb.addEventListener("click", btCsv85); }
+  function btCsv85() { try { const rows = btParseRows85(); if (!rows.length) { toast("CSV ke liye pehle backtest chalao", "err"); return; }
+    const head = ["#", "Entry Time", "Side", "Entry", "Exit Time", "Exit", "Qty", "PnL", "Return", "Reason"];
+    const csv = [head.join(","), ...rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" }); const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "backtest-trades.csv"; a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch(e) {} }, 2000);
+    toast(`⬇ CSV download: ${rows.length} trades`, "ok"); } catch(e) { toast("CSV fail: " + e.message, "err"); } }
+  let btWait85 = null;
+  const btRunEl = $id("btRun");
+  if (btRunEl) btRunEl.addEventListener("click", () => { btWait85 = { sig: ($id("btStats") || {}).innerHTML || "", tries: 0 }; });
+  setInterval(() => { try {
+    if (!btWait85) return; btWait85.tries++;
+    const cur = ($id("btStats") || {}).innerHTML || "";
+    if (cur !== btWait85.sig && cur.indexOf("bt-empty") < 0 || btWait85.tries > 120) {
+      btWait85 = null;
+      const rows = btParseRows85(); if (!rows.length) return;
+      btExtrasRender85(btExtrasCompute85(rows));
+      try { store("tv_bt_last85", JSON.stringify({ kpisHtml: cur, trades: rows.slice(0, 800),
+        note: ($id("btRangeNote") || {}).textContent || "", when: Date.now() })); } catch(e) {}
+      const ln = $id("btLastNote85"); if (ln) ln.textContent = "Result save ho gaya — panel band karke kholo to bhi dikhega.";
+    } } catch(e) {} }, 300);
+  /* purana result restore */
+  try { const last85 = load("tv_bt_last85", null);
+    if (last85 && last85.kpisHtml && Array.isArray(last85.trades) && last85.trades.length) {
+      const st = $id("btStats"), tb = $id("btTradesBody");
+      if (st) st.innerHTML = last85.kpisHtml;
+      if (tb) tb.innerHTML = last85.trades.map(r => "<tr>" + r.map((c, i) => `<td class="${i === 0 || i === 2 || i === 9 ? "l" : ""}">${c}</td>`).join("") + "</tr>").join("");
+      const rn = $id("btRangeNote"); if (rn) rn.textContent = last85.note + " · ⏰ purana result";
+      const tc = $id("btTradeCount"); if (tc) tc.textContent = `(${last85.trades.length})`;
+      btExtrasRender85(btExtrasCompute85(last85.trades));
+      const ln = $id("btLastNote85"); if (ln) ln.textContent = "⏰ Purana backtest result restore (dobara run karne par naya aayega).";
+    } } catch(e) {}
+
+  /* ---- 67: paper close-all ---- */
+  function priceFor85(s) { try { if (s === state.symbol) { const p = paperPriceNow(); if (p != null) return p; } } catch(e) {}
+    try { return tickData[s] ? tickData[s].price : null; } catch(e) { return null; } }
+  const caBtn = $id("paperCloseAll85");
+  if (caBtn) caBtn.addEventListener("click", () => { try {
+    if (!paper.positions.length) { toast("Koi open paper position nahi hai"); return; }
+    let total = 0, n = 0;
+    for (let i = paper.positions.length - 1; i >= 0; i--) { const pr = priceFor85(paper.positions[i].symbol);
+      if (pr != null) { total += closePaperPos(i, pr); n++; } }
+    savePaper(); renderPaper();
+    toast(`Sab band: <b>${n}</b> positions · total P/L ${money(total)}`, total >= 0 ? "ok" : "err");
+  } catch(e) { toast("Close-all fail: " + e.message, "err"); } });
+
+  /* ---- 68: paper P/L chip ---- */
+  const chip85 = $id("paperChip85");
+  function chipUpdate85() { try { if (!chip85) return;
+    if (!paper.positions.length) { chip85.style.display = "none"; return; }
+    let un = 0, okAny = false;
+    paper.positions.forEach(p => { const pr = priceFor85(p.symbol); if (pr != null) { un += p.side * p.qty * (pr - p.entry); okAny = true; } });
+    if (!okAny) { chip85.style.display = "none"; return; }
+    chip85.style.display = ""; chip85.textContent = `📄 Paper ${un >= 0 ? "▲ +" : "▼ "}${money(un)}`;
+    chip85.style.color = un >= 0 ? "#16a34a" : "#ef5350"; } catch(e) {} }
+  if (chip85) chip85.addEventListener("click", () => { try {
+    const panel = $id("btPanel");
+    if (panel && !panel.classList.contains("open")) { const tb2 = $id("btToggleBtn"); if (tb2) tb2.click(); }
+    const tabs = [...document.querySelectorAll(".bt-tab")];
+    const pt = tabs.find(t => (t.dataset.bttab || "") === "paper" || /paper/i.test(t.textContent)); if (pt) pt.click();
+  } catch(e) {} });
+  setInterval(chipUpdate85, 3000); chipUpdate85();
+
+  /* ---- 69: paper auto-strategy LITE ---- */
+  const autoSel = $id("paperAutoRule85");
+  function autoRule85() { return autoSel ? autoSel.value : "off"; }
+  try { if (autoSel) autoSel.value = localStorage.getItem("tv_paper_auto") || "off"; } catch(e) {}
+  if (autoSel) autoSel.addEventListener("change", () => { store("tv_paper_auto", autoSel.value); lastAutoCandle85 = 0;
+    toast(autoSel.value === "off" ? "🤖 Auto paper OFF" : `🤖 Auto paper ON: <b>${autoSel.options[autoSel.selectedIndex].text}</b> — har nayi candle par check hoga`, "ok"); });
+  let lastAutoCandle85 = 0;
+  setInterval(() => { try {
+    const rule = autoRule85(); if (rule === "off" || replay.on) return;
+    const cs = state.candles || []; if (cs.length < 25) return;
+    const lastT = cs[cs.length - 1].time; if (lastT === lastAutoCandle85) return; lastAutoCandle85 = lastT;
+    const closes = cs.map(c => c.close); let want = 0;
+    if (rule === "ema") { const f = emaCalc(closes, 9), s = emaCalc(closes, 21);
+      const n = closes.length - 1; if (f[n] == null || s[n] == null) return; want = f[n] > s[n] ? 1 : 0; }
+    else if (rule === "rsi") { const r = rsiCalc(closes, 14); const v = r[closes.length - 1]; if (v == null) return;
+      if (v <= 30) want = 1; else if (v >= 70) want = 0; else return; }
+    const idx = paper.positions.findIndex(p => p.symbol === state.symbol);
+    if (want === 1 && idx < 0) paperTrade(1);
+    else if (want === 0 && idx >= 0 && paper.positions[idx].side > 0) { const pr = paperPriceNow();
+      if (pr != null) { const pnl = closePaperPos(idx, pr); savePaper(); renderPaper(); toast(`🤖 Auto close — P/L ${money(pnl)}`); } }
+  } catch(e) {} }, 4000);
+})();
+(function () { // Section 86 (items 71-80): Market Extras
+  const $id = id => document.getElementById(id);
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+  const pad2 = n => String(n).padStart(2, "0");
+
+  /* ---- 71+72: market chips + session countdown ---- */
+  const SESS86 = [["Sydney", 21 * 60, 6 * 60], ["Tokyo", 0, 9 * 60], ["London", 8 * 60, 17 * 60], ["New York", 13 * 60, 22 * 60]];
+  function sessOpen86(mins, o, c) { return o <= c ? (mins >= o && mins < c) : (mins >= o || mins < c); }
+  function nseOpen86() { const now = new Date(); const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+    const mins = ist.getHours() * 60 + ist.getMinutes(), day = ist.getDay();
+    return day >= 1 && day <= 5 && mins >= 555 && mins < 930; }
+  function marketChips86() { const el = $id("mktChips86"); if (!el) return;
+    const now = new Date(); const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const dot = on => `<span style="color:${on ? "#16a34a" : "#ef5350"}">●</span>`;
+    el.innerHTML = `₿ 24×7 ${dot(true)} · NSE ${dot(nseOpen86())} ` + SESS86.map(([n, o, c]) => `${n} ${dot(sessOpen86(mins, o, c))}`).join(" · "); }
+  function sessCountdown86() { const el = $id("sessCount86"); if (!el) return;
+    const now = Date.now(); let best = null;
+    SESS86.forEach(([name, o, c]) => { for (let d = -1; d <= 1; d++) {
+      const dayStart = Math.floor(now / 864e5) * 864e5 + d * 864e5; // UTC din start
+      [[o, "khulta hai"], [c, "band hota hai"]].forEach(([mm, word]) => {
+        let t = dayStart + mm * 60000; if (c < o && mm === c) t += 864e5; // Sydney close agli subah
+        if (t > now && (!best || t < best.t)) best = { t, name, word }; }); } });
+    if (!best) { el.textContent = ""; return; }
+    const s = Math.floor((best.t - now) / 1000);
+    el.textContent = `⏳ ${best.name} ${best.word} me ${pad2(Math.floor(s / 3600))}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}`; }
+  marketChips86(); sessCountdown86();
+  setInterval(marketChips86, 20000); setInterval(sessCountdown86, 1000);
+
+  /* ---- 73+74+75: Symbol Info + range gauge + correlation ---- */
+  function openInfo86() { const m = $id("infoModal86"); if (!m) return;
+    const sym = state.symbol; const t = (typeof tickData !== "undefined" && tickData[sym]) || null;
+    const cs = state.candles || [];
+    let hi = null, lo = null; cs.forEach(c => { if (hi == null || c.high > hi) hi = c.high; if (lo == null || c.low < lo) lo = c.low; });
+    $id("infoSub86").textContent = `${displaySymbol(sym)} · ${state.tf} TF`;
+    const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:10px"><span class="mut">${k}</span><b style="text-align:right">${v}</b></div>`;
+    $id("infoBody86").innerHTML =
+      row("Exchange", state.exchange || "—") + row("Currency", state.currency || "—") +
+      row("Data source", state.source || "—") +
+      row("Last price", t && t.price != null ? fmt(t.price) : "—") +
+      row("24h Change", t && t.changePct != null ? ((t.changePct >= 0 ? "+" : "") + Number(t.changePct).toFixed(2) + "%") : "—") +
+      row("24h High", t && t.high != null ? fmt(t.high) : "—") + row("24h Low", t && t.low != null ? fmt(t.low) : "—") +
+      row("24h Volume", t && t.volume != null ? String(t.volume) : "—") +
+      row(`Loaded candles (${cs.length}) High`, hi != null ? fmt(hi) : "—") +
+      row("Loaded Low", lo != null ? fmt(lo) : "—");
+    const g = $id("infoGauge86"), gt = $id("infoGaugeTxt86");
+    let pos = null, loU = null, hiU = null, srcTxt = "";
+    if (t && t.high != null && t.low != null && t.high > t.low && t.price != null) { loU = t.low; hiU = t.high; pos = (t.price - loU) / (hiU - loU) * 100; srcTxt = "24h ticker range"; }
+    else if (hi != null && lo != null && hi > lo && cs.length) { loU = lo; hiU = hi; pos = (cs[cs.length - 1].close - loU) / (hiU - loU) * 100; srcTxt = "loaded candles range"; }
+    if (g) g.innerHTML = pos == null ? "" : `<div style="position:absolute;left:${Math.max(0, Math.min(100, pos))}%;top:-2px;width:4px;height:14px;background:#fff;border:1px solid #333;border-radius:2px;transform:translateX(-2px)"></div>`;
+    if (gt) gt.textContent = pos == null ? "Range data nahi mila (ticker load hone do)" : `${srcTxt}: ${fmt(loU)} → ${fmt(hiU)} · price <b>${pos.toFixed(1)}%</b> par hai`;
+    m.classList.add("open"); }
+  const infoBtn = $id("infoBtn86"); if (infoBtn) infoBtn.addEventListener("click", openInfo86);
+  const corrBtn = $id("corrBtn86");
+  if (corrBtn) corrBtn.addEventListener("click", async () => { const out = $id("corrOut86"); if (!out) return;
+    const other = (($id("corrSym86") || {}).value || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!other) { out.textContent = "Pehle dusra symbol likho (jaise BTCUSDT)"; return; }
+    if (other === state.symbol) { out.textContent = "Dusra symbol current symbol se alag hona chahiye"; return; }
+    const cs = state.candles || []; if (cs.length < 30) { out.textContent = "Chart data load hone do"; return; }
+    out.textContent = `📐 ${displaySymbol(state.symbol)} vs ${displaySymbol(other)} calculate ho raha hai…`;
+    try {
+      const from = cs[0].time, to = cs[cs.length - 1].time;
+      const r = await fetch(`/api/klines?symbol=${encodeURIComponent(other)}&interval=${encodeURIComponent(state.tf)}&range=1&from=${from}&to=${to}`, {cache: "no-store"});
+      const j = await r.json().catch(() => ({}));
+      const oc = (j && Array.isArray(j.candles)) ? j.candles : [];
+      if (!oc.length) { out.textContent = "Dusre symbol ka data nahi mila — symbol/TF check karo"; return; }
+      const om = new Map(oc.map(c => [c.time, c.close]));
+      const xs = [], ys = []; let p1 = null, p2 = null;
+      cs.forEach(c => { const o = om.get(c.time);
+        if (o != null && p1 != null && p2 != null && p1 > 0 && p2 > 0) { xs.push(Math.log(c.close / p1)); ys.push(Math.log(o / p2)); }
+        if (o != null) { p1 = c.close; p2 = o; } });
+      if (xs.length < 20) { out.textContent = `Common candles kam mili (${xs.length}) — bada TF try karo`; return; }
+      const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < xs.length; i++) { const a = xs[i] - mx, b = ys[i] - my; num += a * b; dx += a * a; dy += b * b; }
+      const corr = (dx > 0 && dy > 0) ? num / Math.sqrt(dx * dy) : 0;
+      const verdict = corr >= 0.7 ? "Strong positive — saath saath chalte hain" : corr >= 0.3 ? "Positive — thoda saath" : corr <= -0.7 ? "Strong negative — ulta chalte hain" : corr <= -0.3 ? "Negative — thoda ulta" : "Kamzor / koi khaas relation nahi";
+      out.innerHTML = `📐 <b>${displaySymbol(state.symbol)} vs ${displaySymbol(other)}</b>: r = <b>${corr.toFixed(2)}</b> · ${verdict} <span class="mut">(${xs.length} common candles, ${state.tf})</span>`;
+    } catch(e) { out.textContent = "Correlation fail: " + e.message; } });
+
+  /* ---- 76: ticker tape ---- */
+  const TAPE_SYMS86 = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT", "XAUUSD", "^NSEI"];
+  const tapeEl = $id("tape86");
+  async function tapeLoad86() { const track = $id("tapeTrack86"); if (!track || !tapeEl || !tapeEl.classList.contains("on")) return;
+    try { const r = await fetch("/api/tickers?symbols=" + encodeURIComponent(TAPE_SYMS86.join(",")), {cache: "no-store"});
+      const tk = await r.json().catch(() => ({}));
+      const one = TAPE_SYMS86.map(s => { const t = tk[s];
+        if (!t || t.price == null) return `<span style="font-size:12px"><b>${displaySymbol(s)}</b> <span class="mut">—</span></span>`;
+        const chg = t.changePct; const col = chg == null ? "var(--muted)" : chg >= 0 ? "#16a34a" : "#ef5350";
+        return `<span style="font-size:12px"><b>${displaySymbol(s)}</b> ${fmt(t.price)} <span style="color:${col};font-weight:700">${chg == null ? "" : (chg >= 0 ? "▲ +" : "▼ ") + Number(chg).toFixed(2) + "%"}</span></span>`; }).join("");
+      track.innerHTML = one + one; } catch(e) {} }
+  function tapeSet86(on) { if (!tapeEl) return; tapeEl.classList.toggle("on", on); store("tv_tape86", on ? "1" : "0");
+    const b = $id("tapeBtn86"); if (b) b.style.color = on ? "#2962ff" : ""; if (on) tapeLoad86(); }
+  const tapeBtn = $id("tapeBtn86");
+  if (tapeBtn) tapeBtn.addEventListener("click", () => tapeSet86(!(tapeEl && tapeEl.classList.contains("on"))));
+  setInterval(tapeLoad86, 20000);
+  try { if (localStorage.getItem("tv_tape86") === "1") tapeSet86(true); } catch(e) {}
+
+  /* ---- 77: dusre symbols ke price alerts (ticker se) ---- */
+  setInterval(() => { try {
+    if (replay.on || !alerts.length) return;
+    const mine = alerts.filter(a => a.symbol !== state.symbol && (a.kind || "price") === "price");
+    if (!mine.length) return;
+    const fired = [];
+    mine.forEach(a => { const t = tickData[a.symbol]; const price = t && t.price; if (price == null) return;
+      const pTrig = a.cond === "above" ? price >= a.price : price <= a.price;
+      if (a.repeat) { if (a._side !== 1 && pTrig) fired.push(a); a._side = pTrig ? 1 : -1; }
+      else if (pTrig) fired.push(a); });
+    if (!fired.length) return;
+    const oneShot = fired.filter(a => !a.repeat);
+    if (oneShot.length) { alerts = alerts.filter(a => !oneShot.includes(a)); saveAlerts(); }
+    fired.forEach(a => { const t = tickData[a.symbol]; const price = t ? t.price : null;
+      const why = `Price ${a.cond} ${fmt(a.price)}`;
+      toast(`🔔 <b>Alert!</b> ${displaySymbol(a.symbol)} — ${why}`, "ok");
+      alertLogPush83(`${displaySymbol(a.symbol)}: ${why}`, a.symbol, price); });
+    try { if (alertNotif83() && window.Notification && Notification.permission === "granted") new Notification("TradeView Alert — " + displaySymbol(fired[0].symbol), { body: `${fired[0].cond} ${fmt(fired[0].price)}` }); } catch(e) {}
+    try { if (!settings.cs || settings.cs.alertSound !== false) playAlertSound83(); } catch(e) {}
+    refreshAlertBtn(); renderAlertsList();
+  } catch(e) {} }, 4000);
+
+  /* ---- 78: watchlist 🔔 quick alert ---- */
+  document.addEventListener("click", e => { const b = e.target && e.target.closest ? e.target.closest("[data-bell86]") : null;
+    if (!b) return; e.preventDefault(); e.stopPropagation();
+    try { const sym = b.dataset.bell86; const t = tickData[sym]; const cur = t ? t.price : null;
+      if (cur == null) { toast("Price load nahi hua — thoda ruko, phir bell dabao", "err"); return; }
+      const ans = prompt(`${displaySymbol(sym)} quick alert — abhi ${fmt(cur)}\nNumber likho = wahi price par alert. Khaali chhod kar OK = ±1% dono side.`, String(Math.round(cur * 100) / 100));
+      if (ans === null) return;
+      const v = parseFloat(ans);
+      if (ans.trim() !== "" && !(v > 0)) { toast("Sahi price daalo", "err"); return; }
+      if (v > 0) alerts.push({ symbol: sym, kind: "price", cond: v >= cur ? "above" : "below", price: v, createdAt: Date.now() });
+      else { alerts.push({ symbol: sym, kind: "price", cond: "above", price: cur * 1.01, createdAt: Date.now() });
+             alerts.push({ symbol: sym, kind: "price", cond: "below", price: cur * 0.99, createdAt: Date.now() }); }
+      saveAlerts(); toast(`🔔 ${displaySymbol(sym)} alert lag gaya — chart dusre symbol par ho tab bhi ticker se bajega`, "ok");
+    } catch(err) { toast("Bell alert fail: " + err.message, "err"); } }, true);
+
+  /* ---- 79: drawings ke saath PNG ---- */
+  function shotWithDrawings86() { try {
+    const base = (typeof captureChartCanvas === "function") ? captureChartCanvas() : null;
+    if (!base) { toast("Screenshot fail — pehle chart load hone do", "err"); return; }
+    const out = document.createElement("canvas"); out.width = base.width; out.height = base.height;
+    const x = out.getContext("2d"); x.drawImage(base, 0, 0);
+    const dc = $id("drawLayer");
+    if (dc) { try { x.drawImage(dc, 0, 0, out.width, out.height); } catch(e) {} }
+    out.toBlob(bb => { if (!bb) { toast("PNG fail", "err"); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(bb); a.download = "chart-with-drawings.png"; a.click();
+      setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch(e) {} }, 2000);
+      toast("⬇ Drawings ke saath PNG download ho gaya", "ok"); }, "image/png");
+  } catch(e) { toast("PNG fail: " + e.message, "err"); } }
+  const sm = $id("shotMenu");
+  if (sm) sm.addEventListener("click", e => { const it = e.target && e.target.closest ? e.target.closest('[data-shot="drawings"]') : null;
+    if (it) shotWithDrawings86(); });
+})();
+(function () { // Section 87 (items 81-90): UI/UX + Mobile
+  const $id = id => document.getElementById(id);
+  /* CSS inject (91-agnostic, sab §87 styles ek jagah) */
+  const st87 = document.createElement("style");
+  st87.textContent = `
+#mobBar87{display:none}
+#rotateHint87{display:none}
+#focusExit87{display:none}
+@media(max-width:880px){
+  #mobBar87{display:flex;flex:0 0 54px;order:99;background:var(--panel,#171a22);border-top:1px solid var(--border2,#363a45)}
+  #mobBar87 button{flex:1;background:none;border:none;color:var(--text,#d1d4dc);font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:2px 0}
+  #mobBar87 button:active{background:var(--hover,#2a2e39)}
+  #mobBar87 button span{font-size:17px;line-height:1}
+  #rotateHint87{display:block}
+  #watchlist{bottom:88px}
+}
+#rotateHint87{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:230;background:#2962ff;color:#fff;font-size:12px;padding:7px 12px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}
+#chartWrap,#drawLayer{touch-action:none}
+body{overscroll-behavior:none}
+body.focus87 #topbar,body.focus87 #watchlist{display:none !important}
+#focusExit87{position:fixed;top:8px;right:8px;z-index:240;background:#2962ff;color:#fff;border:none;padding:7px 12px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+body.focus87 #focusExit87{display:block}
+body.compact87 .tbtn{padding:2px 6px !important;font-size:11px !important}
+body.compact87 #topbar{padding-top:2px !important;padding-bottom:2px !important}`;
+  document.head.appendChild(st87);
+
+  /* ---- 81: mobile bottom bar actions ---- */
+  const mobActs87 = {
+    ind: () => { const b = $id("indBtn"); if (b) b.click(); },
+    alert: () => { const b = $id("alertBtn"); if (b) b.click(); },
+    search: () => { const s = $id("searchInput"); if (s) { s.focus(); s.click(); } },
+    shot: () => { const b = $id("shotBtn"); if (b) b.click(); },
+    watch: () => { const b = $id("wlToggle"); if (b) b.click(); },
+    settings: () => { const b = $id("settingsBtn"); if (b) b.click(); }
+  };
+  const mobBar = $id("mobBar87");
+  if (mobBar) mobBar.addEventListener("click", e => { const b = e.target.closest ? e.target.closest("[data-mob87]") : null;
+    if (b && mobActs87[b.dataset.mob87]) mobActs87[b.dataset.mob87](); });
+
+  /* ---- 83: rotate hint dismiss ---- */
+  const rotX = $id("rotateX87");
+  if (rotX) rotX.addEventListener("click", () => { const h = $id("rotateHint87"); if (h) h.style.display = "none"; });
+
+  /* ---- 84: focus mode ---- */
+  function focusSet87(on) { document.body.classList.toggle("focus87", on);
+    setTimeout(() => { try { fitChart(); drawDrawings(); } catch(e) {} }, 80);
+    toast(on ? "⤢ Focus mode ON — sirf chart. Esc ya button se wapas" : "Focus mode OFF"); }
+  const focusBtn = $id("focusBtn87");
+  if (focusBtn) focusBtn.addEventListener("click", () => focusSet87(!document.body.classList.contains("focus87")));
+  const focusExit = $id("focusExit87");
+  if (focusExit) focusExit.addEventListener("click", () => focusSet87(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("focus87")) focusSet87(false); }, true);
+
+  /* ---- 85: theme quick toggle ---- */
+  function themePaint87() { const b = $id("themeBtn87"); if (!b) return;
+    const light = (typeof settings !== "undefined" && settings.theme === "light");
+    b.textContent = light ? "🌙" : "☀️"; b.title = light ? "Dark mode karo" : "Light mode karo"; }
+  const themeBtn = $id("themeBtn87");
+  if (themeBtn) themeBtn.addEventListener("click", () => { try {
+    settings.theme = (settings.theme === "light") ? "dark" : "light";
+    saveSettings(); applyTheme(); themePaint87();
+    toast(settings.theme === "light" ? "☀️ Light mode ON" : "🌙 Dark mode ON");
+  } catch(e) { toast("Theme fail: " + e.message, "err"); } });
+  themePaint87();
+
+  /* ---- 86: redo button ---- */
+  const redoBtn = $id("redoBtn87");
+  if (redoBtn) redoBtn.addEventListener("click", () => { try { redoDrawings(); } catch(e) {} });
+
+  /* ---- 87: mobile drawer auto-close on symbol pick ---- */
+  document.addEventListener("click", e => { try {
+    const row = e.target && e.target.closest ? e.target.closest(".wl-row[data-sym]") : null;
+    if (!row) return;
+    if (e.target.closest("[data-remove],[data-bell86]")) return;
+    if (window.innerWidth <= 880) setTimeout(() => document.body.classList.add("wl-hidden"), 60);
+  } catch(err) {} }, true);
+
+  /* ---- 88: compact topbar ---- */
+  const compactBtn = $id("compactBtn87");
+  function compactPaint87() { if (compactBtn) compactBtn.style.color = document.body.classList.contains("compact87") ? "#2962ff" : ""; }
+  try { if (localStorage.getItem("tv_compact87") === "1") document.body.classList.add("compact87"); } catch(e) {}
+  compactPaint87();
+  if (compactBtn) compactBtn.addEventListener("click", () => { const on = document.body.classList.toggle("compact87");
+    try { localStorage.setItem("tv_compact87", on ? "1" : "0"); } catch(e) {} compactPaint87();
+    setTimeout(() => { try { fitChart(); } catch(e) {} }, 60);
+    toast(on ? "⇅ Compact ON — topbar chhota" : "Compact OFF"); });
+
+  /* ---- 89: double-click chart = fit (drawing chal raha ho to nahi) ---- */
+  const cw87 = $id("chartWrap");
+  if (cw87) cw87.addEventListener("dblclick", () => { try {
+    if (typeof pendingType !== "undefined" && pendingType) return;
+    if (typeof multi78 !== "undefined" && multi78 && multi78.on) return;
+    fitChart();
+  } catch(e) {} });
+
+  /* ---- 90: PWA install prompt ---- */
+  let defInstall87 = null;
+  window.addEventListener("beforeinstallprompt", e => { try { e.preventDefault(); defInstall87 = e;
+    const b = $id("installBtn87"); if (b) b.style.display = ""; } catch(err) {} });
+  const instBtn = $id("installBtn87");
+  if (instBtn) instBtn.addEventListener("click", () => { try {
+    if (defInstall87) { defInstall87.prompt();
+      defInstall87.userChoice.then(() => { defInstall87 = null; instBtn.style.display = "none"; }).catch(() => {}); }
+    else toast("Install option is browser me nahi mila — browser menu se 'Add to Home screen' karo");
+  } catch(e) {} });
+})();
+(function () { // Section 88 (items 91-100): Paper+Backup+Profile-lite
+  const $id = id => document.getElementById(id);
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+  function download88(name, text, mime) { const blob = new Blob([text], { type: mime || "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch(e) {} }, 2000); }
+  const stamp88 = () => { const d = new Date(); const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
+
+  /* ---- 91: paper custom capital reset (purana handler capture me roko) ---- */
+  document.addEventListener("click", e => { const b = e.target && e.target.closest ? e.target.closest("#paperReset") : null;
+    if (!b) return; e.preventDefault(); e.stopPropagation();
+    try { const ans = prompt("Paper account naye capital ke saath reset karo — saari paper positions/trades saaf ho jayengi.\nCapital amount:", "100000");
+      if (ans === null) return;
+      const amt = parseFloat(ans); if (!(amt >= 100)) { toast("Sahi amount daalo (kam se kam 100)", "err"); return; }
+      paper = { cash: amt, positions: [], closed: [], equityHist: [], orders: [] };
+      savePaper(); renderPaper();
+      toast(`💰 Paper account reset — naya capital <b>${money(amt)}</b>`, "ok");
+    } catch(err) { toast("Reset fail: " + err.message, "err"); } }, true);
+
+  /* ---- 92: paper trades CSV ---- */
+  const paperCsvBtn = $id("paperCsv88");
+  if (paperCsvBtn) paperCsvBtn.addEventListener("click", () => { try {
+    if (!paper.closed.length) { toast("CSV ke liye pehle koi paper trade band karo", "err"); return; }
+    const head = ["Symbol", "Side", "Qty", "Entry", "Exit", "PnL", "EntryTime", "ExitTime"];
+    const lines = [head.join(",")];
+    paper.closed.forEach(t => lines.push([t.symbol, t.side > 0 ? "Long" : "Short", t.qty, t.entry, t.exit, t.pnl,
+      t.time ? new Date(t.time * 1000).toISOString() : "", t.exitTime ? new Date(t.exitTime * 1000).toISOString() : ""]
+      .map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")));
+    download88("paper-trades.csv", lines.join("\n"), "text/csv");
+    toast(`⬇ Paper trades CSV: <b>${paper.closed.length}</b> trades`, "ok");
+  } catch(e) { toast("CSV fail: " + e.message, "err"); } });
+
+  /* ---- 93-96: backup modal ---- */
+  function backupInfo88() { const el = $id("backupInfo88"); if (!el) return;
+    const last = parseInt(localStorage.getItem("tv_backup_last") || "0", 10);
+    if (!last) { el.innerHTML = "⚠️ <b>Abhi tak koi backup nahi bana.</b> Browser data saaf hua to sab gaya — neeche se backup bana lo."; return; }
+    const days = Math.floor((Date.now() - last) / 864e5);
+    el.innerHTML = `Aakhri backup: <b>${new Date(last).toLocaleString()}</b> (${days === 0 ? "aaj hi" : days + " din pehle"})` +
+      (days >= 7 ? " — ⚠️ puraana hai, naya bana lo" : " ✓"); }
+  const backupBtn = $id("backupBtn88");
+  if (backupBtn) backupBtn.addEventListener("click", () => { backupInfo88();
+    const pn = $id("profName88"); if (pn) pn.value = localStorage.getItem("tv_profile_name") || "";
+    const m88 = $id("backupModal88"); if (m88) m88.classList.add("open"); });
+  const backupNew = $id("backupNew88");
+  if (backupNew) backupNew.addEventListener("click", () => { try {
+    const keys = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+      if (!k || !k.startsWith("tv_")) continue;
+      if (k === "tv_sync_last" || k === "tv_pin_hash" || k === "tv_backup_last") continue; // PIN kabhi backup me nahi
+      try { keys[k] = localStorage.getItem(k); } catch(e) {} }
+    const data = { app: "TradeView", version: 1, exportedAt: new Date().toISOString(), keys };
+    download88(`tradeview-backup-${stamp88()}.json`, JSON.stringify(data, null, 2));
+    store("tv_backup_last", String(Date.now())); backupInfo88();
+    toast(`⬇ Backup download ho gaya — <b>${Object.keys(keys).length}</b> settings keys`, "ok");
+  } catch(e) { toast("Backup fail: " + e.message, "err"); } });
+  let pendingRestore88 = null, restoreArmed88 = false, restoreArmTimer88 = null;
+  const restoreBtn = $id("backupRestoreBtn88"), restoreFile = $id("backupFile88");
+  if (restoreBtn && restoreFile) {
+    restoreBtn.addEventListener("click", () => { try {
+      if (!pendingRestore88) { restoreFile.click(); return; }
+      if (!restoreArmed88) { restoreArmed88 = true; restoreBtn.textContent = "⚠️ Pakka? Dobara dabao — sab overwrite hoga";
+        restoreArmTimer88 = setTimeout(() => { restoreArmed88 = false; restoreBtn.textContent = "⬆ Restore file se"; }, 6000); return; }
+      clearTimeout(restoreArmTimer88);
+      let n = 0;
+      Object.entries(pendingRestore88).forEach(([k, v]) => { if (k.startsWith("tv_") && k !== "tv_pin_hash") { try { localStorage.setItem(k, String(v)); n++; } catch(e) {} } });
+      store("tv_backup_last", String(Date.now()));
+      toast(`✅ Restore ho gaya — <b>${n}</b> keys likh di. Page reload ho raha hai…`, "ok");
+      setTimeout(() => location.reload(), 900);
+    } catch(e) { toast("Restore fail: " + e.message, "err"); } });
+    restoreFile.addEventListener("change", () => { const f = restoreFile.files && restoreFile.files[0]; if (!f) return;
+      f.text().then(txt => { try { const j = JSON.parse(txt);
+        if (!j || typeof j !== "object" || !j.keys || typeof j.keys !== "object") { toast("Yeh sahi backup file nahi lagi (keys nahi mile)", "err"); return; }
+        pendingRestore88 = j.keys; restoreArmed88 = false; restoreBtn.textContent = "⬆ Restore lagao (overwrite)";
+        toast(`File mili: <b>${Object.keys(j.keys).length}</b> keys (${j.exportedAt || "date ?"}). Ab Restore button 2 baar dabao apply karne ke liye.`, "ok");
+      } catch(e) { toast("File padh nahi paye: " + e.message, "err"); } restoreFile.value = ""; }).catch(() => toast("File padh nahi paye", "err")); });
+  }
+
+  /* ---- 97: chart data CSV ---- */
+  const chartCsvBtn = $id("chartCsv88");
+  if (chartCsvBtn) chartCsvBtn.addEventListener("click", () => { try {
+    const cs = state.candles || []; if (!cs.length) { toast("Chart data load hone do pehle", "err"); return; }
+    const lines = ["time,open,high,low,close,volume"];
+    cs.forEach(c => lines.push([new Date(c.time * 1000).toISOString(), c.open, c.high, c.low, c.close, c.volume || 0].join(",")));
+    download88(`chart-data-${String(state.symbol).replace(/[^A-Za-z0-9]/g, "")}-${state.tf}.csv`, lines.join("\n"), "text/csv");
+    toast(`⬇ Chart CSV: <b>${cs.length}</b> candles download`, "ok");
+  } catch(e) { toast("CSV fail: " + e.message, "err"); } });
+
+  /* ---- 98: drawings export ---- */
+  const drawExpBtn = $id("drawExport88");
+  if (drawExpBtn) drawExpBtn.addEventListener("click", () => { try {
+    if (!drawings.length) { toast("Is symbol par koi drawing nahi hai", "err"); return; }
+    const data = { app: "TradeView", kind: "drawings", symbol: state.symbol, exportedAt: new Date().toISOString(), drawings };
+    download88(`drawings-${String(state.symbol).replace(/[^A-Za-z0-9]/g, "")}.json`, JSON.stringify(data, null, 2));
+    toast(`⬇ <b>${drawings.length}</b> drawings export ho gayin`, "ok");
+  } catch(e) { toast("Export fail: " + e.message, "err"); } });
+
+  /* ---- 99: watchlist refresh button ---- */
+  const wlRefBtn = $id("wlRefresh88");
+  if (wlRefBtn) wlRefBtn.addEventListener("click", () => { try { refreshTickers(); toast("Watchlist prices refresh ho rahe hain…"); } catch(e) {} });
+
+  /* ---- 100: Profile + PIN lite login ---- */
+  function pinHash88(pin) { let h = 5381; const s = "tv88::" + pin;
+    for (let i = 0; i < s.length; i++) h = (((h << 5) + h) + s.charCodeAt(i)) >>> 0;
+    return h.toString(36); }
+  function chipUpdate88() { const chip = $id("profileChip88"); if (!chip) return;
+    const name = localStorage.getItem("tv_profile_name") || "";
+    if (!name) { chip.style.display = "none"; return; }
+    const ini = name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    chip.style.display = ""; chip.textContent = `👤 ${ini}`; chip.title = `${name} — Profile/Backup kholo`;
+    const lw = $id("lockWho88"); if (lw) lw.textContent = `${name}, PIN daalo kholne ke liye`; }
+  const chip88 = $id("profileChip88");
+  if (chip88) chip88.addEventListener("click", () => { const b = $id("backupBtn88"); if (b) b.click(); });
+  const profSave = $id("profSave88");
+  if (profSave) profSave.addEventListener("click", () => { const inp = $id("profName88");
+    const name = (inp && inp.value || "").trim().slice(0, 24);
+    if (!name) { try { localStorage.removeItem("tv_profile_name"); } catch(e) {} chipUpdate88(); toast("Profile naam hata diya"); return; }
+    store("tv_profile_name", name); chipUpdate88(); toast(`👤 Profile save: <b>${name}</b>`, "ok"); });
+  function showLock88() { const ov = $id("lock88"); if (!ov) return; ov.style.display = "flex";
+    const inp = $id("lockPin88"); if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 50); } }
+  function tryUnlock88() { try { const inp = $id("lockPin88"); const stored = localStorage.getItem("tv_pin_hash") || "";
+    if (!stored) { const ov = $id("lock88"); if (ov) ov.style.display = "none"; return; }
+    if (pinHash88(inp ? inp.value : "") === stored) { const ov = $id("lock88"); if (ov) ov.style.display = "none";
+      const name = localStorage.getItem("tv_profile_name") || "";
+      toast(`🔓 Welcome${name ? " " + name : ""}!`, "ok"); }
+    else { toast("❌ Galat PIN", "err"); if (inp) { inp.value = ""; inp.focus(); } }
+  } catch(e) {} }
+  const lockGo = $id("lockGo88");
+  if (lockGo) lockGo.addEventListener("click", tryUnlock88);
+  const lockPin = $id("lockPin88");
+  if (lockPin) lockPin.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock88(); });
+  const pinSetBtn = $id("pinSet88");
+  if (pinSetBtn) pinSetBtn.addEventListener("click", () => { try {
+    const inp = $id("pinNew88"); const v = (inp && inp.value || "").trim();
+    if (!/^\d{4,6}$/.test(v)) { toast("PIN 4–6 digit ka hona chahiye", "err"); return; }
+    const existing = localStorage.getItem("tv_pin_hash") || "";
+    if (existing) { const old = prompt("Purana PIN daalo (badalne ke liye):");
+      if (old === null) return;
+      if (pinHash88(old) !== existing) { toast("Purana PIN galat hai", "err"); return; } }
+    store("tv_pin_hash", pinHash88(v)); if (inp) inp.value = "";
+    toast("🔒 PIN set ho gaya — agli baar kholne par lock lagega", "ok");
+  } catch(e) { toast("PIN fail: " + e.message, "err"); } });
+  const pinLockNow = $id("pinLockNow88");
+  if (pinLockNow) pinLockNow.addEventListener("click", () => {
+    if (!localStorage.getItem("tv_pin_hash")) { toast("Pehle PIN set karo, phir lock hoga", "err"); return; }
+    const m = $id("backupModal88"); if (m) m.classList.remove("open"); showLock88(); });
+  chipUpdate88();
+  try { if (localStorage.getItem("tv_pin_hash")) showLock88(); } catch(e) {}
 })();
 </script>
 </body>

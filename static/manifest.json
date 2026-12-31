@@ -1,0 +1,25 @@
+{
+  "name": "TradeView \u2014 Trading Chart",
+  "short_name": "TradeView",
+  "description": "TradingView-style charting app \u2014 live crypto/gold charts, indicators, drawings, alerts, replay aur backtest.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#131722",
+  "theme_color": "#131722",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
