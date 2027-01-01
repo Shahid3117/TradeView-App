@@ -1,0 +1,222 @@
+from playwright.sync_api import sync_playwright
+import re
+
+results = []
+def ok(name, cond, extra=""):
+    results.append((name, bool(cond)))
+    print(("PASS" if cond else "FAIL"), name, extra)
+
+def set_color(page, sel, val):
+    page.evaluate("""([s, v]) => { const el = document.querySelector(s); el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }""", [sel, val])
+    page.wait_for_timeout(250)
+
+def open_scales(page):
+    page.click("#settingsBtn")
+    page.wait_for_timeout(400)
+    page.click('.cs-tab[data-cstab="scales"]')
+    page.wait_for_timeout(300)
+
+BASE = "http://127.0.0.1:8000/"
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    page = b.new_page(viewport={"width": 1400, "height": 900})
+    errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto(BASE, wait_until="domcontentloaded")
+    page.wait_for_function("() => state.candles && state.candles.length > 50", timeout=60000)
+    page.wait_for_timeout(900)
+
+    # --- S1: structure & defaults ---
+    open_scales(page)
+    heads = page.evaluate("[...document.querySelectorAll('#csPane-scales .cs-sec')].map(e => e.textContent.trim())")
+    ok("3 section headings TV jaisi", heads == ["Price Scale", "Price Labels & Lines", "Time Scale"], str(heads))
+    ok("currency default always", page.evaluate("document.querySelector('#csCurrUnitSel').value") == "always")
+    ok("scaleAL default mouseover", page.evaluate("document.querySelector('#csScaleALSel').value") == "mouseover")
+    ok("placement default auto", page.evaluate("document.querySelector('#csScalePlaceSel').value") == "auto")
+    ok("lock unchecked + val disabled", page.evaluate("!document.querySelector('#csLockRatioChk').checked && document.querySelector('#csLockRatioVal').disabled") == True)
+    ok("noOverlap/plus/countdown checked default", page.evaluate("[document.querySelector('#csNoOverlapChk').checked, document.querySelector('#csPlusChk').checked, document.querySelector('#csCountdownChk').checked]") == [True, True, True])
+    ok("symbol summary default", page.evaluate("document.querySelector('#csSymSum').textContent") == "Name, value, line")
+    ok("symValMode options", page.evaluate("[...document.querySelector('#csSymValModeSel').options].map(o => o.textContent)") == ["Price and percentage value", "Value according to scale"])
+    ok("pdc/hl/bidask Hidden, indfin Name+value", page.evaluate("[document.querySelector('#csPdcSum').textContent, document.querySelector('#csHlSum').textContent, document.querySelector('#csBidAskSum').textContent, document.querySelector('#csIndFinSum').textContent]") == ["Hidden", "Hidden", "Hidden", "Name, value"])
+    ok("time scale defaults", page.evaluate("[document.querySelector('#csDateFmtSel').value, document.querySelector('#csHourFmtSel').value, document.querySelector('#csDowChk').checked, document.querySelector('#csSaveLeftChk').checked]") == ["default", "24", False, False])
+    ok("legacy controls removed", page.evaluate("[document.querySelector('#scaleSel'), document.querySelector('#autoScaleChk'), document.querySelector('#lastPriceChk'), document.querySelector('#csPriceLineChk'), document.querySelector('#csHighLowChk')].every(e => !e)") == True)
+    page.screenshot(path="/tmp/s61_pane1.png")
+
+    # --- S2: currency overlay modes ---
+    page.evaluate("state.currency = 'USDT'; applyScales61();")
+    page.wait_for_timeout(200)
+    ok("currency always visible + text", page.evaluate("document.querySelector('#csCurrUnit61').style.display") != "none" and page.evaluate("document.querySelector('#csCurrUnit61').textContent") == "USDT")
+    page.select_option("#csCurrUnitSel", "hidden"); page.wait_for_timeout(300)
+    ok("currency hidden mode", page.evaluate("document.querySelector('#csCurrUnit61').style.display") == "none")
+    page.select_option("#csCurrUnitSel", "mouseover"); page.wait_for_timeout(300)
+    page.evaluate("csHover61 = false; applyScales61();")
+    ok("currency mouseover: no hover -> hidden", page.evaluate("document.querySelector('#csCurrUnit61').style.display") == "none")
+    page.evaluate("csHover61 = true; applyScales61();")
+    ok("currency mouseover: hover -> visible", page.evaluate("document.querySelector('#csCurrUnit61').style.display") != "none")
+    page.evaluate("csHover61 = false; applyScales61();")
+    page.select_option("#csCurrUnitSel", "always"); page.wait_for_timeout(250)
+
+    # --- S3: Symbol label modes ---
+    page.click("#csSymBtn"); page.wait_for_timeout(300)
+    ok("symbol popup open", page.evaluate("!document.querySelector('#csSymPop').hidden") == True)
+    page.uncheck("#csSymLineChk"); page.wait_for_timeout(350)
+    ok("symbol Line off -> priceLineVisible false", page.evaluate("mainSeries.options().priceLineVisible") == False, str(page.evaluate("mainSeries.options().priceLineVisible")))
+    ok("summary updates", page.evaluate("document.querySelector('#csSymSum').textContent") == "Name, value")
+    page.uncheck("#csSymValueChk"); page.wait_for_timeout(350)
+    ok("symbol Value off -> lastValueVisible false", page.evaluate("mainSeries.options().lastValueVisible") == False)
+    page.uncheck("#csSymNameChk"); page.wait_for_timeout(350)
+    ok("symbol Name off -> tag hidden + summary Hidden", page.evaluate("document.querySelector('#csSymSum').textContent") == "Hidden" and page.evaluate("document.querySelector('#symNameTag61').style.display") == "none")
+    page.check("#csSymNameChk"); page.check("#csSymValueChk"); page.check("#csSymLineChk"); page.wait_for_timeout(800)
+    ok("symbol all back on", page.evaluate("mainSeries.options().priceLineVisible") == True and page.evaluate("mainSeries.options().lastValueVisible") == True and page.evaluate("document.querySelector('#csSymSum').textContent") == "Name, value, line")
+    page.select_option("#csSymLineStyleSel", "dashed"); page.wait_for_timeout(300)
+    ok("line style dashed = 2", page.evaluate("mainSeries.options().priceLineStyle") == 2, str(page.evaluate("mainSeries.options().priceLineStyle")))
+    set_color(page, "#csSymColorUp", "#123456"); set_color(page, "#csSymColorDown", "#123456")
+    page.wait_for_timeout(900)
+    ok("sym color priceLine par lagi", page.evaluate("mainSeries.options().priceLineColor") == "#123456", str(page.evaluate("mainSeries.options().priceLineColor")))
+    page.click("#csSymBtn"); page.wait_for_timeout(250)
+    ok("popup toggle close", page.evaluate("document.querySelector('#csSymPop').hidden") == True)
+    page.screenshot(path="/tmp/s61_pane2.png")
+
+    # --- S4: placement live preview ---
+    page.select_option("#csScalePlaceSel", "left"); page.wait_for_timeout(700)
+    pl = page.evaluate("(() => { const o = chart.options(); return {lv: o.leftPriceScale && o.leftPriceScale.visible, rv: o.rightPriceScale && o.rightPriceScale.visible, sid: mainSeries.options().priceScaleId}; })()")
+    ok("placement left live", pl.get("lv") == True and pl.get("rv") == False and pl.get("sid") == "left", str(pl))
+    page.select_option("#csScalePlaceSel", "auto"); page.wait_for_timeout(700)
+    pl2 = page.evaluate("(() => { const o = chart.options(); return {lv: o.leftPriceScale && o.leftPriceScale.visible, sid: mainSeries.options().priceScaleId}; })()")
+    ok("placement auto back right", pl2.get("sid") == "right" and pl2.get("lv") == False, str(pl2))
+
+    # --- S5: lock ratio enable/disable ---
+    page.check("#csLockRatioChk"); page.wait_for_timeout(500)
+    lv = page.evaluate("document.querySelector('#csLockRatioVal').value")
+    ok("lock on: val enabled + computed", page.evaluate("!document.querySelector('#csLockRatioVal').disabled") == True and lv != "" and float(lv) > 0, str(lv))
+    page.uncheck("#csLockRatioChk"); page.wait_for_timeout(300)
+    ok("lock off: val disabled", page.evaluate("document.querySelector('#csLockRatioVal').disabled") == True)
+    page.click("#csCancel"); page.wait_for_timeout(700)
+    ok("Cancel: lock off wapas, symbol line wapas", page.evaluate("csEffective().lockRatio") != True and page.evaluate("mainSeries.options().priceLineVisible") == True)
+
+    # --- S6: previous day close + no-overlap ---
+    open_scales(page)
+    page.click("#csPdcBtn"); page.wait_for_timeout(250)
+    page.check("#csPdcValueChk"); page.check("#csPdcLineChk"); page.wait_for_timeout(600)
+    pdc = page.evaluate("(() => { if (!pdcSeries61) return null; const o = pdcSeries61.options(); return {lv: o.lastValueVisible, pl: o.priceLineVisible, val: pdcVal61}; })()")
+    exp = page.evaluate("(() => { const arr = state.candles; const dk = dayKey61(arr[arr.length-1].time); for (let i = arr.length-1; i >= 0; i--) { if (dayKey61(arr[i].time) !== dk) return arr[i].close; } return null; })()")
+    ok("pdc series bani, value+line on, sahi prev close", pdc is not None and pdc.get("lv") == True and pdc.get("pl") == True and pdc.get("val") == exp, str(pdc) + " exp=" + str(exp))
+    page.evaluate("pdcVal61 = state.candles[state.candles.length-1].close; applyNoOverlap61();")
+    page.wait_for_timeout(250)
+    ok("no-overlap: same Y par pdc label chhupa", page.evaluate("pdcSeries61.options().lastValueVisible") == False and page.evaluate("mainSeries.options().lastValueVisible") == True)
+    page.uncheck("#csNoOverlapChk"); page.wait_for_timeout(400)
+    ok("no-overlap OFF: pdc label wapas", page.evaluate("pdcSeries61.options().lastValueVisible") == True)
+    page.click("#csPdcBtn"); page.wait_for_timeout(200)  # popup band
+    page.click("#csCancel"); page.wait_for_timeout(700)
+    ok("Cancel: pdc series gayab (off wapas)", page.evaluate("pdcSeries61 === null") == True)
+
+    # --- S7: indicators & financials ---
+    page.evaluate("state.indicators.rsi = true; refreshIndicators();")
+    page.wait_for_timeout(600)
+    ok("rsi series + last value default on", page.evaluate("!!rsiSeries61 && rsiSeries61.options().lastValueVisible") == True)
+    open_scales(page)
+    page.click("#csIndFinBtn"); page.wait_for_timeout(250)
+    page.uncheck("#csIndFinValueChk"); page.wait_for_timeout(400)
+    ok("indFin Value OFF -> rsi label off", page.evaluate("rsiSeries61.options().lastValueVisible") == False)
+    page.uncheck("#csIndFinNameChk"); page.wait_for_timeout(300)
+    ok("indFin Name OFF -> status titles OFF sync", page.evaluate("csEffective().indTitlesOn") == False and page.evaluate("!document.querySelector('#csIndTitlesChk').checked") == True)
+    page.check("#csIndFinNameChk"); page.wait_for_timeout(300)
+    ok("indFin Name ON -> titles sync wapas", page.evaluate("csEffective().indTitlesOn") == True and page.evaluate("document.querySelector('#csIndTitlesChk').checked") == True)
+    page.click("#csCancel"); page.wait_for_timeout(700)
+
+    # --- S8: time scale formats ---
+    open_scales(page)
+    tfdata = page.evaluate("(() => { const ts = state.candles[state.candles.length-1].time; return {ts: ts, wd: new Date(ts*1000).toLocaleString('en-US', {timeZone: currentTz(), weekday: 'short'}), tf: state.tf, sec: TF_SECONDS[state.tf]}; })()")
+    ok("intraday tf hai (time format test ke liye)", tfdata.get("sec", 999999) < 86400, str(tfdata))
+    page.check("#csDowChk"); page.wait_for_timeout(500)
+    out = page.evaluate(f"chart.options().localization.timeFormatter({tfdata['ts']})")
+    ok("dow labels: weekday prefix", out.startswith(tfdata["wd"] + " "), str(out))
+    page.select_option("#csDateFmtSel", "us"); page.wait_for_timeout(400)
+    dout = page.evaluate(f"chart.options().localization.dateFormatter({tfdata['ts']})")
+    ok("date fmt US", bool(re.match(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{2}/\d{2}/\d{4}$", dout)), str(dout))
+    page.uncheck("#csDowChk"); page.wait_for_timeout(400)
+    dout2 = page.evaluate(f"chart.options().localization.dateFormatter({tfdata['ts']})")
+    ok("dow off: pure US date", bool(re.match(r"^\d{2}/\d{2}/\d{4}$", dout2)), str(dout2))
+    page.select_option("#csDateFmtSel", "iso"); page.wait_for_timeout(400)
+    dout3 = page.evaluate(f"chart.options().localization.dateFormatter({tfdata['ts']})")
+    ok("date fmt ISO", bool(re.match(r"^\d{4}-\d{2}-\d{2}$", dout3)), str(dout3))
+    page.select_option("#csHourFmtSel", "12"); page.wait_for_timeout(400)
+    tout = page.evaluate(f"chart.options().localization.timeFormatter({tfdata['ts']})")
+    ok("hour format 12h (am/pm)", bool(re.search(r"am|pm", tout, re.I)), str(tout))
+    page.click("#csCancel"); page.wait_for_timeout(700)
+    dout4 = page.evaluate(f"chart.options().localization.dateFormatter({tfdata['ts']})")
+    ok("Cancel: date format default wapas", bool(re.match(r"^\d{2} \w{3} \d{4}$", dout4)), str(dout4))
+
+    # --- S9: A/L buttons (always) + real hover for mouseover currency ---
+    open_scales(page)
+    page.select_option("#csScaleALSel", "always")
+    page.select_option("#csCurrUnitSel", "always")
+    page.click("#csOk"); page.wait_for_timeout(600)
+    ok("A/L buttons visible (always)", page.evaluate("document.querySelector('#scaleAL61').style.display") != "none")
+    page.click("#alBtnL"); page.wait_for_timeout(450)
+    ok("L click -> log mode", page.evaluate("settings.scaleMode") == "log" and page.evaluate("chart.options().rightPriceScale.mode") == 1)
+    page.click("#alBtnL"); page.wait_for_timeout(450)
+    ok("L click again -> normal", page.evaluate("settings.scaleMode") == "normal" and page.evaluate("chart.options().rightPriceScale.mode") == 0)
+    page.click("#alBtnA"); page.wait_for_timeout(450)
+    ok("A click -> autoScale off", page.evaluate("settings.autoScale") == False and page.evaluate("chart.options().rightPriceScale.autoScale") == False)
+    page.click("#alBtnA"); page.wait_for_timeout(450)
+    ok("A click again -> autoScale on", page.evaluate("settings.autoScale") == True)
+    # mouseover currency with real hover
+    open_scales(page)
+    page.select_option("#csCurrUnitSel", "mouseover")
+    page.click("#csOk"); page.wait_for_timeout(500)
+    page.mouse.move(12, 12); page.wait_for_timeout(400)
+    ok("currency mouseover: bahar hover -> hidden", page.evaluate("document.querySelector('#csCurrUnit61').style.display") == "none" and page.evaluate("csHover61") == False)
+    bb = page.locator("#chartWrap").bounding_box()
+    page.mouse.move(bb["x"] + bb["width"] * 0.5, bb["y"] + bb["height"] * 0.4); page.wait_for_timeout(500)
+    ok("currency mouseover: chart hover -> visible", page.evaluate("csHover61") == True and page.evaluate("document.querySelector('#csCurrUnit61').style.display") != "none")
+
+    # --- S10: plus button ---
+    cnt0 = page.evaluate("drawings.filter(d => d.type === 'hline').length")
+    bb = page.locator("#chartWrap").bounding_box()
+    page.mouse.move(bb["x"] + bb["width"] - 32, bb["y"] + bb["height"] * 0.42); page.wait_for_timeout(500)
+    pbvis = page.evaluate("document.querySelector('#plusBtn61').style.display") != "none"
+    pbtxt = page.evaluate("document.querySelector('#plusBtn61').textContent")
+    ok("plus button scale par dikha (chhota + only)", pbvis and pbtxt == "+", str(pbtxt))
+    _c = page.evaluate("() => { const r = document.getElementById('plusBtn61').getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; }")
+    page.mouse.click(_c["x"], _c["y"]); page.wait_for_timeout(500)
+    cnt1 = page.evaluate("drawings.filter(d => d.type === 'hline').length")
+    ok("plus click -> horizontal line bani", cnt1 == cnt0 + 1, f"{cnt0}->{cnt1}")
+
+    # --- S11: placement left persist + reload persistence ---
+    open_scales(page)
+    page.select_option("#csScalePlaceSel", "left")
+    page.select_option("#csCurrUnitSel", "hidden")
+    page.select_option("#csDateFmtSel", "us")
+    page.click("#csOk"); page.wait_for_timeout(800)
+    ok("placement left committed", page.evaluate("mainSeries.options().priceScaleId") == "left")
+    page.screenshot(path="/tmp/s61_left_chart.png")
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_function("() => state.candles && state.candles.length > 50", timeout=60000)
+    page.wait_for_timeout(1000)
+    ok("reload ke baad placement left persist", page.evaluate("mainSeries.options().priceScaleId") == "left")
+    open_scales(page)
+    ok("reload ke baad pane values persist", page.evaluate("[document.querySelector('#csScalePlaceSel').value, document.querySelector('#csCurrUnitSel').value, document.querySelector('#csDateFmtSel').value]") == ["left", "hidden", "us"])
+    page.click("#csCancel"); page.wait_for_timeout(600)
+
+    # --- S12: save-left-edge on interval change ---
+    open_scales(page)
+    cur_tf = page.evaluate("state.tf")
+    page.check("#csSaveLeftChk")
+    page.click("#csOk"); page.wait_for_timeout(500)
+    page.evaluate("(() => { const n = state.candles.length; chart.timeScale().setVisibleLogicalRange({from: n-120, to: n-20}); })()")
+    page.wait_for_timeout(400)
+    left_time = page.evaluate("state.candles[Math.max(0, state.candles.length-120)].time")
+    target_tf = "1h" if cur_tf != "1h" else "15m"
+    page.locator(f'[data-tf="{target_tf}"]').first.click()
+    page.wait_for_function(f"() => state.tf === '{target_tf}' && state.candles && state.candles.length > 50", timeout=90000)
+    page.wait_for_timeout(1200)
+    chk = page.evaluate("(() => { const vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return null; const idx = Math.max(0, Math.min(state.candles.length-1, Math.round(vr.from))); return {ct: state.candles[idx].time, sec: TF_SECONDS[state.tf]}; })()")
+    ok("save-left-edge: naya TF par left time lagbhag wahi", chk is not None and abs(left_time - chk["ct"]) <= chk["sec"] + 5, f"left={left_time} now={chk}")
+
+    ok("no page errors", len(errs) == 0, str(errs[:3]))
+    page.screenshot(path="/tmp/s61_final.png")
+    b.close()
+
+fails = sum(1 for _, c in results if not c)
+print(f"TOTAL FAILS: {fails}  ({len(results)} checks)")
